@@ -44,9 +44,6 @@ export default function Resultados() {
       <PageHeader
         titulo="Resultados"
         descripcion="Exámenes, signos vitales y diagnósticos registrados"
-        eyebrow="Resultados"
-        icon={<ClipboardList size={11} strokeWidth={2.25} />}
-        variant="sky"
       />
 
       <ErrorBanner msg={error} />
@@ -127,11 +124,11 @@ function ExamenesAdjuntos({ adjuntos, loading }) {
         {grupos.map(g => (
           <article key={g.id_consulta} className="rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(11,18,32,0.04)] overflow-hidden">
             {/* Cabecera con info de la consulta */}
-            <div className="relative px-5 py-4 bg-sky-50/40 border-b border-sky-100">
-              <span aria-hidden className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r bg-sky-500" />
+            <div className="relative px-5 py-4 bg-brand-50/40 border-b border-brand-100">
+              <span aria-hidden className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r bg-brand-500" />
               <div className="ml-2 flex items-start justify-between gap-3 flex-wrap">
                 <div className="flex items-start gap-3 min-w-0">
-                  <span className="inline-flex w-9 h-9 items-center justify-center rounded-lg bg-sky-600 text-white shadow-[0_4px_14px_-6px_rgba(14,165,233,0.45)] flex-shrink-0">
+                  <span className="inline-flex w-9 h-9 items-center justify-center rounded-lg bg-brand-600 text-white shadow-[0_4px_14px_-6px_rgba(14,165,233,0.45)] flex-shrink-0">
                     <Stethoscope size={15} strokeWidth={1.75} />
                   </span>
                   <div className="min-w-0">
@@ -146,7 +143,7 @@ function ExamenesAdjuntos({ adjuntos, loading }) {
                     )}
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded-md bg-white border border-sky-100 text-sky-700 font-medium flex-shrink-0">
+                <span className="inline-flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded-md bg-white border border-brand-100 text-brand-700 font-medium flex-shrink-0">
                   <Paperclip size={11} strokeWidth={1.75} /> {g.archivos.length} archivo{g.archivos.length !== 1 ? 's' : ''}
                 </span>
               </div>
@@ -157,7 +154,7 @@ function ExamenesAdjuntos({ adjuntos, loading }) {
                   <p className="text-ink-700"><span className="font-medium text-ink-900">Motivo:</span> {g.motivo_consulta}</p>
                 )}
                 {g.impresion_diagnostica && (
-                  <p className="text-sky-800"><span className="font-medium">Diagnóstico:</span> {g.impresion_diagnostica}</p>
+                  <p className="text-brand-800"><span className="font-medium">Diagnóstico:</span> {g.impresion_diagnostica}</p>
                 )}
               </div>
             </div>
@@ -168,7 +165,7 @@ function ExamenesAdjuntos({ adjuntos, loading }) {
                 const esImagen = a.tipo_mime?.startsWith('image/');
                 return (
                   <li key={a.id_adjunto} className="px-5 py-3 flex items-center gap-3 hover:bg-surface/70 transition-colors">
-                    <span className={`inline-flex w-9 h-9 items-center justify-center rounded-md flex-shrink-0 ${esImagen ? 'bg-violet-50 border border-violet-100 text-violet-700' : 'bg-rose-50 border border-rose-100 text-rose-700'}`}>
+                    <span className={`inline-flex w-9 h-9 items-center justify-center rounded-md flex-shrink-0 ${esImagen ? 'bg-brand-50 border border-brand-100 text-brand-800' : 'bg-rose-50 border border-rose-100 text-rose-700'}`}>
                       {esImagen
                         ? <ImageIcon size={14} strokeWidth={1.75} />
                         : <FileText size={14} strokeWidth={1.75} />}
@@ -211,7 +208,7 @@ function Tab({ activo, onClick, icon: Icon, label, count }) {
       className={[
         'flex-1 inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-[12.5px] font-medium transition-all duration-150',
         activo
-          ? 'bg-sky-600 text-white shadow-[0_4px_14px_-6px_rgba(11,18,32,0.35)]'
+          ? 'bg-brand-600 text-white shadow-[0_4px_14px_-6px_rgba(11,18,32,0.35)]'
           : 'text-ink-700 hover:bg-surface',
       ].join(' ')}
     >
@@ -235,7 +232,7 @@ function SignosVitales({ signos }) {
         <article key={s.id_signos} className="rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(11,18,32,0.04)] p-5">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-[14px] font-semibold tracking-tight text-ink-900 flex items-center gap-2">
-              <Activity className="text-sky-600" size={15} strokeWidth={1.75} />
+              <Activity className="text-brand-600" size={15} strokeWidth={1.75} />
               Registro de signos vitales
             </h3>
             <p className="text-[11.5px] text-ink-500 flex items-center gap-1 tabular-nums">
@@ -285,9 +282,9 @@ function Metric({ icon: Icon, label, value, unit, color = 'gray' }) {
     rose:   { tint: 'bg-rose-50',    border: 'border-rose-100',    iconC: 'text-rose-600',    value: 'text-rose-900' },
     brand:  { tint: 'bg-brand-50',   border: 'border-brand-100',   iconC: 'text-brand-700',   value: 'text-brand-900' },
     amber:  { tint: 'bg-amber-50',   border: 'border-amber-100',   iconC: 'text-amber-700',   value: 'text-amber-900' },
-    sky:    { tint: 'bg-sky-50',     border: 'border-sky-100',     iconC: 'text-sky-700',     value: 'text-sky-900' },
-    violet: { tint: 'bg-violet-50',  border: 'border-violet-100',  iconC: 'text-violet-700',  value: 'text-violet-900' },
-    indigo: { tint: 'bg-indigo-50',  border: 'border-indigo-100',  iconC: 'text-indigo-700',  value: 'text-indigo-900' },
+    sky:    { tint: 'bg-brand-50',     border: 'border-brand-100',     iconC: 'text-brand-700',     value: 'text-brand-900' },
+    violet: { tint: 'bg-brand-50',  border: 'border-brand-100',  iconC: 'text-brand-800',  value: 'text-brand-900' },
+    indigo: { tint: 'bg-brand-50',  border: 'border-brand-100',  iconC: 'text-brand-800',  value: 'text-brand-900' },
     gray:   { tint: 'bg-surface',    border: 'border-line',        iconC: 'text-ink-500',     value: 'text-ink-900' },
   };
   const c = colors[color] ?? colors.gray;
@@ -312,14 +309,14 @@ function Diagnosticos({ diagnosticos }) {
     <div className="space-y-3">
       {diagnosticos.map((d) => (
         <article key={d.id_diagnostico} className="rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(11,18,32,0.04)] flex items-start gap-4 hover:border-ink-100 hover:shadow-[0_8px_24px_-14px_rgba(11,18,32,0.16)] transition-all duration-200">
-          <span className="inline-flex w-11 h-11 items-center justify-center rounded-lg bg-sky-50 border border-sky-100 text-sky-700 flex-shrink-0">
+          <span className="inline-flex w-11 h-11 items-center justify-center rounded-lg bg-brand-50 border border-brand-100 text-brand-700 flex-shrink-0">
             <ClipboardList size={17} strokeWidth={1.75} />
           </span>
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-3 mb-2 flex-wrap">
               <div className="flex items-center gap-1.5 flex-wrap">
                 {d.codigo_cie10 && (
-                  <span className="font-mono text-[11px] bg-sky-50 text-sky-700 border border-sky-100 px-1.5 py-0.5 rounded-md font-medium">
+                  <span className="font-mono text-[11px] bg-brand-50 text-brand-700 border border-brand-100 px-1.5 py-0.5 rounded-md font-medium">
                     {d.codigo_cie10}
                   </span>
                 )}

@@ -36,11 +36,11 @@ export function AdjuntoViewer({ adjunto, onClose }) {
     <div className="fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[95vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200">
+        <div className="flex items-center justify-between px-5 py-3 border-b border-line">
           <div className="min-w-0 flex-1">
-            <p className="font-semibold text-gray-900 truncate">{adjunto.nombre_archivo}</p>
+            <p className="font-semibold text-ink-900 truncate">{adjunto.nombre_archivo}</p>
             {adjunto.descripcion && (
-              <p className="text-xs text-gray-500 truncate">{adjunto.descripcion}</p>
+              <p className="text-xs text-ink-500 truncate">{adjunto.descripcion}</p>
             )}
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
@@ -50,14 +50,14 @@ export function AdjuntoViewer({ adjunto, onClose }) {
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1 px-3 py-1.5 text-sm text-blue-600 hover:bg-blue-50 rounded-lg transition"
+                  className="flex items-center gap-1 px-3 py-1.5 text-sm text-brand-600 hover:bg-brand-50 rounded-lg transition"
                   title="Abrir en pestaña nueva"
                 >
                   <ExternalLink size={14} /> Abrir
                 </a>
                 <button
                   onClick={() => adjuntoService.descargar(adjunto)}
-                  className="flex items-center gap-1 px-3 py-1.5 text-sm bg-emerald-600 text-white hover:bg-emerald-700 rounded-lg transition"
+                  className="flex items-center gap-1 px-3 py-1.5 text-sm bg-brand-700 text-white hover:bg-brand-800 rounded-lg transition"
                 >
                   <Download size={14} /> Descargar
                 </button>
@@ -65,7 +65,7 @@ export function AdjuntoViewer({ adjunto, onClose }) {
             )}
             <button
               onClick={onClose}
-              className="p-2 text-gray-500 hover:bg-gray-100 rounded-lg transition"
+              className="p-2 text-ink-500 hover:bg-line rounded-lg transition"
               aria-label="Cerrar"
             >
               <X size={20} />
@@ -74,10 +74,10 @@ export function AdjuntoViewer({ adjunto, onClose }) {
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-auto bg-gray-100 flex items-center justify-center p-4">
+        <div className="flex-1 overflow-auto bg-line flex items-center justify-center p-4">
           {loading && (
-            <div className="text-center text-gray-500">
-              <Loader2 size={32} className="animate-spin mx-auto mb-2 text-blue-600" />
+            <div className="text-center text-ink-500">
+              <Loader2 size={32} className="animate-spin mx-auto mb-2 text-brand-600" />
               <p className="text-sm">Cargando archivo...</p>
             </div>
           )}
@@ -107,12 +107,12 @@ export function AdjuntoViewer({ adjunto, onClose }) {
               )}
               {!isImg && !isPdf && (
                 <div className="text-center bg-white rounded-xl p-8 shadow">
-                  <p className="text-gray-600 mb-4">
+                  <p className="text-ink-500 mb-4">
                     Vista previa no disponible para este tipo de archivo.
                   </p>
                   <button
                     onClick={() => adjuntoService.descargar(adjunto)}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition inline-flex items-center gap-2"
+                    className="px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition inline-flex items-center gap-2"
                   >
                     <Download size={16} /> Descargar archivo
                   </button>

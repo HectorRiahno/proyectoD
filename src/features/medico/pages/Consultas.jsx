@@ -99,9 +99,6 @@ export default function Consultas() {
       <PageHeader
         titulo="Mis consultas"
         descripcion="Registro clínico de atenciones"
-        eyebrow="Consultas"
-        icon={<ClipboardList size={11} strokeWidth={2.25} />}
-        variant="emerald"
       >
         <KPI label="Total" value={loading ? '···' : consultas.length} />
         <KPI label="Hoy"   value={loading ? '···' : consultas.filter(c => c.fecha_consulta?.startsWith(new Date().toISOString().split('T')[0])).length} color="text-emerald-700" />
@@ -174,7 +171,7 @@ export default function Consultas() {
                   <IconButton icon={Eye}   tone="brand"  title="Ver"    onClick={() => setDetalle(c)} />
                   <IconButton icon={Edit}  tone="indigo" title="Editar" onClick={() => setEditando(c)} />
                   {esConsultaExamenes(c) && (
-                    <IconButton icon={Paperclip} tone="amber" title="Adjuntar radiografías / resultados" onClick={() => setAdjuntando(c)} />
+                    <IconButton icon={Paperclip} tone="brand" title="Adjuntar radiografías / resultados" onClick={() => setAdjuntando(c)} />
                   )}
                   <IconButton icon={Trash2} tone="red" title="Eliminar" onClick={() => setEliminando(c)} />
                 </ActionGroup>
@@ -255,7 +252,7 @@ function ModalDetalle({ consulta: c, onClose }) {
           </div>
         </Seccion>
 
-        <Seccion titulo="Información clínica del paciente" color="red">
+        <Seccion titulo="Información clínica del paciente">
           <div className="grid grid-cols-2 gap-3">
             <Campo label="N° historia clínica" value={paciente?.numero_historia} />
             <Campo label="Tipo de sangre"      value={paciente?.historial?.tipo_sangre} highlight={!!paciente?.historial?.tipo_sangre} />
@@ -275,7 +272,7 @@ function ModalDetalle({ consulta: c, onClose }) {
           </div>
         </Seccion>
 
-        <Seccion titulo="Anamnesis" color="emerald">
+        <Seccion titulo="Anamnesis">
           <div className="space-y-3">
             <Campo label="Motivo de consulta"    value={c.motivo_consulta} />
             <Campo label="Enfermedad actual"     value={c.enfermedad_actual} />
@@ -283,7 +280,7 @@ function ModalDetalle({ consulta: c, onClose }) {
           </div>
         </Seccion>
 
-        <Seccion titulo="Examen" color="red">
+        <Seccion titulo="Examen">
           <div className="space-y-3">
             <Campo label="Examen físico"            value={c.examen_fisico} />
             <Campo label="Exámenes complementarios" value={c.examenes_complementarios} />
@@ -291,7 +288,7 @@ function ModalDetalle({ consulta: c, onClose }) {
         </Seccion>
 
         {signos && (
-          <Seccion titulo="Signos vitales" color="red">
+          <Seccion titulo="Signos vitales">
             <div className="grid grid-cols-4 gap-2 text-sm">
               <Campo label="P. Sistólica"    value={signos.presion_sistolica}       />
               <Campo label="P. Diastólica"   value={signos.presion_diastolica}      />
@@ -305,7 +302,7 @@ function ModalDetalle({ consulta: c, onClose }) {
           </Seccion>
         )}
 
-        <Seccion titulo="Diagnóstico y plan" color="emerald">
+        <Seccion titulo="Diagnóstico y plan">
           <div className="space-y-3">
             <Campo label="Impresión diagnóstica" value={c.impresion_diagnostica} highlight />
             <Campo label="Análisis clínico"      value={c.analisis_clinico} />
@@ -318,11 +315,11 @@ function ModalDetalle({ consulta: c, onClose }) {
           <Seccion titulo={`Diagnósticos (${diagnosticos.length})`} color="purple">
             <div className="space-y-2">
               {diagnosticos.map(d => (
-                <div key={d.id_diagnostico} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
+                <div key={d.id_diagnostico} className="flex items-start gap-3 p-3 bg-surface rounded-lg">
                   {d.es_principal && <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded font-bold">Principal</span>}
-                  {d.codigo_cie10 && <span className="text-xs font-mono bg-blue-100 text-blue-700 px-2 py-0.5 rounded">{d.codigo_cie10}</span>}
-                  <p className="text-sm text-gray-800 flex-1">{d.descripcion}</p>
-                  <p className="text-xs text-gray-500">{d.tipo_diagnostico?.nombre}</p>
+                  {d.codigo_cie10 && <span className="text-xs font-mono bg-brand-100 text-brand-700 px-2 py-0.5 rounded">{d.codigo_cie10}</span>}
+                  <p className="text-sm text-ink-800 flex-1">{d.descripcion}</p>
+                  <p className="text-xs text-ink-500">{d.tipo_diagnostico?.nombre}</p>
                 </div>
               ))}
             </div>
@@ -330,12 +327,12 @@ function ModalDetalle({ consulta: c, onClose }) {
         )}
 
         {sintomas.length > 0 && (
-          <Seccion titulo={`Síntomas (${sintomas.length})`} color="orange">
+          <Seccion titulo={`Síntomas (${sintomas.length})`}>
             <div className="grid grid-cols-2 gap-2">
               {sintomas.map(s => (
-                <div key={s.id_sintoma} className="p-3 bg-gray-50 rounded-lg">
-                  <p className="font-medium text-gray-900 text-sm">{s.nombre}</p>
-                  {s.intensidad && <p className="text-xs text-gray-500">{s.intensidad} · {s.duracion}</p>}
+                <div key={s.id_sintoma} className="p-3 bg-surface rounded-lg">
+                  <p className="font-medium text-ink-900 text-sm">{s.nombre}</p>
+                  {s.intensidad && <p className="text-xs text-ink-500">{s.intensidad} · {s.duracion}</p>}
                 </div>
               ))}
             </div>
@@ -346,13 +343,13 @@ function ModalDetalle({ consulta: c, onClose }) {
           <Seccion titulo={`Recetas / órdenes (${ordenes.length})`} color="purple">
             <div className="space-y-2">
               {ordenes.map(o => (
-                <div key={o.id_orden} className="p-3 bg-gray-50 rounded-lg text-sm">
-                  <p className="font-medium text-gray-900">
+                <div key={o.id_orden} className="p-3 bg-surface rounded-lg text-sm">
+                  <p className="font-medium text-ink-900">
                     {o.medicamento?.nombre ?? '—'}
-                    {o.medicamento?.concentracion && <span className="font-normal text-gray-500"> · {o.medicamento.concentracion}</span>}
+                    {o.medicamento?.concentracion && <span className="font-normal text-ink-500"> · {o.medicamento.concentracion}</span>}
                   </p>
-                  <p className="text-xs text-gray-600">{[o.dosis, o.frecuencia, o.duracion].filter(Boolean).join(' · ')}</p>
-                  {o.indicaciones && <p className="text-xs text-gray-500 italic mt-1">{o.indicaciones}</p>}
+                  <p className="text-xs text-ink-500">{[o.dosis, o.frecuencia, o.duracion].filter(Boolean).join(' · ')}</p>
+                  {o.indicaciones && <p className="text-xs text-ink-500 italic mt-1">{o.indicaciones}</p>}
                 </div>
               ))}
             </div>
@@ -430,8 +427,8 @@ function ModalAdjuntos({ consulta: c, onClose }) {
         {/* Listado de los ya subidos */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wider">
-              Archivos adjuntos {adjuntos.length > 0 && <span className="text-gray-400 font-normal normal-case">({adjuntos.length})</span>}
+            <h3 className="text-sm font-bold text-ink-700 uppercase tracking-wider">
+              Archivos adjuntos {adjuntos.length > 0 && <span className="text-ink-500 font-normal normal-case">({adjuntos.length})</span>}
             </h3>
           </div>
           <AdjuntoList
@@ -444,9 +441,9 @@ function ModalAdjuntos({ consulta: c, onClose }) {
         </div>
 
         {/* Cerrar */}
-        <div className="flex justify-end pt-3 border-t border-gray-200">
+        <div className="flex justify-end pt-3 border-t border-line">
           <button onClick={onClose}
-            className="px-6 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition font-semibold shadow-sm">
+            className="px-6 py-2.5 bg-brand-700 text-white rounded-xl hover:bg-brand-800 transition font-semibold shadow-sm">
             Listo
           </button>
         </div>
@@ -481,19 +478,19 @@ function ModalEliminar({ consulta: c, onConfirm, onClose }) {
           </div>
         </div>
         <div className="p-6 space-y-4">
-          <p className="text-gray-700 text-sm">
+          <p className="text-ink-700 text-sm">
             ¿Confirmas que deseas eliminar la consulta de:
           </p>
-          <div className="p-3 bg-gray-50 border border-gray-200 rounded-xl space-y-1 text-sm">
-            <p className="font-bold text-gray-900">{c.paciente_nombre}</p>
-            <p className="text-xs text-gray-500 font-mono">
+          <div className="p-3 bg-surface border border-line rounded-xl space-y-1 text-sm">
+            <p className="font-bold text-ink-900">{c.paciente_nombre}</p>
+            <p className="text-xs text-ink-500 font-mono">
               {c.paciente_documento} · HC {c.numero_historia}
             </p>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-ink-500">
               Fecha consulta: {c.fecha_consulta?.slice(0, 10)}
             </p>
             {c.motivo_consulta && (
-              <p className="text-xs text-gray-600 mt-1 line-clamp-2">
+              <p className="text-xs text-ink-500 mt-1 line-clamp-2">
                 <span className="font-medium">Motivo:</span> {c.motivo_consulta}
               </p>
             )}
@@ -504,7 +501,7 @@ function ModalEliminar({ consulta: c, onConfirm, onClose }) {
           </div>
           <div className="flex gap-3 pt-2">
             <button onClick={onClose} disabled={eliminando}
-              className="flex-1 px-5 py-2.5 border-2 border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition font-semibold disabled:opacity-60">
+              className="flex-1 px-5 py-2.5 border-2 border-ink-100 text-ink-700 rounded-xl hover:bg-surface transition font-semibold disabled:opacity-60">
               Cancelar
             </button>
             <button onClick={handleEliminar} disabled={eliminando}
@@ -680,8 +677,8 @@ function ModalCrear({ citaInicial = null, onClose }) {
     return (
       <Modal titulo="Nueva consulta" onClose={onClose} wide>
         <div className="py-12 text-center">
-          <Loader2 size={32} className="mx-auto mb-2 animate-spin text-emerald-600" />
-          <p className="text-gray-500">Cargando datos...</p>
+          <Loader2 size={32} className="mx-auto mb-2 animate-spin text-brand-700" />
+          <p className="text-ink-500">Cargando datos...</p>
         </div>
       </Modal>
     );
@@ -701,29 +698,29 @@ function ModalCrear({ citaInicial = null, onClose }) {
 
         {/* Banner de cita vinculada (cuando viene de "Tomar cita") */}
         {citaInicial && citaActual && (
-          <div className="p-4 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl border-2 border-emerald-300 flex items-center gap-3">
-            <div className="bg-emerald-600 rounded-lg p-2">
+          <div className="p-4 bg-brand-50 rounded-xl border-2 border-brand-100 flex items-center gap-3">
+            <div className="bg-brand-700 rounded-lg p-2">
               <Calendar size={18} className="text-white" />
             </div>
             <div className="flex-1">
-              <p className="text-xs font-bold text-emerald-700 uppercase">Atendiendo cita</p>
-              <p className="text-sm font-semibold text-gray-900">
+              <p className="text-xs font-bold text-brand-700 uppercase">Atendiendo cita</p>
+              <p className="text-sm font-semibold text-ink-900">
                 {citaActual.paciente_nombre} · {citaActual.fecha} {citaActual.hora?.slice(0,5)}
               </p>
-              <p className="text-xs text-emerald-700 mt-0.5">
+              <p className="text-xs text-brand-800 mt-0.5">
                 Cita #{citaActual.id_cita} · Al guardar, se marcará como completada
               </p>
             </div>
-            <CheckCircle size={20} className="text-emerald-600 flex-shrink-0" />
+            <CheckCircle size={20} className="text-emerald-700 flex-shrink-0" />
           </div>
         )}
 
         {/* Selector de cita (sólo si NO vino preseleccionada) */}
         {!citaInicial && citas.length > 0 && (
-          <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-100 flex items-center gap-3">
-            <Calendar size={16} className="text-emerald-600 flex-shrink-0" />
+          <div className="p-3 bg-brand-50 rounded-xl border border-brand-100 flex items-center gap-3">
+            <Calendar size={16} className="text-brand-700 flex-shrink-0" />
             <select value={citaVinculada} onChange={handleCitaSelect}
-              className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white text-sm">
+              className="flex-1 px-3 py-2 border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white text-sm">
               <option value="">— Vincular con cita programada (opcional) —</option>
               {citas.map(c => (
                 <option key={c.id_cita} value={c.id_cita}>
@@ -731,12 +728,12 @@ function ModalCrear({ citaInicial = null, onClose }) {
                 </option>
               ))}
             </select>
-            {citaVinculada && <CheckCircle size={16} className="text-emerald-600 flex-shrink-0" />}
+            {citaVinculada && <CheckCircle size={16} className="text-emerald-700 flex-shrink-0" />}
           </div>
         )}
 
         {/* Tabs de navegación */}
-        <div className="flex border-b border-gray-200">
+        <div className="flex border-b border-line">
           {TABS.map(t => (
             <button
               key={t.id}
@@ -744,8 +741,8 @@ function ModalCrear({ citaInicial = null, onClose }) {
               onClick={() => setTab(t.id)}
               className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition -mb-px ${
                 tab === t.id
-                  ? 'border-emerald-600 text-emerald-700 bg-emerald-50'
-                  : 'border-transparent text-gray-600 hover:text-emerald-600 hover:border-emerald-300'
+                  ? 'border-brand-600 text-brand-700 bg-brand-50'
+                  : 'border-transparent text-ink-500 hover:text-brand-700 hover:border-brand-300'
               }`}
             >
               {t.icon} {t.label}
@@ -759,19 +756,19 @@ function ModalCrear({ citaInicial = null, onClose }) {
             {/* Selector de paciente */}
             <Seccion titulo="Paciente *" color="blue">
               <div className="mb-2 relative">
-                <Search className="absolute left-3 top-2.5 text-gray-400" size={15} />
+                <Search className="absolute left-3 top-2.5 text-ink-500" size={15} />
                 <input type="text" placeholder="Filtrar por nombre o documento..."
                   value={searchPac} onChange={e => { setSearchPac(e.target.value); }}
-                  className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+                  className="w-full pl-9 pr-4 py-2 border border-ink-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm" />
               </div>
               <select name="id_paciente" value={form.id_paciente} onChange={handleForm} required
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-sm">
+                className="w-full px-4 py-3 border border-ink-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white text-sm">
                 <option value="">— Selecciona un paciente —</option>
                 {pacientesFiltrados.map(p => (
                   <option key={p.id_paciente} value={p.id_paciente}>{p.nombre_completo} · {p.documento}</option>
                 ))}
               </select>
-              <p className="mt-1.5 text-xs text-gray-500">
+              <p className="mt-1.5 text-xs text-ink-500">
                 Solo aparecen pacientes con una cita asignada a ti.
               </p>
             </Seccion>
@@ -781,9 +778,9 @@ function ModalCrear({ citaInicial = null, onClose }) {
               <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl space-y-2">
                 <p className="text-xs font-bold text-amber-700 uppercase">Antecedentes de {antecedentes.nombre_completo}</p>
                 <div className="grid grid-cols-3 gap-2 text-sm">
-                  <span className="text-gray-700"><strong className="text-red-600">Sangre:</strong> {antecedentes.tipo_sangre || '—'}</span>
-                  <span className="text-gray-700"><strong>Edad:</strong> {antecedentes.edad ?? '—'} años</span>
-                  <span className="text-gray-700"><strong>Estado civil:</strong> {antecedentes.estado_civil || '—'}</span>
+                  <span className="text-ink-700"><strong className="text-red-600">Sangre:</strong> {antecedentes.tipo_sangre || '—'}</span>
+                  <span className="text-ink-700"><strong>Edad:</strong> {antecedentes.edad ?? '—'} años</span>
+                  <span className="text-ink-700"><strong>Estado civil:</strong> {antecedentes.estado_civil || '—'}</span>
                 </div>
                 {antecedentes.alergias && (
                   <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-2">
@@ -791,14 +788,14 @@ function ModalCrear({ citaInicial = null, onClose }) {
                   </p>
                 )}
                 {antecedentes.enfermedades_cronicas && (
-                  <p className="text-sm text-gray-700">
+                  <p className="text-sm text-ink-700">
                     <strong>Enfermedades crónicas:</strong> {antecedentes.enfermedades_cronicas}
                   </p>
                 )}
                 {/* Historial de consultas anteriores */}
                 {form.id_paciente && (
                   <button type="button" onClick={toggleHistorial}
-                    className="flex items-center gap-2 text-xs text-blue-600 hover:text-blue-800 font-medium mt-1">
+                    className="flex items-center gap-2 text-xs text-brand-600 hover:text-brand-800 font-medium mt-1">
                     <BookOpen size={13} />
                     {historialOpen ? 'Ocultar historial' : 'Ver historial de consultas anteriores'}
                     {historialOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
@@ -807,12 +804,12 @@ function ModalCrear({ citaInicial = null, onClose }) {
                 {historialOpen && (
                   <div className="mt-2 space-y-2 max-h-40 overflow-y-auto">
                     {loadingHist ? (
-                      <p className="text-xs text-gray-400">Cargando...</p>
+                      <p className="text-xs text-ink-500">Cargando...</p>
                     ) : historial.length === 0 ? (
-                      <p className="text-xs text-gray-400">Sin consultas anteriores registradas.</p>
+                      <p className="text-xs text-ink-500">Sin consultas anteriores registradas.</p>
                     ) : historial.map(h => (
-                      <div key={h.id_consulta} className="bg-white rounded-lg p-2 border border-gray-100 text-xs">
-                        <p className="font-semibold text-gray-700">{h.fecha_consulta?.slice(0,10)} — {h.motivo_consulta}</p>
+                      <div key={h.id_consulta} className="bg-white rounded-lg p-2 border border-line text-xs">
+                        <p className="font-semibold text-ink-700">{h.fecha_consulta?.slice(0,10)} — {h.motivo_consulta}</p>
                         {h.impresion_diagnostica && <p className="text-emerald-700">Dx: {h.impresion_diagnostica}</p>}
                       </div>
                     ))}
@@ -822,7 +819,7 @@ function ModalCrear({ citaInicial = null, onClose }) {
             )}
 
             {/* Motivo y enfermedad actual */}
-            <Seccion titulo="Motivo y enfermedad actual" color="emerald">
+            <Seccion titulo="Motivo y enfermedad actual">
               <div className="space-y-3">
                 <Textarea label="Motivo de consulta *" name="motivo_consulta" value={form.motivo_consulta} onChange={handleForm}
                   placeholder="¿Por qué consulta el paciente hoy?" rows={2} required />
@@ -832,12 +829,12 @@ function ModalCrear({ citaInicial = null, onClose }) {
             </Seccion>
 
             {/* Revisión por sistemas */}
-            <Seccion titulo="Revisión por sistemas" color="orange">
-              <p className="text-xs text-gray-500 mb-3">Síntomas adicionales que el paciente refiere, no relacionados directamente con la enfermedad actual.</p>
+            <Seccion titulo="Revisión por sistemas">
+              <p className="text-xs text-ink-500 mb-3">Síntomas adicionales que el paciente refiere, no relacionados directamente con la enfermedad actual.</p>
               <div className="grid grid-cols-2 gap-2">
                 {SISTEMAS.map(sistema => (
-                  <div key={sistema} className="flex items-start gap-2 p-2 bg-white border border-gray-200 rounded-lg">
-                    <span className="text-xs font-semibold text-gray-500 w-32 flex-shrink-0 pt-1">{sistema}</span>
+                  <div key={sistema} className="flex items-start gap-2 p-2 bg-white border border-line rounded-lg">
+                    <span className="text-xs font-semibold text-ink-500 w-32 flex-shrink-0 pt-1">{sistema}</span>
                     <input
                       type="text"
                       placeholder="Síntomas o 'Negativo'"
@@ -854,13 +851,13 @@ function ModalCrear({ citaInicial = null, onClose }) {
                         setForm(p => ({ ...p, revision_sistemas: sistemas.filter(Boolean).join('\n') }));
                       }}
                       defaultValue={form.revision_sistemas?.split('\n').find(l => l.startsWith(sistema + ':'))?.replace(sistema + ': ', '') ?? ''}
-                      className="flex-1 text-xs px-2 py-1 border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-orange-400"
+                      className="flex-1 text-xs px-2 py-1 border border-line rounded focus:outline-none focus:ring-1 focus:ring-brand-400"
                     />
                   </div>
                 ))}
               </div>
               {form.revision_sistemas && (
-                <p className="text-xs text-gray-400 mt-2">
+                <p className="text-xs text-ink-500 mt-2">
                   Vista previa: {form.revision_sistemas.split('\n').filter(Boolean).length} sistema(s) con hallazgos
                 </p>
               )}
@@ -872,7 +869,7 @@ function ModalCrear({ citaInicial = null, onClose }) {
         {tab === 1 && (
           <div className="space-y-4">
             {/* Signos vitales */}
-            <Seccion titulo="Signos vitales" color="red">
+            <Seccion titulo="Signos vitales">
               <div className="grid grid-cols-4 gap-3">
                 {[
                   ['presion_sistolica',       'P. Sistólica',    'mmHg'],
@@ -885,11 +882,11 @@ function ModalCrear({ citaInicial = null, onClose }) {
                   ['talla',                   'Talla',           'm'],
                 ].map(([name, label, unit]) => (
                   <div key={name}>
-                    <label className="text-xs text-gray-500 block mb-1">{label}</label>
-                    <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden">
+                    <label className="text-xs text-ink-500 block mb-1">{label}</label>
+                    <div className="flex items-center border border-ink-100 rounded-lg overflow-hidden">
                       <input type="number" step="0.1" name={name} value={signos[name]} onChange={handleSignos}
                         className="flex-1 px-2 py-2 text-sm focus:outline-none min-w-0" />
-                      <span className="px-2 text-xs text-gray-400 bg-gray-50 border-l border-gray-300">{unit}</span>
+                      <span className="px-2 text-xs text-ink-500 bg-surface border-l border-ink-100">{unit}</span>
                     </div>
                   </div>
                 ))}
@@ -897,14 +894,14 @@ function ModalCrear({ citaInicial = null, onClose }) {
             </Seccion>
 
             {/* Examen físico */}
-            <Seccion titulo="Examen físico" color="emerald">
+            <Seccion titulo="Examen físico">
               <Textarea name="examen_fisico" value={form.examen_fisico} onChange={handleForm}
                 placeholder="Descripción del examen físico por sistemas: cardiopulmonar, abdomen, extremidades, neurológico, etc." rows={5} />
             </Seccion>
 
             {/* Exámenes complementarios */}
             <Seccion titulo="Exámenes complementarios" color="blue">
-              <p className="text-xs text-gray-500 mb-2">
+              <p className="text-xs text-ink-500 mb-2">
                 Describe los exámenes solicitados o resultados de laboratorio / imágenes.
               </p>
               <Textarea name="examenes_complementarios" value={form.examenes_complementarios} onChange={handleForm}
@@ -917,16 +914,16 @@ function ModalCrear({ citaInicial = null, onClose }) {
         {tab === 2 && (
           <div className="space-y-4">
             <Seccion titulo="Diagnósticos" color="purple">
-              <p className="text-xs text-gray-500 mb-3">
+              <p className="text-xs text-ink-500 mb-3">
                 Define prioridad (1 = principal), tipo y código CIE-10 de cada diagnóstico.
               </p>
               <div className="space-y-3">
                 {diagnosticos.map((d, idx) => (
-                  <div key={idx} className="p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
+                  <div key={idx} className="p-4 bg-surface rounded-xl border border-line space-y-3">
                     {/* Cabecera del diagnóstico */}
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-full bg-purple-600 text-white text-sm font-bold flex items-center justify-center flex-shrink-0">
+                        <span className="w-7 h-7 rounded-full bg-brand-800 text-white text-sm font-bold flex items-center justify-center flex-shrink-0">
                           {idx + 1}
                         </span>
                         {idx === 0 && (
@@ -944,31 +941,31 @@ function ModalCrear({ citaInicial = null, onClose }) {
 
                     {/* Descripción */}
                     <div>
-                      <label className="text-xs text-gray-500 block mb-1">Descripción diagnóstica *</label>
+                      <label className="text-xs text-ink-500 block mb-1">Descripción diagnóstica *</label>
                       <input value={d.descripcion} onChange={e => handleDx(idx, 'descripcion', e.target.value)}
                         placeholder="Ej: Diabetes mellitus tipo 2 sin complicaciones"
-                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400" />
+                        className="w-full px-3 py-2 text-sm border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400" />
                     </div>
 
                     {/* Fila: CIE-10 + Tipo + Prioridad */}
                     <div className="grid grid-cols-3 gap-2">
                       <div>
-                        <label className="text-xs text-gray-500 block mb-1">Código CIE-10</label>
+                        <label className="text-xs text-ink-500 block mb-1">Código CIE-10</label>
                         <input value={d.codigo_cie10} onChange={e => handleDx(idx, 'codigo_cie10', e.target.value)}
                           placeholder="E11.9"
-                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 font-mono" />
+                          className="w-full px-3 py-2 text-sm border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 font-mono" />
                       </div>
                       <div>
-                        <label className="text-xs text-gray-500 block mb-1">Tipo de diagnóstico</label>
+                        <label className="text-xs text-ink-500 block mb-1">Tipo de diagnóstico</label>
                         <select value={d.tipo_dx} onChange={e => handleDx(idx, 'tipo_dx', e.target.value)}
-                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 bg-white">
+                          className="w-full px-3 py-2 text-sm border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white">
                           {TIPOS_DX.map(t => <option key={t.v} value={t.v}>{t.l}</option>)}
                         </select>
                       </div>
                       <div>
-                        <label className="text-xs text-gray-500 block mb-1">Prioridad</label>
+                        <label className="text-xs text-ink-500 block mb-1">Prioridad</label>
                         <select value={d.prioridad} onChange={e => handleDx(idx, 'prioridad', Number(e.target.value))}
-                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 bg-white">
+                          className="w-full px-3 py-2 text-sm border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white">
                           {PRIORIDADES.map(p => <option key={p.v} value={p.v}>{p.l}</option>)}
                         </select>
                       </div>
@@ -977,9 +974,9 @@ function ModalCrear({ citaInicial = null, onClose }) {
                     {/* Tipo categórico (tabla tipo_diagnostico) */}
                     {tiposDx.length > 0 && (
                       <div>
-                        <label className="text-xs text-gray-500 block mb-1">Categoría (tabla tipo_diagnostico)</label>
+                        <label className="text-xs text-ink-500 block mb-1">Categoría (tabla tipo_diagnostico)</label>
                         <select value={d.id_tipo_diagnostico} onChange={e => handleDx(idx, 'id_tipo_diagnostico', e.target.value)}
-                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 bg-white">
+                          className="w-full px-3 py-2 text-sm border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white">
                           <option value="">Sin categoría</option>
                           {tiposDx.map(t => <option key={t.id_tipo_diagnostico} value={t.id_tipo_diagnostico}>{t.nombre}</option>)}
                         </select>
@@ -988,14 +985,14 @@ function ModalCrear({ citaInicial = null, onClose }) {
                   </div>
                 ))}
                 <button type="button" onClick={addDx}
-                  className="flex items-center gap-2 text-sm text-purple-600 hover:text-purple-800 font-medium">
+                  className="flex items-center gap-2 text-sm text-brand-800 hover:text-brand-900 font-medium">
                   <PlusCircle size={18} /> Agregar diagnóstico
                 </button>
               </div>
             </Seccion>
 
             {/* Impresión diagnóstica libre */}
-            <Seccion titulo="Impresión diagnóstica (texto libre)" color="emerald">
+            <Seccion titulo="Impresión diagnóstica (texto libre)">
               <Textarea name="impresion_diagnostica" value={form.impresion_diagnostica} onChange={handleForm}
                 placeholder="Resumen diagnóstico en texto libre..." rows={3} highlight />
             </Seccion>
@@ -1006,7 +1003,7 @@ function ModalCrear({ citaInicial = null, onClose }) {
         {tab === 3 && (
           <div className="space-y-4">
             <Seccion titulo="Análisis clínico del médico" color="blue">
-              <p className="text-xs text-gray-500 mb-2">
+              <p className="text-xs text-ink-500 mb-2">
                 Razonamiento clínico: correlación entre síntomas, examen, diagnóstico y plan.
                 "¿Por qué este diagnóstico? ¿Por qué este tratamiento?"
               </p>
@@ -1014,12 +1011,12 @@ function ModalCrear({ citaInicial = null, onClose }) {
                 placeholder="Análisis y razonamiento clínico del médico tratante. Explica el proceso diagnóstico y la justificación del plan de manejo..." rows={5} />
             </Seccion>
 
-            <Seccion titulo="Plan de tratamiento" color="emerald">
+            <Seccion titulo="Plan de tratamiento">
               <Textarea name="plan_tratamiento" value={form.plan_tratamiento} onChange={handleForm}
                 placeholder="Medicamentos, dosis, duración&#10;Procedimientos indicados&#10;Interconsultas&#10;Recomendaciones no farmacológicas&#10;Actividad física / Dieta&#10;Próxima cita..." rows={6} />
             </Seccion>
 
-            <Seccion titulo="Observaciones finales" color="orange">
+            <Seccion titulo="Observaciones finales">
               <Textarea name="observaciones" value={form.observaciones} onChange={handleForm}
                 placeholder="Notas adicionales, incapacidad médica, advertencias especiales..." rows={3} />
             </Seccion>
@@ -1027,15 +1024,15 @@ function ModalCrear({ citaInicial = null, onClose }) {
         )}
 
         {/* Navegación entre tabs */}
-        <div className="flex justify-between items-center pt-2 border-t border-gray-100">
+        <div className="flex justify-between items-center pt-2 border-t border-line">
           <button type="button" onClick={() => setTab(t => Math.max(0, t - 1))} disabled={tab === 0}
-            className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 disabled:opacity-30 transition">
+            className="px-4 py-2 text-sm font-medium text-ink-500 hover:text-ink-900 disabled:opacity-30 transition">
             ← Anterior
           </button>
-          <span className="text-xs text-gray-400">{tab + 1} / {TABS.length}</span>
+          <span className="text-xs text-ink-500">{tab + 1} / {TABS.length}</span>
           {tab < TABS.length - 1 ? (
             <button type="button" onClick={() => setTab(t => t + 1)}
-              className="px-4 py-2 text-sm font-medium text-emerald-600 hover:text-emerald-800 transition">
+              className="px-4 py-2 text-sm font-medium text-brand-700 hover:text-brand-800 transition">
               Siguiente →
             </button>
           ) : (
@@ -1044,7 +1041,7 @@ function ModalCrear({ citaInicial = null, onClose }) {
         </div>
 
         {error && <ErrorBox msg={error} />}
-        <BotonesForm onCancel={onClose} saving={saving} labelSave="Guardar consulta" color="emerald" />
+        <BotonesForm onCancel={onClose} saving={saving} labelSave="Guardar consulta" />
       </form>
     </Modal>
   );
@@ -1276,8 +1273,8 @@ function ModalEditar({ consulta, onClose }) {
     return (
       <Modal titulo="Editar consulta" onClose={onClose} wide>
         <div className="py-12 text-center">
-          <Loader2 size={32} className="mx-auto mb-2 animate-spin text-emerald-600" />
-          <p className="text-gray-500">Cargando datos de la consulta...</p>
+          <Loader2 size={32} className="mx-auto mb-2 animate-spin text-brand-700" />
+          <p className="text-ink-500">Cargando datos de la consulta...</p>
         </div>
       </Modal>
     );
@@ -1293,22 +1290,22 @@ function ModalEditar({ consulta, onClose }) {
       <form onSubmit={handleSubmit} className="space-y-4">
 
         {/* Banner paciente (read-only — no se puede cambiar al editar) */}
-        <div className="p-4 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl border-2 border-emerald-300 flex items-center gap-3">
-          <div className="bg-emerald-600 rounded-lg p-2">
+        <div className="p-4 bg-brand-50 rounded-xl border-2 border-brand-100 flex items-center gap-3">
+          <div className="bg-brand-700 rounded-lg p-2">
             <User size={18} className="text-white" />
           </div>
           <div className="flex-1">
-            <p className="text-xs font-bold text-emerald-700 uppercase">Paciente</p>
-            <p className="text-sm font-semibold text-gray-900">{consulta.paciente_nombre}</p>
-            <p className="text-xs text-emerald-700 mt-0.5">
+            <p className="text-xs font-bold text-brand-700 uppercase">Paciente</p>
+            <p className="text-sm font-semibold text-ink-900">{consulta.paciente_nombre}</p>
+            <p className="text-xs text-brand-800 mt-0.5">
               {consulta.paciente_documento} · HC {consulta.numero_historia} · Consulta #{consulta.id_consulta} · {consulta.fecha_consulta?.slice(0, 10)}
             </p>
           </div>
-          <CheckCircle size={20} className="text-emerald-600 flex-shrink-0" />
+          <CheckCircle size={20} className="text-emerald-700 flex-shrink-0" />
         </div>
 
         {/* Tabs de navegación */}
-        <div className="flex border-b border-gray-200">
+        <div className="flex border-b border-line">
           {TABS.map(t => (
             <button
               key={t.id}
@@ -1316,8 +1313,8 @@ function ModalEditar({ consulta, onClose }) {
               onClick={() => setTab(t.id)}
               className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition -mb-px ${
                 tab === t.id
-                  ? 'border-emerald-600 text-emerald-700 bg-emerald-50'
-                  : 'border-transparent text-gray-600 hover:text-emerald-600 hover:border-emerald-300'
+                  ? 'border-brand-600 text-brand-700 bg-brand-50'
+                  : 'border-transparent text-ink-500 hover:text-brand-700 hover:border-brand-300'
               }`}
             >
               {t.icon} {t.label}
@@ -1333,9 +1330,9 @@ function ModalEditar({ consulta, onClose }) {
               <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl space-y-2">
                 <p className="text-xs font-bold text-amber-700 uppercase">Antecedentes de {antecedentes.nombre_completo}</p>
                 <div className="grid grid-cols-3 gap-2 text-sm">
-                  <span className="text-gray-700"><strong className="text-red-600">Sangre:</strong> {antecedentes.tipo_sangre || '—'}</span>
-                  <span className="text-gray-700"><strong>Edad:</strong> {antecedentes.edad ?? '—'} años</span>
-                  <span className="text-gray-700"><strong>Estado civil:</strong> {antecedentes.estado_civil || '—'}</span>
+                  <span className="text-ink-700"><strong className="text-red-600">Sangre:</strong> {antecedentes.tipo_sangre || '—'}</span>
+                  <span className="text-ink-700"><strong>Edad:</strong> {antecedentes.edad ?? '—'} años</span>
+                  <span className="text-ink-700"><strong>Estado civil:</strong> {antecedentes.estado_civil || '—'}</span>
                 </div>
                 {antecedentes.alergias && (
                   <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-2">
@@ -1343,12 +1340,12 @@ function ModalEditar({ consulta, onClose }) {
                   </p>
                 )}
                 {antecedentes.enfermedades_cronicas && (
-                  <p className="text-sm text-gray-700">
+                  <p className="text-sm text-ink-700">
                     <strong>Enfermedades crónicas:</strong> {antecedentes.enfermedades_cronicas}
                   </p>
                 )}
                 <button type="button" onClick={toggleHistorial}
-                  className="flex items-center gap-2 text-xs text-blue-600 hover:text-blue-800 font-medium mt-1">
+                  className="flex items-center gap-2 text-xs text-brand-600 hover:text-brand-800 font-medium mt-1">
                   <BookOpen size={13} />
                   {historialOpen ? 'Ocultar historial' : 'Ver historial de consultas anteriores'}
                   {historialOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
@@ -1356,12 +1353,12 @@ function ModalEditar({ consulta, onClose }) {
                 {historialOpen && (
                   <div className="mt-2 space-y-2 max-h-40 overflow-y-auto">
                     {loadingHist ? (
-                      <p className="text-xs text-gray-400">Cargando...</p>
+                      <p className="text-xs text-ink-500">Cargando...</p>
                     ) : historial.length === 0 ? (
-                      <p className="text-xs text-gray-400">Sin consultas anteriores registradas.</p>
+                      <p className="text-xs text-ink-500">Sin consultas anteriores registradas.</p>
                     ) : historial.map(h => (
-                      <div key={h.id_consulta} className="bg-white rounded-lg p-2 border border-gray-100 text-xs">
-                        <p className="font-semibold text-gray-700">{h.fecha_consulta?.slice(0,10)} — {h.motivo_consulta}</p>
+                      <div key={h.id_consulta} className="bg-white rounded-lg p-2 border border-line text-xs">
+                        <p className="font-semibold text-ink-700">{h.fecha_consulta?.slice(0,10)} — {h.motivo_consulta}</p>
                         {h.impresion_diagnostica && <p className="text-emerald-700">Dx: {h.impresion_diagnostica}</p>}
                       </div>
                     ))}
@@ -1371,7 +1368,7 @@ function ModalEditar({ consulta, onClose }) {
             )}
 
             {/* Motivo y enfermedad actual */}
-            <Seccion titulo="Motivo y enfermedad actual" color="emerald">
+            <Seccion titulo="Motivo y enfermedad actual">
               <div className="space-y-3">
                 <Textarea label="Motivo de consulta *" name="motivo_consulta" value={form.motivo_consulta} onChange={handleForm}
                   placeholder="¿Por qué consulta el paciente hoy?" rows={2} required />
@@ -1381,12 +1378,12 @@ function ModalEditar({ consulta, onClose }) {
             </Seccion>
 
             {/* Revisión por sistemas */}
-            <Seccion titulo="Revisión por sistemas" color="orange">
-              <p className="text-xs text-gray-500 mb-3">Síntomas adicionales que el paciente refiere, no relacionados directamente con la enfermedad actual.</p>
+            <Seccion titulo="Revisión por sistemas">
+              <p className="text-xs text-ink-500 mb-3">Síntomas adicionales que el paciente refiere, no relacionados directamente con la enfermedad actual.</p>
               <div className="grid grid-cols-2 gap-2">
                 {SISTEMAS.map(sistema => (
-                  <div key={sistema} className="flex items-start gap-2 p-2 bg-white border border-gray-200 rounded-lg">
-                    <span className="text-xs font-semibold text-gray-500 w-32 flex-shrink-0 pt-1">{sistema}</span>
+                  <div key={sistema} className="flex items-start gap-2 p-2 bg-white border border-line rounded-lg">
+                    <span className="text-xs font-semibold text-ink-500 w-32 flex-shrink-0 pt-1">{sistema}</span>
                     <input
                       type="text"
                       placeholder="Síntomas o 'Negativo'"
@@ -1402,13 +1399,13 @@ function ModalEditar({ consulta, onClose }) {
                         setForm(p => ({ ...p, revision_sistemas: sistemas.filter(Boolean).join('\n') }));
                       }}
                       defaultValue={form.revision_sistemas?.split('\n').find(l => l.startsWith(sistema + ':'))?.replace(sistema + ': ', '') ?? ''}
-                      className="flex-1 text-xs px-2 py-1 border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-orange-400"
+                      className="flex-1 text-xs px-2 py-1 border border-line rounded focus:outline-none focus:ring-1 focus:ring-brand-400"
                     />
                   </div>
                 ))}
               </div>
               {form.revision_sistemas && (
-                <p className="text-xs text-gray-400 mt-2">
+                <p className="text-xs text-ink-500 mt-2">
                   Vista previa: {form.revision_sistemas.split('\n').filter(Boolean).length} sistema(s) con hallazgos
                 </p>
               )}
@@ -1420,7 +1417,7 @@ function ModalEditar({ consulta, onClose }) {
         {tab === 1 && (
           <div className="space-y-4">
             {/* Signos vitales */}
-            <Seccion titulo="Signos vitales" color="red">
+            <Seccion titulo="Signos vitales">
               <div className="grid grid-cols-4 gap-3">
                 {[
                   ['presion_sistolica',       'P. Sistólica',    'mmHg'],
@@ -1433,11 +1430,11 @@ function ModalEditar({ consulta, onClose }) {
                   ['talla',                   'Talla',           'm'],
                 ].map(([name, label, unit]) => (
                   <div key={name}>
-                    <label className="text-xs text-gray-500 block mb-1">{label}</label>
-                    <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden bg-white">
+                    <label className="text-xs text-ink-500 block mb-1">{label}</label>
+                    <div className="flex items-center border border-ink-100 rounded-lg overflow-hidden bg-white">
                       <input type="number" step="0.1" name={name} value={signos[name]} onChange={handleSignos}
                         className="flex-1 px-2 py-2 text-sm focus:outline-none min-w-0" />
-                      <span className="px-2 text-xs text-gray-400 bg-gray-50 border-l border-gray-300">{unit}</span>
+                      <span className="px-2 text-xs text-ink-500 bg-surface border-l border-ink-100">{unit}</span>
                     </div>
                   </div>
                 ))}
@@ -1445,14 +1442,14 @@ function ModalEditar({ consulta, onClose }) {
             </Seccion>
 
             {/* Examen físico */}
-            <Seccion titulo="Examen físico" color="emerald">
+            <Seccion titulo="Examen físico">
               <Textarea name="examen_fisico" value={form.examen_fisico} onChange={handleForm}
                 placeholder="Descripción del examen físico por sistemas: cardiopulmonar, abdomen, extremidades, neurológico, etc." rows={5} />
             </Seccion>
 
             {/* Exámenes complementarios */}
             <Seccion titulo="Exámenes complementarios" color="blue">
-              <p className="text-xs text-gray-500 mb-2">
+              <p className="text-xs text-ink-500 mb-2">
                 Describe los exámenes solicitados o resultados de laboratorio / imágenes.
               </p>
               <Textarea name="examenes_complementarios" value={form.examenes_complementarios} onChange={handleForm}
@@ -1465,19 +1462,19 @@ function ModalEditar({ consulta, onClose }) {
         {tab === 2 && (
           <div className="space-y-4">
             <Seccion titulo="Diagnósticos" color="purple">
-              <p className="text-xs text-gray-500 mb-3">
+              <p className="text-xs text-ink-500 mb-3">
                 Define prioridad (1 = principal), tipo y código CIE-10 de cada diagnóstico.
               </p>
               <div className="space-y-3">
                 {diagnosticos.length === 0 && (
-                  <p className="text-sm text-gray-400 italic">Sin diagnósticos. Agrega uno abajo.</p>
+                  <p className="text-sm text-ink-500 italic">Sin diagnósticos. Agrega uno abajo.</p>
                 )}
                 {diagnosticos.map((d, idx) => (
-                  <div key={idx} className="p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
+                  <div key={idx} className="p-4 bg-surface rounded-xl border border-line space-y-3">
                     {/* Cabecera del diagnóstico */}
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-full bg-purple-600 text-white text-sm font-bold flex items-center justify-center flex-shrink-0">
+                        <span className="w-7 h-7 rounded-full bg-brand-800 text-white text-sm font-bold flex items-center justify-center flex-shrink-0">
                           {idx + 1}
                         </span>
                         {idx === 0 && (
@@ -1493,31 +1490,31 @@ function ModalEditar({ consulta, onClose }) {
 
                     {/* Descripción */}
                     <div>
-                      <label className="text-xs text-gray-500 block mb-1">Descripción diagnóstica *</label>
+                      <label className="text-xs text-ink-500 block mb-1">Descripción diagnóstica *</label>
                       <input value={d.descripcion} onChange={e => handleDx(idx, 'descripcion', e.target.value)}
                         placeholder="Ej: Diabetes mellitus tipo 2 sin complicaciones"
-                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400" />
+                        className="w-full px-3 py-2 text-sm border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400" />
                     </div>
 
                     {/* Fila: CIE-10 + Tipo + Prioridad */}
                     <div className="grid grid-cols-3 gap-2">
                       <div>
-                        <label className="text-xs text-gray-500 block mb-1">Código CIE-10</label>
+                        <label className="text-xs text-ink-500 block mb-1">Código CIE-10</label>
                         <input value={d.codigo_cie10} onChange={e => handleDx(idx, 'codigo_cie10', e.target.value)}
                           placeholder="E11.9"
-                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 font-mono" />
+                          className="w-full px-3 py-2 text-sm border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 font-mono" />
                       </div>
                       <div>
-                        <label className="text-xs text-gray-500 block mb-1">Tipo de diagnóstico</label>
+                        <label className="text-xs text-ink-500 block mb-1">Tipo de diagnóstico</label>
                         <select value={d.tipo_dx} onChange={e => handleDx(idx, 'tipo_dx', e.target.value)}
-                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 bg-white">
+                          className="w-full px-3 py-2 text-sm border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white">
                           {TIPOS_DX.map(t => <option key={t.v} value={t.v}>{t.l}</option>)}
                         </select>
                       </div>
                       <div>
-                        <label className="text-xs text-gray-500 block mb-1">Prioridad</label>
+                        <label className="text-xs text-ink-500 block mb-1">Prioridad</label>
                         <select value={d.prioridad} onChange={e => handleDx(idx, 'prioridad', Number(e.target.value))}
-                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 bg-white">
+                          className="w-full px-3 py-2 text-sm border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white">
                           {PRIORIDADES.map(p => <option key={p.v} value={p.v}>{p.l}</option>)}
                         </select>
                       </div>
@@ -1526,9 +1523,9 @@ function ModalEditar({ consulta, onClose }) {
                     {/* Tipo categórico (tabla tipo_diagnostico) */}
                     {tiposDx.length > 0 && (
                       <div>
-                        <label className="text-xs text-gray-500 block mb-1">Categoría (tabla tipo_diagnostico)</label>
+                        <label className="text-xs text-ink-500 block mb-1">Categoría (tabla tipo_diagnostico)</label>
                         <select value={d.id_tipo_diagnostico} onChange={e => handleDx(idx, 'id_tipo_diagnostico', e.target.value)}
-                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 bg-white">
+                          className="w-full px-3 py-2 text-sm border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white">
                           <option value="">Sin categoría</option>
                           {tiposDx.map(t => <option key={t.id_tipo_diagnostico} value={t.id_tipo_diagnostico}>{t.nombre}</option>)}
                         </select>
@@ -1537,14 +1534,14 @@ function ModalEditar({ consulta, onClose }) {
                   </div>
                 ))}
                 <button type="button" onClick={addDx}
-                  className="flex items-center gap-2 text-sm text-purple-600 hover:text-purple-800 font-medium">
+                  className="flex items-center gap-2 text-sm text-brand-800 hover:text-brand-900 font-medium">
                   <PlusCircle size={18} /> Agregar diagnóstico
                 </button>
               </div>
             </Seccion>
 
             {/* Impresión diagnóstica libre */}
-            <Seccion titulo="Impresión diagnóstica (texto libre)" color="emerald">
+            <Seccion titulo="Impresión diagnóstica (texto libre)">
               <Textarea name="impresion_diagnostica" value={form.impresion_diagnostica} onChange={handleForm}
                 placeholder="Resumen diagnóstico en texto libre..." rows={3} highlight />
             </Seccion>
@@ -1555,7 +1552,7 @@ function ModalEditar({ consulta, onClose }) {
         {tab === 3 && (
           <div className="space-y-4">
             <Seccion titulo="Análisis clínico del médico" color="blue">
-              <p className="text-xs text-gray-500 mb-2">
+              <p className="text-xs text-ink-500 mb-2">
                 Razonamiento clínico: correlación entre síntomas, examen, diagnóstico y plan.
                 "¿Por qué este diagnóstico? ¿Por qué este tratamiento?"
               </p>
@@ -1563,12 +1560,12 @@ function ModalEditar({ consulta, onClose }) {
                 placeholder="Análisis y razonamiento clínico del médico tratante. Explica el proceso diagnóstico y la justificación del plan de manejo..." rows={5} />
             </Seccion>
 
-            <Seccion titulo="Plan de tratamiento" color="emerald">
+            <Seccion titulo="Plan de tratamiento">
               <Textarea name="plan_tratamiento" value={form.plan_tratamiento} onChange={handleForm}
                 placeholder="Medicamentos, dosis, duración&#10;Procedimientos indicados&#10;Interconsultas&#10;Recomendaciones no farmacológicas&#10;Actividad física / Dieta&#10;Próxima cita..." rows={6} />
             </Seccion>
 
-            <Seccion titulo="Observaciones finales" color="orange">
+            <Seccion titulo="Observaciones finales">
               <Textarea name="observaciones" value={form.observaciones} onChange={handleForm}
                 placeholder="Notas adicionales, incapacidad médica, advertencias especiales..." rows={3} />
             </Seccion>
@@ -1579,7 +1576,7 @@ function ModalEditar({ consulta, onClose }) {
         {tab === 4 && (
           <div className="space-y-4">
             <Seccion titulo="Resultados, radiografías y otros archivos" color="purple">
-              <p className="text-xs text-gray-500 mb-3">
+              <p className="text-xs text-ink-500 mb-3">
                 Sube PDFs (resultados de laboratorio) o imágenes (radiografías,
                 ecografías, fotografías clínicas). Los archivos se guardan
                 inmediatamente — no necesitas hacer clic en "Guardar cambios".
@@ -1591,9 +1588,9 @@ function ModalEditar({ consulta, onClose }) {
               />
 
               <div className="mt-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-ink-500 mb-2">
                   Archivos adjuntos {adjuntos.length > 0 && (
-                    <span className="text-gray-400 font-normal normal-case">({adjuntos.length})</span>
+                    <span className="text-ink-500 font-normal normal-case">({adjuntos.length})</span>
                   )}
                 </p>
                 <AdjuntoList
@@ -1626,9 +1623,9 @@ function ModalEditar({ consulta, onClose }) {
                   {ordenesExistentes.map(o => {
                     const items = Array.isArray(o.items) ? o.items : [];
                     return (
-                      <div key={o.id_orden_examen} className="rounded-md border border-violet-100 bg-violet-50/40 px-3 py-2.5">
+                      <div key={o.id_orden_examen} className="rounded-md border border-brand-100 bg-brand-50/40 px-3 py-2.5">
                         <div className="flex items-center justify-between gap-2 mb-1.5">
-                          <p className="text-[12px] font-medium text-violet-800">
+                          <p className="text-[12px] font-medium text-brand-900">
                             <span className="font-mono">{o.numero_orden ?? '—'}</span>
                             <span className="text-ink-500 font-normal">
                               {' · '}
@@ -1637,14 +1634,14 @@ function ModalEditar({ consulta, onClose }) {
                                 : '—'}
                             </span>
                           </p>
-                          <span className="text-[10.5px] text-violet-700 font-medium tabular-nums">
+                          <span className="text-[10.5px] text-brand-800 font-medium tabular-nums">
                             {items.length} examen{items.length === 1 ? '' : 'es'}
                           </span>
                         </div>
                         <ul className="space-y-0.5 text-[12px] text-ink-800">
                           {items.map(it => (
                             <li key={it.id_item} className="flex items-start gap-2">
-                              <span className="inline-flex w-4 h-4 items-center justify-center rounded-sm bg-violet-100 text-violet-700 text-[9px] font-semibold tabular-nums flex-shrink-0 mt-0.5">
+                              <span className="inline-flex w-4 h-4 items-center justify-center rounded-sm bg-brand-100 text-brand-800 text-[9px] font-semibold tabular-nums flex-shrink-0 mt-0.5">
                                 {it.orden}
                               </span>
                               <div className="min-w-0">
@@ -1657,7 +1654,7 @@ function ModalEditar({ consulta, onClose }) {
                           ))}
                         </ul>
                         {o.indicaciones && (
-                          <p className="mt-2 pt-1.5 border-t border-violet-100/70 text-[11.5px] text-ink-700">
+                          <p className="mt-2 pt-1.5 border-t border-brand-100/70 text-[11.5px] text-ink-700">
                             <span className="font-medium">Indicaciones:</span> {o.indicaciones}
                           </p>
                         )}
@@ -1684,8 +1681,8 @@ function ModalEditar({ consulta, onClose }) {
                 {nuevaOrden.items.map((item, idx) => (
                   <div key={idx} className="rounded-lg border border-line bg-white px-3 py-2.5">
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="inline-flex items-center gap-2 text-[11px] font-medium text-violet-700">
-                        <span className="inline-flex w-5 h-5 items-center justify-center rounded-md bg-violet-50 border border-violet-100 tabular-nums font-semibold">
+                      <span className="inline-flex items-center gap-2 text-[11px] font-medium text-brand-800">
+                        <span className="inline-flex w-5 h-5 items-center justify-center rounded-md bg-brand-50 border border-brand-100 tabular-nums font-semibold">
                           {idx + 1}
                         </span>
                         Examen
@@ -1694,7 +1691,7 @@ function ModalEditar({ consulta, onClose }) {
                         <button
                           type="button"
                           onClick={() => removeExamen(idx)}
-                          className="text-ink-300 hover:text-red-600 transition-colors p-1"
+                          className="text-ink-500 hover:text-red-600 transition-colors p-1"
                           title="Quitar este examen"
                           aria-label="Quitar examen"
                         >
@@ -1708,14 +1705,14 @@ function ModalEditar({ consulta, onClose }) {
                         value={item.nombre}
                         onChange={(e) => updateExamen(idx, 'nombre', e.target.value)}
                         placeholder="Nombre del examen (Hemograma completo, glicemia, ecografía abdominal…)"
-                        className="w-full px-3 py-2 text-[13px] bg-white border border-line rounded-md text-ink-900 placeholder:text-ink-300 focus:outline-none focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10 transition-all"
+                        className="w-full px-3 py-2 text-[13px] bg-white border border-line rounded-md text-ink-900 placeholder:text-ink-500 focus:outline-none focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 transition-all"
                       />
                       <input
                         type="text"
                         value={item.observaciones}
                         onChange={(e) => updateExamen(idx, 'observaciones', e.target.value)}
                         placeholder="Observaciones o preparación (en ayunas, ayuno de 8h, etc.) — opcional"
-                        className="w-full px-3 py-1.5 text-[12px] bg-white border border-line rounded-md text-ink-700 placeholder:text-ink-300 focus:outline-none focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10 transition-all"
+                        className="w-full px-3 py-1.5 text-[12px] bg-white border border-line rounded-md text-ink-700 placeholder:text-ink-500 focus:outline-none focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 transition-all"
                       />
                     </div>
                   </div>
@@ -1725,7 +1722,7 @@ function ModalEditar({ consulta, onClose }) {
               <button
                 type="button"
                 onClick={addExamen}
-                className="mt-3 inline-flex items-center gap-2 text-[12.5px] font-medium text-violet-700 hover:text-violet-800 transition-colors"
+                className="mt-3 inline-flex items-center gap-2 text-[12.5px] font-medium text-brand-800 hover:text-brand-900 transition-colors"
               >
                 <PlusCircle size={15} strokeWidth={1.75} /> Agregar otro examen
               </button>
@@ -1742,10 +1739,10 @@ function ModalEditar({ consulta, onClose }) {
             </Seccion>
 
             {/* Resumen + descarga PDF */}
-            <div className="rounded-xl border border-violet-100 bg-violet-50/40 p-4">
+            <div className="rounded-xl border border-brand-100 bg-brand-50/40 p-4">
               <div className="flex items-start justify-between gap-3 mb-3">
                 <div>
-                  <p className="text-[10.5px] uppercase tracking-[0.12em] font-medium text-violet-700">
+                  <p className="text-[10.5px] uppercase tracking-[0.12em] font-medium text-brand-800">
                     Resumen de la nueva orden
                   </p>
                   <p className="text-[13.5px] font-semibold text-ink-900 mt-1">
@@ -1756,14 +1753,14 @@ function ModalEditar({ consulta, onClose }) {
                     {consulta.paciente_documento && ` · ${consulta.paciente_documento}`}
                   </p>
                 </div>
-                <FileText size={20} className="text-violet-600 flex-shrink-0" strokeWidth={1.5} />
+                <FileText size={20} className="text-brand-800 flex-shrink-0" strokeWidth={1.5} />
               </div>
 
               <button
                 type="button"
                 onClick={handleDescargarOrden}
                 disabled={itemsValidos.length === 0 || generandoPdfOrden}
-                className="w-full inline-flex items-center justify-center gap-2 bg-violet-700 hover:bg-violet-800 active:scale-[0.99] text-white text-[13.5px] font-medium py-2.5 rounded-xl shadow-[0_1px_2px_rgba(11,18,32,0.10),0_8px_24px_-14px_rgba(124,58,237,0.5)] transition-all duration-150 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full inline-flex items-center justify-center gap-2 bg-brand-800 hover:bg-brand-900 active:scale-[0.99] text-white text-[13.5px] font-medium py-2.5 rounded-xl shadow-[0_1px_2px_rgba(11,18,32,0.10),0_8px_24px_-14px_rgba(124,58,237,0.5)] transition-all duration-150 disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {generandoPdfOrden ? (
                   <>
@@ -1788,15 +1785,15 @@ function ModalEditar({ consulta, onClose }) {
         )}
 
         {/* Navegación entre tabs */}
-        <div className="flex justify-between items-center pt-2 border-t border-gray-100">
+        <div className="flex justify-between items-center pt-2 border-t border-line">
           <button type="button" onClick={() => setTab(t => Math.max(0, t - 1))} disabled={tab === 0}
-            className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 disabled:opacity-30 transition">
+            className="px-4 py-2 text-sm font-medium text-ink-500 hover:text-ink-900 disabled:opacity-30 transition">
             ← Anterior
           </button>
-          <span className="text-xs text-gray-400">{tab + 1} / {TABS.length}</span>
+          <span className="text-xs text-ink-500">{tab + 1} / {TABS.length}</span>
           {tab < TABS.length - 1 ? (
             <button type="button" onClick={() => setTab(t => t + 1)}
-              className="px-4 py-2 text-sm font-medium text-emerald-600 hover:text-emerald-800 transition">
+              className="px-4 py-2 text-sm font-medium text-brand-700 hover:text-brand-800 transition">
               Siguiente →
             </button>
           ) : (
@@ -1805,7 +1802,7 @@ function ModalEditar({ consulta, onClose }) {
         </div>
 
         {error && <ErrorBox msg={error} />}
-        <BotonesForm onCancel={onClose} saving={saving} labelSave="Guardar cambios" color="emerald" />
+        <BotonesForm onCancel={onClose} saving={saving} labelSave="Guardar cambios" />
       </form>
 
       {/* Visor full-screen para previsualizar adjuntos */}
@@ -1820,12 +1817,12 @@ function Modal({ titulo, subtitulo, onClose, children, wide = false }) {
     <div className="fixed inset-0 bg-ink-900/40 backdrop-blur-[2px] flex items-center justify-center z-50 p-4 motion-safe:[animation:hp-fade-up_0.2s_ease-out]">
       <div className={`relative bg-white rounded-2xl shadow-[0_30px_60px_-20px_rgba(11,18,32,0.35)] border border-line w-full max-h-[90vh] overflow-hidden flex flex-col ${wide ? 'max-w-4xl' : 'max-w-2xl'}`}>
         <div className="sticky top-0 bg-white border-b border-line px-6 py-4 flex justify-between items-start gap-4 z-10">
-          <span aria-hidden className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r bg-emerald-500" />
+          <span aria-hidden className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r bg-brand-600" />
           <div className="ml-2 min-w-0">
             <h2 className="text-[17px] font-semibold tracking-tight text-ink-900 truncate">{titulo}</h2>
             {subtitulo && <p className="text-[12.5px] text-ink-500 truncate mt-0.5">{subtitulo}</p>}
           </div>
-          <button onClick={onClose} className="flex-shrink-0 -mt-0.5 -mr-1 text-ink-300 hover:text-ink-900 hover:bg-surface p-1.5 rounded-lg transition-colors">
+          <button onClick={onClose} className="flex-shrink-0 -mt-0.5 -mr-1 text-ink-500 hover:text-ink-900 hover:bg-surface p-1.5 rounded-lg transition-colors">
             <X size={18} strokeWidth={1.75} />
           </button>
         </div>
@@ -1838,17 +1835,11 @@ function Modal({ titulo, subtitulo, onClose, children, wide = false }) {
 function Seccion({ titulo, color = 'gray', children }) {
   const colors = {
     blue:    'border-brand-100   bg-brand-50/40',
-    emerald: 'border-emerald-100 bg-emerald-50/40',
-    purple:  'border-violet-100  bg-violet-50/40',
-    red:     'border-red-100     bg-red-50/40',
-    orange:  'border-orange-100  bg-orange-50/40',
+    purple:  'border-brand-100  bg-brand-50/40',
   };
   const titles = {
     blue:    'text-brand-700',
-    emerald: 'text-emerald-700',
-    purple:  'text-violet-700',
-    red:     'text-red-700',
-    orange:  'text-orange-700',
+    purple:  'text-brand-800',
   };
   return (
     <div className={`rounded-xl border p-4 ${colors[color] ?? 'border-line bg-surface/60'}`}>
@@ -1860,7 +1851,7 @@ function Seccion({ titulo, color = 'gray', children }) {
 
 function Campo({ label, value, highlight = false, className = '' }) {
   return (
-    <div className={`rounded-lg px-3 py-2 ${highlight ? 'bg-emerald-100/70 border border-emerald-200' : 'bg-white border border-line'} ${className}`}>
+    <div className={`rounded-lg px-3 py-2 ${highlight ? 'bg-brand-50 border border-brand-100' : 'bg-white border border-line'} ${className}`}>
       <p className="text-[10.5px] uppercase tracking-[0.10em] font-medium text-ink-500">{label}</p>
       <p className="mt-0.5 text-[13px] font-medium text-ink-900 whitespace-pre-wrap break-words">
         {value || <span className="text-ink-300 font-normal">—</span>}
@@ -1886,10 +1877,10 @@ function Textarea({ label, name, value, onChange, rows = 2, required = false, pl
         name={name} value={value} onChange={onChange} rows={rows} required={required} placeholder={placeholder}
         className={[
           'w-full px-3.5 py-2.5 text-[13.5px] rounded-xl resize-none transition-all duration-150',
-          'placeholder:text-ink-300 text-ink-900',
+          'placeholder:text-ink-500 text-ink-900',
           'focus:outline-none focus:ring-4',
           highlight
-            ? 'bg-emerald-50/50 border border-emerald-200 focus:border-emerald-500 focus:ring-emerald-500/10'
+            ? 'bg-brand-50/50 border border-brand-200 focus:border-brand-500 focus:ring-brand-500/10'
             : 'bg-white border border-line focus:border-brand-500 focus:ring-brand-500/10',
         ].join(' ')}
       />
@@ -1906,10 +1897,8 @@ function ErrorBox({ msg }) {
   );
 }
 
-function BotonesForm({ onCancel, saving, labelSave, color = 'blue' }) {
-  const primary = color === 'emerald'
-    ? 'bg-emerald-700 hover:bg-emerald-800'
-    : 'bg-ink-900 hover:bg-ink-800';
+function BotonesForm({ onCancel, saving, labelSave }) {
+  const primary = 'bg-brand-700 hover:bg-brand-800';
   return (
     <div className="flex gap-3 pt-5 mt-1 border-t border-line">
       <button type="button" onClick={onCancel} disabled={saving}

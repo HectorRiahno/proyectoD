@@ -7,21 +7,12 @@ import {
 import { horarioService } from '../../../services';
 import { useHorarios } from '../../../hooks';
 import {
+  TableShell,
   Modal, PageHeader, KPI, ErrorBanner, BotonesForm,
   SearchBar, AccentButton, EmptyState, IconButton, ActionGroup, Avatar,
 } from '../../../shared/components/ui';
 
 const DIAS_SEMANA = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-
-const DIA_COLOR = {
-  Lunes:      'bg-brand-50 text-brand-700 border-brand-100',
-  Martes:     'bg-indigo-50 text-indigo-700 border-indigo-100',
-  Miércoles:  'bg-violet-50 text-violet-700 border-violet-100',
-  Jueves:     'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-100',
-  Viernes:    'bg-amber-50 text-amber-700 border-amber-100',
-  Sábado:     'bg-teal-50 text-teal-700 border-teal-100',
-  Domingo:    'bg-rose-50 text-rose-700 border-rose-100',
-};
 
 const fmtTime = (t) => t ? t.slice(0, 5) : '—';
 
@@ -97,12 +88,9 @@ export default function Horarios() {
       <PageHeader
         titulo="Horarios médicos"
         descripcion="Asigna y gestiona las franjas horarias del personal médico"
-        eyebrow="Horarios"
-        icon={<Clock size={11} strokeWidth={2.25} />}
-        variant="teal"
       >
         <KPI label="Total médicos"       value={loading ? '···' : medicos.length} />
-        <KPI label="Con horario"         value={loading ? '···' : medicosConHorario} color="text-teal-700" />
+        <KPI label="Con horario"         value={loading ? '···' : medicosConHorario} color="text-accent-700" />
         <KPI label="Franjas registradas" value={loading ? '···' : horarios.length} />
       </PageHeader>
 
@@ -128,11 +116,11 @@ export default function Horarios() {
             <div className="divide-y divide-line/70 max-h-[calc(100vh-24rem)] overflow-y-auto">
               {loading ? (
                 <div className="flex items-center justify-center py-10">
-                  <Loader2 size={20} className="animate-spin text-teal-600" strokeWidth={1.75} />
+                  <Loader2 size={20} className="animate-spin text-accent-700" strokeWidth={1.75} />
                 </div>
               ) : medicosFiltered.length === 0 ? (
                 <div className="text-center py-10 text-[13px] text-ink-500">
-                  <Stethoscope size={24} className="mx-auto mb-2 text-ink-300" strokeWidth={1.75} />
+                  <Stethoscope size={24} className="mx-auto mb-2 text-ink-500" strokeWidth={1.75} />
                   Sin resultados
                 </div>
               ) : (
@@ -146,7 +134,7 @@ export default function Horarios() {
                       className={[
                         'w-full text-left px-4 py-3 transition-colors flex items-center gap-3',
                         activo
-                          ? 'bg-teal-600 text-white'
+                          ? 'bg-accent-700 text-white'
                           : 'hover:bg-surface',
                       ].join(' ')}
                     >
@@ -196,7 +184,7 @@ export default function Horarios() {
                       <h2 className="text-[18px] font-semibold tracking-tight text-ink-900 truncate">
                         Dr(a). {medicoSel.nombre_completo}
                       </h2>
-                      <p className="text-[13px] font-medium text-violet-700 truncate">{medicoSel.especialidad ?? 'Sin especialidad'}</p>
+                      <p className="text-[13px] font-medium text-brand-800 truncate">{medicoSel.especialidad ?? 'Sin especialidad'}</p>
                       <p className="text-[11.5px] text-ink-500 mt-0.5">
                         {horariosDelMedico.length}{' '}
                         {horariosDelMedico.length === 1 ? 'franja registrada' : 'franjas registradas'}
@@ -224,56 +212,60 @@ export default function Horarios() {
                     if (slots.length === 0) return null;
                     return (
                       <div key={dia} className="rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(11,18,32,0.04)] overflow-hidden">
-                        <div className={`px-5 py-2.5 border-b flex items-center gap-2 ${DIA_COLOR[dia]}`}>
+                        <div className="px-5 py-2.5 border-b flex items-center gap-2 bg-brand-50 text-brand-700 border-brand-100">
                           <Calendar size={13} strokeWidth={1.75} />
                           <span className="text-[12.5px] font-semibold tracking-tight">{dia}</span>
                           <span className="ml-auto text-[11px] font-medium opacity-70">
                             {slots.length} {slots.length === 1 ? 'franja' : 'franjas'}
                           </span>
                         </div>
-                        <table className="w-full">
-                          <thead className="bg-surface border-b border-line">
-                            <tr>
-                              <th className="px-5 py-2.5 text-left text-[10.5px] font-semibold text-ink-500 uppercase tracking-[0.10em]">Hora inicio</th>
-                              <th className="px-5 py-2.5 text-left text-[10.5px] font-semibold text-ink-500 uppercase tracking-[0.10em]">Hora fin</th>
-                              <th className="px-5 py-2.5 text-left text-[10.5px] font-semibold text-ink-500 uppercase tracking-[0.10em]">Duración</th>
-                              <th className="px-5 py-2.5 text-center text-[10.5px] font-semibold text-ink-500 uppercase tracking-[0.10em]">Disponible</th>
-                              <th className="px-5 py-2.5 text-center text-[10.5px] font-semibold text-ink-500 uppercase tracking-[0.10em]">Acciones</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-line/70">
-                            {slots.map((h) => {
-                              const dur = calcDuracion(h.hora_inicio, h.hora_fin);
-                              return (
-                                <tr key={h.id_horario} className="hover:bg-surface/70 transition-colors">
-                                  <td className="px-5 py-3">
-                                    <span className="font-mono text-[13px] font-medium text-ink-900">{fmtTime(h.hora_inicio)}</span>
-                                  </td>
-                                  <td className="px-5 py-3">
-                                    <span className="font-mono text-[13px] font-medium text-ink-900">{fmtTime(h.hora_fin)}</span>
-                                  </td>
-                                  <td className="px-5 py-3 text-[12.5px] text-ink-700">
-                                    {dur !== null ? `${dur} min` : '—'}
-                                  </td>
-                                  <td className="px-5 py-3 text-center">
-                                    <button onClick={() => toggleDisponible(h)} className="mx-auto block" title={h.disponible ? 'Deshabilitar' : 'Habilitar'}>
-                                      {h.disponible
-                                        ? <ToggleRight size={22} className="text-emerald-500" strokeWidth={1.75} />
-                                        : <ToggleLeft  size={22} className="text-ink-300" strokeWidth={1.75} />}
-                                    </button>
-                                    <p className="text-[11px] text-ink-500 mt-0.5">{h.disponible ? 'Sí' : 'No'}</p>
-                                  </td>
-                                  <td className="px-5 py-3">
-                                    <ActionGroup>
-                                      <IconButton icon={Edit}   tone="indigo" title="Editar"   onClick={() => setEditando(h)} />
-                                      <IconButton icon={Trash2} tone="red"    title="Eliminar" onClick={() => eliminar(h)}    />
-                                    </ActionGroup>
-                                  </td>
+                        <TableShell rows={slots} label={dia} resetKey={medicoSelId} framed={false}>
+                          {(pageRows) => (
+                            <>
+                              <thead className="bg-surface border-b border-line">
+                                <tr>
+                                  <th className="px-5 py-2.5 text-left text-[10.5px] font-semibold text-ink-500 uppercase tracking-[0.10em]">Hora inicio</th>
+                                  <th className="px-5 py-2.5 text-left text-[10.5px] font-semibold text-ink-500 uppercase tracking-[0.10em]">Hora fin</th>
+                                  <th className="px-5 py-2.5 text-left text-[10.5px] font-semibold text-ink-500 uppercase tracking-[0.10em]">Duración</th>
+                                  <th className="px-5 py-2.5 text-center text-[10.5px] font-semibold text-ink-500 uppercase tracking-[0.10em]">Disponible</th>
+                                  <th className="px-5 py-2.5 text-center text-[10.5px] font-semibold text-ink-500 uppercase tracking-[0.10em]">Acciones</th>
                                 </tr>
-                              );
-                            })}
-                          </tbody>
-                        </table>
+                              </thead>
+                              <tbody className="divide-y divide-line/70">
+                                {pageRows.map((h) => {
+                                  const dur = calcDuracion(h.hora_inicio, h.hora_fin);
+                                  return (
+                                    <tr key={h.id_horario} className="hover:bg-surface/70 transition-colors">
+                                      <td className="px-5 py-3">
+                                        <span className="font-mono text-[13px] font-medium text-ink-900">{fmtTime(h.hora_inicio)}</span>
+                                      </td>
+                                      <td className="px-5 py-3">
+                                        <span className="font-mono text-[13px] font-medium text-ink-900">{fmtTime(h.hora_fin)}</span>
+                                      </td>
+                                      <td className="px-5 py-3 text-[12.5px] text-ink-700">
+                                        {dur !== null ? `${dur} min` : '—'}
+                                      </td>
+                                      <td className="px-5 py-3 text-center">
+                                        <button onClick={() => toggleDisponible(h)} className="mx-auto block" title={h.disponible ? 'Deshabilitar' : 'Habilitar'}>
+                                          {h.disponible
+                                            ? <ToggleRight size={22} className="text-emerald-500" strokeWidth={1.75} />
+                                            : <ToggleLeft  size={22} className="text-ink-500" strokeWidth={1.75} />}
+                                        </button>
+                                        <p className="text-[11px] text-ink-500 mt-0.5">{h.disponible ? 'Sí' : 'No'}</p>
+                                      </td>
+                                      <td className="px-5 py-3">
+                                        <ActionGroup>
+                                          <IconButton icon={Edit}   tone="indigo" title="Editar"   onClick={() => setEditando(h)} />
+                                          <IconButton icon={Trash2} tone="red"    title="Eliminar" onClick={() => eliminar(h)}    />
+                                        </ActionGroup>
+                                      </td>
+                                    </tr>
+                                  );
+                                })}
+                              </tbody>
+                            </>
+                          )}
+                        </TableShell>
                       </div>
                     );
                   })}
@@ -363,8 +355,8 @@ function ModalHorario({ horario, idMedico, onClose }) {
                 onClick={() => setForm(p => ({ ...p, dia_semana: dia }))}
                 className={`py-2 px-2 rounded-xl text-[12.5px] font-medium transition-all duration-150 border ${
                   form.dia_semana === dia
-                    ? 'bg-teal-600 text-white border-teal-600 shadow-[0_4px_14px_-6px_rgba(11,18,32,0.35)]'
-                    : 'bg-white border-line text-ink-700 hover:border-teal-300 hover:text-teal-700'
+                    ? 'bg-accent-700 text-white border-accent-700 shadow-[0_4px_14px_-6px_rgba(11,18,32,0.35)]'
+                    : 'bg-white border-line text-ink-700 hover:border-accent-300 hover:text-accent-700'
                 }`}
               >
                 {dia.slice(0, 3)}
@@ -372,7 +364,7 @@ function ModalHorario({ horario, idMedico, onClose }) {
             ))}
           </div>
           <p className="text-[11.5px] text-ink-500 mt-2">
-            Seleccionado: <strong className="font-medium text-teal-700">{form.dia_semana}</strong>
+            Seleccionado: <strong className="font-medium text-accent-700">{form.dia_semana}</strong>
           </p>
         </div>
 
@@ -410,7 +402,7 @@ function ModalHorario({ horario, idMedico, onClose }) {
             id="chk-disponible"
             checked={form.disponible}
             onChange={handleChange}
-            className="w-4 h-4 rounded text-teal-600 accent-teal-600"
+            className="w-4 h-4 rounded text-accent-700 accent-accent-700"
           />
           <span className="text-[13.5px] font-medium text-ink-800">
             Franja disponible para citas
@@ -419,7 +411,7 @@ function ModalHorario({ horario, idMedico, onClose }) {
 
         {/* Vista previa */}
         {durPreview !== null && (
-          <div className="flex items-start gap-2.5 text-[13px] text-teal-800 bg-teal-50/70 border-l-2 border-teal-500 pl-3 pr-3 py-2.5 rounded-r-md">
+          <div className="flex items-start gap-2.5 text-[13px] text-accent-900 bg-accent-50/70 border-l-2 border-accent-500 pl-3 pr-3 py-2.5 rounded-r-md">
             <Clock size={14} strokeWidth={2} className="flex-shrink-0 mt-0.5" />
             <span>
               <strong className="font-medium">{form.dia_semana}:</strong> {form.hora_inicio} – {form.hora_fin} · {durPreview} minutos

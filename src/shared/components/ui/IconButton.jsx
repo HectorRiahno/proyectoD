@@ -3,7 +3,7 @@ import React from 'react';
 /* =====================================================================
    IconButton — botón fantasma para columnas de acciones (Eye/Edit/Trash).
    Reemplaza el patrón:
-     <button className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg ...">
+     <button className="p-2 text-brand-600 hover:bg-brand-50 rounded-lg ...">
    ===================================================================== */
 
 const TONES = {
@@ -11,12 +11,12 @@ const TONES = {
   ink:     'text-ink-700   hover:bg-surface',
   emerald: 'text-emerald-700 hover:bg-emerald-50',
   amber:   'text-amber-700   hover:bg-amber-50',
-  violet:  'text-violet-700  hover:bg-violet-50',
-  indigo:  'text-indigo-700  hover:bg-indigo-50',
+  violet:  'text-brand-800  hover:bg-brand-50',
+  indigo:  'text-brand-800  hover:bg-brand-50',
   rose:    'text-rose-700    hover:bg-rose-50',
   red:     'text-red-700     hover:bg-red-50',
-  sky:     'text-sky-700     hover:bg-sky-50',
-  teal:    'text-teal-700    hover:bg-teal-50',
+  sky:     'text-brand-700     hover:bg-brand-50',
+  teal:    'text-accent-700    hover:bg-accent-50',
 };
 
 export function IconButton({

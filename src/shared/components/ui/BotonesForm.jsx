@@ -2,16 +2,16 @@ import React from 'react';
 
 /* =====================================================================
    BotonesForm — par cancelar/guardar al pie de los formularios en modal.
-   El submit usa el ink-900 primary del sistema. La prop `variant` se
+   El submit usa el azul de marca del sistema. La prop `variant` se
    mantiene para compatibilidad: 'red' aplica color destructivo,
    el resto comparte el mismo primary (consistente con el resto del sistema).
    ===================================================================== */
 
 const VARIANTS = {
-  blue:    'bg-ink-900 hover:bg-ink-800 text-white',
-  emerald: 'bg-emerald-700 hover:bg-emerald-800 text-white',
-  green:   'bg-emerald-700 hover:bg-emerald-800 text-white',
-  amber:   'bg-amber-600 hover:bg-amber-700 text-white',
+  blue:    'bg-brand-700 hover:bg-brand-800 text-white',
+  emerald: 'bg-brand-700 hover:bg-brand-800 text-white',
+  green:   'bg-brand-700 hover:bg-brand-800 text-white',
+  amber:   'bg-brand-700 hover:bg-brand-800 text-white',
   red:     'bg-red-600 hover:bg-red-700 text-white',
 };
 

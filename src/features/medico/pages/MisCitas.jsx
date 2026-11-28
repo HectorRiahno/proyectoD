@@ -83,9 +83,6 @@ export default function MisCitas() {
       <PageHeader
         titulo="Mis citas"
         descripcion="Citas pendientes asignadas a ti"
-        eyebrow="Citas"
-        icon={<Calendar size={11} strokeWidth={2.25} />}
-        variant="emerald"
       >
         <KPI label="Programadas" value={loading ? '···' : programadas.length} color="text-brand-700" />
         <KPI label="Confirmadas" value={loading ? '···' : confirmadas.length} color="text-emerald-700" />
@@ -135,7 +132,7 @@ export default function MisCitas() {
             <div className="px-4 py-2.5 border-b border-line/70 bg-surface/30">
               <div className="relative">
                 <Search
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-[14px] h-[14px] text-ink-300 pointer-events-none"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-[14px] h-[14px] text-ink-500 pointer-events-none"
                   strokeWidth={1.75}
                 />
                 <input
@@ -143,7 +140,7 @@ export default function MisCitas() {
                   value={searchConfirmadas}
                   onChange={(e) => setSearchConfirmadas(e.target.value)}
                   placeholder="Buscar paciente por nombre en confirmadas…"
-                  className="w-full pl-9 pr-3 py-2 text-[12.5px] bg-white border border-line rounded-lg text-ink-900 placeholder:text-ink-300 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all"
+                  className="w-full pl-9 pr-3 py-2 text-[12.5px] bg-white border border-line rounded-lg text-ink-900 placeholder:text-ink-500 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all"
                 />
               </div>
             </div>
@@ -155,7 +152,7 @@ export default function MisCitas() {
               <button
                 onClick={() => tomarCita(c)}
                 title="Iniciar consulta médica para esta cita"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[12px] font-medium shadow-[0_4px_14px_-6px_rgba(11,18,32,0.45)] active:scale-[0.99] transition-all duration-150"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-700 hover:bg-brand-800 text-white rounded-lg text-[12px] font-medium shadow-[0_4px_14px_-6px_rgba(11,18,32,0.45)] active:scale-[0.99] transition-all duration-150"
               >
                 <Stethoscope size={13} strokeWidth={1.75} />
                 {c.estado === 'en_curso' ? 'Continuar' : 'Tomar cita'}
@@ -266,7 +263,7 @@ function AccionesTeleconsulta({ cita, datos, onIniciar }) {
       <button
         onClick={onIniciar}
         title="Abre la videollamada y la historia clínica"
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-violet-600 hover:bg-violet-700 text-white rounded-lg text-[12px] font-medium transition-colors"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-800 hover:bg-brand-800 text-white rounded-lg text-[12px] font-medium transition-colors"
       >
         <Video size={13} strokeWidth={1.75} />
         {cita.estado === 'en_curso' ? 'Continuar' : 'Iniciar teleconsulta'}

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Clock, CheckCircle, XCircle, UserX } from 'lucide-react';
 import { useReporteHorarios } from '../../../../hooks';
 import {
-  KpiCardPro, FiltroFechas, rangoUltimos30, ErrorBanner, LoadingState,
+  KpiCardPro, Toolbar, FiltroFechas, rangoUltimos30, ErrorBanner, LoadingState,
   ExportButton,
 } from '../../../../shared/components/ui';
 import { BarChartPro, LineChartPro, HeatmapHora, PALETTE } from '../../../../shared/components/charts';
@@ -42,11 +42,11 @@ export default function ReporteHorarios() {
     <div className="space-y-6">
       <ErrorBanner msg={error} onRetry={() => reload()} />
 
-      <div className="bg-white rounded-xl shadow-md p-4 border border-gray-100 flex items-end justify-between flex-wrap gap-3">
+      <Toolbar>
         <FiltroFechas desde={desde} hasta={hasta}
           onChange={(d, h) => { setDesde(d); setHasta(h); }} />
         <ExportButton onPdf={onPdf} onExcel={onExcel} disabled={!data || loading} />
-      </div>
+      </Toolbar>
 
       {loading && !data ? <LoadingState mensaje="Cargando reporte..." /> : (
         <>
@@ -62,24 +62,24 @@ export default function ReporteHorarios() {
           </div>
 
           {/* Heatmap de horas pico */}
-          <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5">
+          <div className="bg-white rounded-xl shadow-md border border-line p-5">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="font-bold text-gray-900">Horas pico</h3>
-                <p className="text-xs text-gray-500">Distribución de citas por hora — últimos 30 días</p>
+                <h3 className="font-bold text-ink-900">Horas pico</h3>
+                <p className="text-xs text-ink-500">Distribución de citas por hora — últimos 30 días</p>
               </div>
             </div>
             {(data?.horas_pico?.length ?? 0) === 0
-              ? <p className="text-sm text-gray-400 py-8 text-center">Sin citas registradas</p>
+              ? <p className="text-sm text-ink-500 py-8 text-center">Sin citas registradas</p>
               : <HeatmapHora data={data.horas_pico} color={PALETTE.amber} />}
           </div>
 
           {/* Por día de semana */}
-          <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5">
-            <h3 className="font-bold text-gray-900 mb-1">Citas por día de la semana</h3>
-            <p className="text-xs text-gray-500 mb-4">Suma del período</p>
+          <div className="bg-white rounded-xl shadow-md border border-line p-5">
+            <h3 className="font-bold text-ink-900 mb-1">Citas por día de la semana</h3>
+            <p className="text-xs text-ink-500 mb-4">Suma del período</p>
             {(data?.por_dia_semana?.length ?? 0) === 0
-              ? <p className="text-sm text-gray-400 py-12 text-center">Sin datos</p>
+              ? <p className="text-sm text-ink-500 py-12 text-center">Sin datos</p>
               : <BarChartPro data={data.por_dia_semana} xKey="dia"
                   bars={[
                     { key: 'citas',      color: PALETTE.blue, label: 'Citas' },
@@ -89,11 +89,11 @@ export default function ReporteHorarios() {
           </div>
 
           {/* Ocupación diaria */}
-          <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5">
-            <h3 className="font-bold text-gray-900 mb-1">Ocupación diaria</h3>
-            <p className="text-xs text-gray-500 mb-4">Citas vs cancelaciones por día</p>
+          <div className="bg-white rounded-xl shadow-md border border-line p-5">
+            <h3 className="font-bold text-ink-900 mb-1">Ocupación diaria</h3>
+            <p className="text-xs text-ink-500 mb-4">Citas vs cancelaciones por día</p>
             {ocupacion.length === 0
-              ? <p className="text-sm text-gray-400 py-12 text-center">Sin datos</p>
+              ? <p className="text-sm text-ink-500 py-12 text-center">Sin datos</p>
               : <LineChartPro data={ocupacion} xKey="label" height={260}
                   lines={[
                     { key: 'citas',      color: PALETTE.blue, label: 'Citas' },

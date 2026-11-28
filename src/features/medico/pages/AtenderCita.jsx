@@ -267,8 +267,8 @@ export default function AtenderCita() {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-24">
-        <Loader2 size={36} className="animate-spin text-emerald-600 mb-3" />
-        <p className="text-gray-500">Cargando cita e historia clínica...</p>
+        <Loader2 size={36} className="animate-spin text-brand-700 mb-3" />
+        <p className="text-ink-500">Cargando cita e historia clínica...</p>
       </div>
     );
   }
@@ -277,7 +277,7 @@ export default function AtenderCita() {
     return (
       <div className="space-y-4">
         <button onClick={() => navigate('/medico/citas')}
-          className="flex items-center gap-2 text-emerald-600 hover:underline">
+          className="flex items-center gap-2 text-brand-700 hover:underline">
           <ArrowLeft size={16} /> Volver a Mis citas
         </button>
         <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl flex items-center gap-3">
@@ -396,9 +396,9 @@ export default function AtenderCita() {
         <form onSubmit={handleSubmit} className="lg:col-span-2 space-y-4">
           <div className="rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(11,18,32,0.04)] overflow-hidden">
             <div className="relative px-5 py-3.5 border-b border-line">
-              <span aria-hidden className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r bg-emerald-500" />
+              <span aria-hidden className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r bg-accent-500" />
               <h2 className="ml-2 text-[14px] font-semibold tracking-tight text-ink-900 flex items-center gap-2">
-                <Stethoscope size={15} className="text-emerald-600" strokeWidth={1.75} /> Consulta médica
+                <Stethoscope size={15} className="text-accent-700" strokeWidth={1.75} /> Consulta médica
               </h2>
               <p className="ml-2 text-[11.5px] text-ink-500">Completa los campos clínicos de esta atención</p>
             </div>
@@ -409,7 +409,7 @@ export default function AtenderCita() {
                 <button key={t.id} type="button" onClick={() => setTab(t.id)}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 text-[12.5px] font-medium border-b-2 transition-colors whitespace-nowrap -mb-px ${
                     tab === t.id
-                      ? 'border-emerald-600 text-emerald-700 bg-emerald-50/40'
+                      ? 'border-brand-600 text-brand-700 bg-brand-50/40'
                       : 'border-transparent text-ink-700 hover:bg-surface'
                   }`}
                 >
@@ -423,7 +423,7 @@ export default function AtenderCita() {
               {/* ── TAB 0: ANAMNESIS ─────────────────────────────────────── */}
               {tab === 0 && (
                 <div className="space-y-4">
-                  <Seccion titulo="Motivo y enfermedad actual" color="emerald">
+                  <Seccion titulo="Motivo y enfermedad actual">
                     <div className="space-y-3">
                       <Textarea label="Motivo de consulta *" name="motivo_consulta"
                         value={form.motivo_consulta} onChange={handleForm}
@@ -434,12 +434,12 @@ export default function AtenderCita() {
                     </div>
                   </Seccion>
 
-                  <Seccion titulo="Revisión por sistemas" color="orange">
-                    <p className="text-xs text-gray-500 mb-3">Síntomas adicionales no relacionados con la enfermedad actual.</p>
+                  <Seccion titulo="Revisión por sistemas">
+                    <p className="text-xs text-ink-500 mb-3">Síntomas adicionales no relacionados con la enfermedad actual.</p>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                       {SISTEMAS.map(sistema => (
-                        <div key={sistema} className="flex items-start gap-2 p-2 bg-white border border-gray-200 rounded-lg">
-                          <span className="text-xs font-semibold text-gray-500 w-32 flex-shrink-0 pt-1">{sistema}</span>
+                        <div key={sistema} className="flex items-start gap-2 p-2 bg-white border border-line rounded-lg">
+                          <span className="text-xs font-semibold text-ink-500 w-32 flex-shrink-0 pt-1">{sistema}</span>
                           <input type="text" placeholder="Síntomas o 'Negativo'"
                             onChange={e => {
                               const sistemas = form.revision_sistemas ? form.revision_sistemas.split('\n') : [];
@@ -453,7 +453,7 @@ export default function AtenderCita() {
                               setForm(p => ({ ...p, revision_sistemas: sistemas.filter(Boolean).join('\n') }));
                             }}
                             defaultValue={form.revision_sistemas?.split('\n').find(l => l.startsWith(sistema + ':'))?.replace(sistema + ': ', '') ?? ''}
-                            className="flex-1 text-xs px-2 py-1 border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-orange-400" />
+                            className="flex-1 text-xs px-2 py-1 border border-line rounded focus:outline-none focus:ring-1 focus:ring-brand-400" />
                         </div>
                       ))}
                     </div>
@@ -475,7 +475,7 @@ export default function AtenderCita() {
                     </div>
                   )}
 
-                  <Seccion titulo="Datos básicos" color="red">
+                  <Seccion titulo="Datos básicos">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       <div>
                         <label className="text-[13px] font-medium text-ink-700 mb-1.5 block">Edad</label>
@@ -496,7 +496,7 @@ export default function AtenderCita() {
                     </div>
                   </Seccion>
 
-                  <Seccion titulo="Antecedentes" color="orange">
+                  <Seccion titulo="Antecedentes">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <Textarea label="Patológicos / enfermedades crónicas" name="enfermedades_cronicas"
                         value={antecedentes.enfermedades_cronicas} onChange={handleAnt}
@@ -524,7 +524,7 @@ export default function AtenderCita() {
               {/* ── TAB 2: EXAMEN ─────────────────────────────────────────── */}
               {tab === 2 && (
                 <div className="space-y-4">
-                  <Seccion titulo="Signos vitales" color="red">
+                  <Seccion titulo="Signos vitales">
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                       {[
                         ['presion_sistolica',       'P. Sistólica',    'mmHg'],
@@ -537,18 +537,18 @@ export default function AtenderCita() {
                         ['talla',                   'Talla',           'm'],
                       ].map(([name, label, unit]) => (
                         <div key={name}>
-                          <label className="text-xs text-gray-500 block mb-1">{label}</label>
-                          <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden">
+                          <label className="text-xs text-ink-500 block mb-1">{label}</label>
+                          <div className="flex items-center border border-ink-100 rounded-lg overflow-hidden">
                             <input type="number" step="0.1" name={name} value={signos[name]} onChange={handleSignos}
                               className="flex-1 px-2 py-2 text-sm focus:outline-none min-w-0" />
-                            <span className="px-2 text-xs text-gray-400 bg-gray-50 border-l border-gray-300">{unit}</span>
+                            <span className="px-2 text-xs text-ink-500 bg-surface border-l border-ink-100">{unit}</span>
                           </div>
                         </div>
                       ))}
                     </div>
                   </Seccion>
 
-                  <Seccion titulo="Examen físico" color="emerald">
+                  <Seccion titulo="Examen físico">
                     <Textarea name="examen_fisico" value={form.examen_fisico} onChange={handleForm}
                       placeholder="Cardiopulmonar, abdomen, extremidades, neurológico..." rows={5} />
                   </Seccion>
@@ -566,10 +566,10 @@ export default function AtenderCita() {
                   <Seccion titulo="Diagnósticos" color="purple">
                     <div className="space-y-3">
                       {diagnosticos.map((d, idx) => (
-                        <div key={idx} className="p-3 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
+                        <div key={idx} className="p-3 bg-surface rounded-xl border border-line space-y-3">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <span className="w-7 h-7 rounded-full bg-purple-600 text-white text-sm font-bold flex items-center justify-center flex-shrink-0">
+                              <span className="w-7 h-7 rounded-full bg-brand-800 text-white text-sm font-bold flex items-center justify-center flex-shrink-0">
                                 {idx + 1}
                               </span>
                               {idx === 0 && (
@@ -586,23 +586,23 @@ export default function AtenderCita() {
                           </div>
                           <input value={d.descripcion} onChange={e => handleDx(idx, 'descripcion', e.target.value)}
                             placeholder="Descripción diagnóstica *"
-                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400" />
+                            className="w-full px-3 py-2 text-sm border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400" />
                           <div className="grid grid-cols-3 gap-2">
                             <input value={d.codigo_cie10} onChange={e => handleDx(idx, 'codigo_cie10', e.target.value)}
                               placeholder="CIE-10"
-                              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 font-mono" />
+                              className="w-full px-3 py-2 text-sm border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 font-mono" />
                             <select value={d.tipo_dx} onChange={e => handleDx(idx, 'tipo_dx', e.target.value)}
-                              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 bg-white">
+                              className="w-full px-3 py-2 text-sm border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white">
                               {TIPOS_DX.map(t => <option key={t.v} value={t.v}>{t.l}</option>)}
                             </select>
                             <select value={d.prioridad} onChange={e => handleDx(idx, 'prioridad', Number(e.target.value))}
-                              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 bg-white">
+                              className="w-full px-3 py-2 text-sm border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white">
                               {PRIORIDADES.map(p => <option key={p.v} value={p.v}>{p.l}</option>)}
                             </select>
                           </div>
                           {tiposDx.length > 0 && (
                             <select value={d.id_tipo_diagnostico} onChange={e => handleDx(idx, 'id_tipo_diagnostico', e.target.value)}
-                              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 bg-white">
+                              className="w-full px-3 py-2 text-sm border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white">
                               <option value="">Categoría (opcional)</option>
                               {tiposDx.map(t => <option key={t.id_tipo_diagnostico} value={t.id_tipo_diagnostico}>{t.nombre}</option>)}
                             </select>
@@ -610,13 +610,13 @@ export default function AtenderCita() {
                         </div>
                       ))}
                       <button type="button" onClick={addDx}
-                        className="flex items-center gap-2 text-sm text-purple-600 hover:text-purple-800 font-medium">
+                        className="flex items-center gap-2 text-sm text-brand-800 hover:text-brand-900 font-medium">
                         <PlusCircle size={18} /> Agregar diagnóstico
                       </button>
                     </div>
                   </Seccion>
 
-                  <Seccion titulo="Impresión diagnóstica (texto libre)" color="emerald">
+                  <Seccion titulo="Impresión diagnóstica (texto libre)">
                     <Textarea name="impresion_diagnostica" value={form.impresion_diagnostica} onChange={handleForm}
                       placeholder="Resumen diagnóstico..." rows={3} highlight />
                   </Seccion>
@@ -630,11 +630,11 @@ export default function AtenderCita() {
                     <Textarea name="analisis_clinico" value={form.analisis_clinico} onChange={handleForm}
                       placeholder="Razonamiento clínico..." rows={5} />
                   </Seccion>
-                  <Seccion titulo="Plan de tratamiento" color="emerald">
+                  <Seccion titulo="Plan de tratamiento">
                     <Textarea name="plan_tratamiento" value={form.plan_tratamiento} onChange={handleForm}
                       placeholder="Medicamentos, dosis, procedimientos, dieta, próxima cita..." rows={6} />
                   </Seccion>
-                  <Seccion titulo="Observaciones finales" color="orange">
+                  <Seccion titulo="Observaciones finales">
                     <Textarea name="observaciones" value={form.observaciones} onChange={handleForm}
                       placeholder="Notas adicionales, incapacidad médica..." rows={3} />
                   </Seccion>
@@ -645,7 +645,7 @@ export default function AtenderCita() {
               {tab === 5 && (
                 <div className="space-y-4">
                   <Seccion titulo="Resultados, radiografías y otros archivos" color="purple">
-                    <p className="text-xs text-gray-500 mb-3">
+                    <p className="text-xs text-ink-500 mb-3">
                       Adjunta PDFs (resultados de laboratorio) o imágenes (radiografías, fotografías clínicas).
                       Los archivos se suben automáticamente al <strong>Guardar y finalizar cita</strong>.
                     </p>
@@ -679,8 +679,8 @@ export default function AtenderCita() {
                       {ordenExamenes.items.map((item, idx) => (
                         <div key={idx} className="rounded-lg border border-line bg-white px-3 py-2.5">
                           <div className="flex items-center justify-between gap-2 mb-2">
-                            <span className="inline-flex items-center gap-2 text-[11px] font-medium text-violet-700">
-                              <span className="inline-flex w-5 h-5 items-center justify-center rounded-md bg-violet-50 border border-violet-100 tabular-nums font-semibold">
+                            <span className="inline-flex items-center gap-2 text-[11px] font-medium text-brand-800">
+                              <span className="inline-flex w-5 h-5 items-center justify-center rounded-md bg-brand-50 border border-brand-100 tabular-nums font-semibold">
                                 {idx + 1}
                               </span>
                               Examen
@@ -689,7 +689,7 @@ export default function AtenderCita() {
                               <button
                                 type="button"
                                 onClick={() => removeExamen(idx)}
-                                className="text-ink-300 hover:text-red-600 transition-colors p-1"
+                                className="text-ink-500 hover:text-red-600 transition-colors p-1"
                                 title="Quitar este examen"
                                 aria-label="Quitar examen"
                               >
@@ -703,14 +703,14 @@ export default function AtenderCita() {
                               value={item.nombre}
                               onChange={(e) => updateExamen(idx, 'nombre', e.target.value)}
                               placeholder="Nombre del examen (Hemograma completo, glicemia, ecografía abdominal…)"
-                              className="w-full px-3 py-2 text-[13px] bg-white border border-line rounded-md text-ink-900 placeholder:text-ink-300 focus:outline-none focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10 transition-all"
+                              className="w-full px-3 py-2 text-[13px] bg-white border border-line rounded-md text-ink-900 placeholder:text-ink-500 focus:outline-none focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 transition-all"
                             />
                             <input
                               type="text"
                               value={item.observaciones}
                               onChange={(e) => updateExamen(idx, 'observaciones', e.target.value)}
                               placeholder="Observaciones o preparación (en ayunas, ayuno de 8h, etc.) — opcional"
-                              className="w-full px-3 py-1.5 text-[12px] bg-white border border-line rounded-md text-ink-700 placeholder:text-ink-300 focus:outline-none focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10 transition-all"
+                              className="w-full px-3 py-1.5 text-[12px] bg-white border border-line rounded-md text-ink-700 placeholder:text-ink-500 focus:outline-none focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 transition-all"
                             />
                           </div>
                         </div>
@@ -720,7 +720,7 @@ export default function AtenderCita() {
                     <button
                       type="button"
                       onClick={addExamen}
-                      className="mt-3 inline-flex items-center gap-2 text-[12.5px] font-medium text-violet-700 hover:text-violet-800 transition-colors"
+                      className="mt-3 inline-flex items-center gap-2 text-[12.5px] font-medium text-brand-800 hover:text-brand-900 transition-colors"
                     >
                       <PlusCircle size={15} strokeWidth={1.75} /> Agregar otro examen
                     </button>
@@ -737,10 +737,10 @@ export default function AtenderCita() {
                   </Seccion>
 
                   {/* Resumen y descarga */}
-                  <div className="rounded-xl border border-violet-100 bg-violet-50/40 p-4">
+                  <div className="rounded-xl border border-brand-100 bg-brand-50/40 p-4">
                     <div className="flex items-start justify-between gap-3 mb-3">
                       <div>
-                        <p className="text-[10.5px] uppercase tracking-[0.12em] font-medium text-violet-700">
+                        <p className="text-[10.5px] uppercase tracking-[0.12em] font-medium text-brand-800">
                           Resumen de la orden
                         </p>
                         <p className="text-[13.5px] font-semibold text-ink-900 mt-1">
@@ -751,14 +751,14 @@ export default function AtenderCita() {
                           {paciente?.documento && ` · ${paciente.tipo_documento ?? 'CC'} ${paciente.documento}`}
                         </p>
                       </div>
-                      <FileText size={20} className="text-violet-600 flex-shrink-0" strokeWidth={1.5} />
+                      <FileText size={20} className="text-brand-800 flex-shrink-0" strokeWidth={1.5} />
                     </div>
 
                     <button
                       type="button"
                       onClick={handleDescargarOrden}
                       disabled={itemsValidos.length === 0 || generandoPdfOrden}
-                      className="w-full inline-flex items-center justify-center gap-2 bg-violet-700 hover:bg-violet-800 active:scale-[0.99] text-white text-[13.5px] font-medium py-2.5 rounded-xl shadow-[0_1px_2px_rgba(11,18,32,0.10),0_8px_24px_-14px_rgba(124,58,237,0.5)] transition-all duration-150 disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="w-full inline-flex items-center justify-center gap-2 bg-brand-800 hover:bg-brand-900 active:scale-[0.99] text-white text-[13.5px] font-medium py-2.5 rounded-xl shadow-[0_1px_2px_rgba(11,18,32,0.10),0_8px_24px_-14px_rgba(124,58,237,0.5)] transition-all duration-150 disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       {generandoPdfOrden ? (
                         <>
@@ -791,7 +791,7 @@ export default function AtenderCita() {
                 <span className="text-[11px] text-ink-500 tabular-nums">{tab + 1} / {TABS.length}</span>
                 {tab < TABS.length - 1 ? (
                   <button type="button" onClick={() => setTab(t => t + 1)}
-                    className="px-3 py-1.5 text-[12.5px] font-medium text-emerald-700 hover:text-emerald-800 transition-colors">
+                    className="px-3 py-1.5 text-[12.5px] font-medium text-brand-700 hover:text-brand-800 transition-colors">
                     Siguiente →
                   </button>
                 ) : <div />}
@@ -804,7 +804,7 @@ export default function AtenderCita() {
                   Cancelar
                 </button>
                 <button type="submit" disabled={saving}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-[13.5px] font-medium shadow-[0_1px_2px_rgba(11,18,32,0.10),0_10px_24px_-14px_rgba(11,18,32,0.40)] active:scale-[0.99] transition-all duration-150 disabled:opacity-60 disabled:cursor-not-allowed">
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-brand-700 hover:bg-brand-800 text-white rounded-xl text-[13.5px] font-medium shadow-[0_1px_2px_rgba(11,18,32,0.10),0_10px_24px_-14px_rgba(11,18,32,0.40)] active:scale-[0.99] transition-all duration-150 disabled:opacity-60 disabled:cursor-not-allowed">
                   {saving
                     ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Guardando…</>
                     : 'Guardar y finalizar cita'}
@@ -861,8 +861,8 @@ function PanelHistoria({ paciente, historia, citaActual, onPreviewAdjunto }) {
         </div>
         <div className="p-4 space-y-3 text-sm">
           <div>
-            <p className="font-bold text-gray-900">{paciente.nombre_completo}</p>
-            <p className="text-xs text-gray-500 font-mono">
+            <p className="font-bold text-ink-900">{paciente.nombre_completo}</p>
+            <p className="text-xs text-ink-500 font-mono">
               {paciente.documento} · {paciente.edad ?? '—'} años · {paciente.genero ?? ''}
             </p>
           </div>
@@ -884,17 +884,17 @@ function PanelHistoria({ paciente, historia, citaActual, onPreviewAdjunto }) {
               <strong>⚠ Alergias:</strong> {paciente.alergias}
             </div>
           ) : (
-            <p className="text-xs text-gray-400">Sin alergias registradas</p>
+            <p className="text-xs text-ink-500">Sin alergias registradas</p>
           )}
           {paciente.enfermedades_cronicas ? (
             <div className="p-2 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-xs">
               <strong>Enfermedades crónicas:</strong> {paciente.enfermedades_cronicas}
             </div>
           ) : (
-            <p className="text-xs text-gray-400">Sin enfermedades crónicas</p>
+            <p className="text-xs text-ink-500">Sin enfermedades crónicas</p>
           )}
           {paciente.contacto_emergencia && (
-            <p className="text-xs text-gray-600">
+            <p className="text-xs text-ink-500">
               <strong>Emergencia:</strong> {paciente.contacto_emergencia}
               {paciente.telefono_emergencia && ` · ${paciente.telefono_emergencia}`}
             </p>
@@ -904,7 +904,7 @@ function PanelHistoria({ paciente, historia, citaActual, onPreviewAdjunto }) {
 
       {/* Consultas previas */}
       <Acordeon titulo={`Consultas previas (${historia.consultas.length})`}
-        icon={<Stethoscope size={15} className="text-emerald-600" />}
+        icon={<Stethoscope size={15} className="text-accent-700" />}
         abierto={open.consultas} onToggle={() => toggle('consultas')}>
         {historia.consultas.length === 0 ? (
           <p className="text-[11.5px] text-ink-500">Sin consultas previas.</p>
@@ -950,7 +950,7 @@ function PanelHistoria({ paciente, historia, citaActual, onPreviewAdjunto }) {
                       )}
                     </div>
                     <ChevronRight size={13} strokeWidth={1.75}
-                      className="flex-shrink-0 text-ink-300 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all duration-150 mt-0.5" />
+                      className="flex-shrink-0 text-ink-500 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all duration-150 mt-0.5" />
                   </div>
                 </button>
               );
@@ -961,18 +961,18 @@ function PanelHistoria({ paciente, historia, citaActual, onPreviewAdjunto }) {
 
       {/* Diagnósticos */}
       <Acordeon titulo={`Diagnósticos (${historia.diagnosticos.length})`}
-        icon={<ClipboardList size={15} className="text-purple-600" />}
+        icon={<ClipboardList size={15} className="text-brand-800" />}
         abierto={open.diagnosticos} onToggle={() => toggle('diagnosticos')}>
         {historia.diagnosticos.length === 0 ? (
-          <p className="text-xs text-gray-400">Sin diagnósticos registrados</p>
+          <p className="text-xs text-ink-500">Sin diagnósticos registrados</p>
         ) : (
           <div className="space-y-1.5 max-h-64 overflow-y-auto">
             {historia.diagnosticos.map(d => (
-              <div key={d.id_diagnostico} className="flex items-start gap-2 p-2 bg-gray-50 rounded text-xs">
+              <div key={d.id_diagnostico} className="flex items-start gap-2 p-2 bg-surface rounded text-xs">
                 {d.es_principal && <Star size={11} className="text-yellow-600 flex-shrink-0 mt-0.5" />}
-                {d.codigo_cie10 && <span className="font-mono bg-blue-100 text-blue-700 px-1.5 rounded">{d.codigo_cie10}</span>}
-                <span className="flex-1 text-gray-800">{d.descripcion}</span>
-                {d.tipo_diagnostico?.nombre && <span className="text-gray-400 text-[10px]">{d.tipo_diagnostico.nombre}</span>}
+                {d.codigo_cie10 && <span className="font-mono bg-brand-100 text-brand-700 px-1.5 rounded">{d.codigo_cie10}</span>}
+                <span className="flex-1 text-ink-800">{d.descripcion}</span>
+                {d.tipo_diagnostico?.nombre && <span className="text-ink-500 text-[10px]">{d.tipo_diagnostico.nombre}</span>}
               </div>
             ))}
           </div>
@@ -984,12 +984,12 @@ function PanelHistoria({ paciente, historia, citaActual, onPreviewAdjunto }) {
         icon={<Activity size={15} className="text-red-600" />}
         abierto={open.signos} onToggle={() => toggle('signos')}>
         {historia.signos.length === 0 ? (
-          <p className="text-xs text-gray-400">Sin signos vitales registrados</p>
+          <p className="text-xs text-ink-500">Sin signos vitales registrados</p>
         ) : (
           <div className="space-y-2 max-h-64 overflow-y-auto">
             {historia.signos.map(s => (
-              <div key={s.id_signos} className="p-2 bg-gray-50 rounded text-xs space-y-1">
-                <p className="font-semibold text-gray-700">{s.fecha_registro?.slice(0, 10)}</p>
+              <div key={s.id_signos} className="p-2 bg-surface rounded text-xs space-y-1">
+                <p className="font-semibold text-ink-700">{s.fecha_registro?.slice(0, 10)}</p>
                 <div className="grid grid-cols-4 gap-1 text-[11px]">
                   {s.presion_sistolica   && <Mini label="PA"   value={`${s.presion_sistolica}/${s.presion_diastolica ?? '—'}`} />}
                   {s.frecuencia_cardiaca && <Mini label="FC"   value={`${s.frecuencia_cardiaca} bpm`} />}
@@ -1009,20 +1009,20 @@ function PanelHistoria({ paciente, historia, citaActual, onPreviewAdjunto }) {
         icon={<Pill size={15} className="text-pink-600" />}
         abierto={open.recetas} onToggle={() => toggle('recetas')}>
         {historia.ordenes.length === 0 ? (
-          <p className="text-xs text-gray-400">Sin recetas registradas</p>
+          <p className="text-xs text-ink-500">Sin recetas registradas</p>
         ) : (
           <div className="space-y-2 max-h-64 overflow-y-auto">
             {historia.ordenes.map(o => (
               <div key={o.id_orden} className="p-2 bg-pink-50 border border-pink-100 rounded text-xs">
-                <p className="font-semibold text-gray-800">
+                <p className="font-semibold text-ink-800">
                   {o.medicamento?.nombre ?? '—'}
-                  {o.medicamento?.concentracion && <span className="font-normal text-gray-500"> · {o.medicamento.concentracion}</span>}
+                  {o.medicamento?.concentracion && <span className="font-normal text-ink-500"> · {o.medicamento.concentracion}</span>}
                 </p>
-                <p className="text-gray-600">
+                <p className="text-ink-500">
                   {[o.dosis, o.frecuencia, o.duracion].filter(Boolean).join(' · ')}
                 </p>
-                {o.indicaciones && <p className="text-gray-500 italic">{o.indicaciones}</p>}
-                <p className="text-[10px] text-gray-400 mt-0.5">{o.fecha_emision?.slice(0, 10)}</p>
+                {o.indicaciones && <p className="text-ink-500 italic">{o.indicaciones}</p>}
+                <p className="text-[10px] text-ink-500 mt-0.5">{o.fecha_emision?.slice(0, 10)}</p>
               </div>
             ))}
           </div>
@@ -1031,7 +1031,7 @@ function PanelHistoria({ paciente, historia, citaActual, onPreviewAdjunto }) {
 
       {/* Adjuntos de consultas previas */}
       <Acordeon titulo={`Adjuntos previos (${adjuntosPaciente.length})`}
-        icon={<Paperclip size={15} className="text-indigo-600" />}
+        icon={<Paperclip size={15} className="text-brand-800" />}
         abierto={open.adjuntos} onToggle={() => toggle('adjuntos')}>
         <div className="max-h-72 overflow-y-auto">
           <AdjuntoListPorConsulta adjuntos={adjuntosPaciente} onPreview={onPreviewAdjunto} />
@@ -1190,7 +1190,7 @@ function DetalleConsultaPreviaModal({
           <SeccionDetalle titulo={`Recetas (${ordenesConsulta.length})`} icon={<Pill size={11} strokeWidth={2} />}>
             <div className="space-y-2">
               {ordenesConsulta.map(o => (
-                <div key={o.id_orden} className="rounded-md border border-emerald-100 bg-emerald-50/40 px-3 py-2.5">
+                <div key={o.id_orden} className="rounded-md border border-accent-100 bg-accent-50/40 px-3 py-2.5">
                   <p className="text-[13px] font-medium text-ink-900">
                     {o.medicamento?.nombre ?? '—'}
                     {o.medicamento?.concentracion && (
@@ -1221,9 +1221,9 @@ function DetalleConsultaPreviaModal({
               {examenesConsulta.map(orden => {
                 const items = Array.isArray(orden.items) ? orden.items : [];
                 return (
-                  <div key={orden.id_orden_examen} className="rounded-md border border-violet-100 bg-violet-50/40 px-3 py-2.5">
+                  <div key={orden.id_orden_examen} className="rounded-md border border-brand-100 bg-brand-50/40 px-3 py-2.5">
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <p className="text-[12px] font-medium text-violet-800">
+                      <p className="text-[12px] font-medium text-brand-900">
                         <span className="font-mono">{orden.numero_orden ?? '—'}</span>
                         <span className="text-ink-500 font-normal">
                           {' · '}
@@ -1232,14 +1232,14 @@ function DetalleConsultaPreviaModal({
                             : '—'}
                         </span>
                       </p>
-                      <span className="text-[10.5px] text-violet-700 font-medium tabular-nums">
+                      <span className="text-[10.5px] text-brand-800 font-medium tabular-nums">
                         {items.length} examen{items.length === 1 ? '' : 'es'}
                       </span>
                     </div>
                     <ul className="space-y-1 text-[12.5px] text-ink-800">
                       {items.map(it => (
                         <li key={it.id_item} className="flex items-start gap-2">
-                          <span className="inline-flex w-4 h-4 items-center justify-center rounded-sm bg-violet-100 text-violet-700 text-[9px] font-semibold tabular-nums flex-shrink-0 mt-0.5">
+                          <span className="inline-flex w-4 h-4 items-center justify-center rounded-sm bg-brand-100 text-brand-800 text-[9px] font-semibold tabular-nums flex-shrink-0 mt-0.5">
                             {it.orden}
                           </span>
                           <div className="min-w-0">
@@ -1252,7 +1252,7 @@ function DetalleConsultaPreviaModal({
                       ))}
                     </ul>
                     {orden.indicaciones && (
-                      <p className="mt-2 pt-2 border-t border-violet-100/70 text-[11.5px] text-ink-700">
+                      <p className="mt-2 pt-2 border-t border-brand-100/70 text-[11.5px] text-ink-700">
                         <span className="font-medium">Indicaciones:</span> {orden.indicaciones}
                       </p>
                     )}
@@ -1283,7 +1283,7 @@ function DetalleConsultaPreviaModal({
 function SeccionDetalle({ titulo, icon, children }) {
   return (
     <section>
-      <p className="text-[10.5px] uppercase tracking-[0.12em] font-medium text-emerald-700 mb-2 flex items-center gap-1.5">
+      <p className="text-[10.5px] uppercase tracking-[0.12em] font-medium text-accent-700 mb-2 flex items-center gap-1.5">
         {icon} {titulo}
       </p>
       <div className="space-y-2">{children}</div>
@@ -1296,12 +1296,12 @@ function CampoLargo({ label, value, highlight = false }) {
   return (
     <div className={[
       'rounded-md border px-3 py-2',
-      highlight ? 'bg-emerald-50/60 border-emerald-100' : 'bg-surface/60 border-line',
+      highlight ? 'bg-accent-50/60 border-accent-100' : 'bg-surface/60 border-line',
     ].join(' ')}>
       <p className="text-[10.5px] uppercase tracking-[0.10em] font-medium text-ink-500">{label}</p>
       <p className={[
         'mt-0.5 text-[13px] whitespace-pre-wrap break-words',
-        highlight ? 'text-emerald-900 font-medium' : 'text-ink-800',
+        highlight ? 'text-accent-900 font-medium' : 'text-ink-800',
       ].join(' ')}>
         {value}
       </p>
@@ -1322,17 +1322,11 @@ function MiniDetalle({ label, value }) {
 function Seccion({ titulo, color = 'gray', children }) {
   const colors = {
     blue:    'border-brand-100   bg-brand-50/40',
-    emerald: 'border-emerald-100 bg-emerald-50/40',
-    purple:  'border-violet-100  bg-violet-50/40',
-    red:     'border-red-100     bg-red-50/40',
-    orange:  'border-orange-100  bg-orange-50/40',
+    purple:  'border-brand-100  bg-brand-50/40',
   };
   const titles = {
     blue:    'text-brand-700',
-    emerald: 'text-emerald-700',
-    purple:  'text-violet-700',
-    red:     'text-red-700',
-    orange:  'text-orange-700',
+    purple:  'text-brand-800',
   };
   return (
     <div className={`rounded-xl border p-4 ${colors[color] ?? 'border-line bg-surface/60'}`}>
@@ -1363,13 +1357,13 @@ function Textarea({ label, name, value, onChange, rows = 2, required = false, pl
           name={name} value={value} onChange={onChange} rows={rows} required={required} placeholder={placeholder}
           className={[
             'w-full px-3.5 py-2.5 text-[13.5px] rounded-xl resize-none transition-all duration-150',
-            'placeholder:text-ink-300 text-ink-900',
+            'placeholder:text-ink-500 text-ink-900',
             'focus:outline-none focus:ring-4',
             soportado ? 'pr-12' : '',
             escuchando
               ? 'bg-white border border-red-300 ring-4 ring-red-500/10'
               : highlight
-                ? 'bg-emerald-50/50 border border-emerald-200 focus:border-emerald-500 focus:ring-emerald-500/10'
+                ? 'bg-brand-50/50 border border-brand-200 focus:border-brand-500 focus:ring-brand-500/10'
                 : 'bg-white border border-line focus:border-brand-500 focus:ring-brand-500/10',
           ].join(' ')}
         />
@@ -1396,7 +1390,7 @@ function Textarea({ label, name, value, onChange, rows = 2, required = false, pl
           <span className="mt-1 w-1.5 h-1.5 flex-shrink-0 rounded-full bg-red-500 animate-pulse" />
           <span>
             {parcial ? <span className="italic text-ink-500">{parcial}…</span> : 'Escuchando… habla con normalidad.'}
-            <span className="text-ink-300"> · di «punto y aparte» para un salto de línea</span>
+            <span className="text-ink-500"> · di «punto y aparte» para un salto de línea</span>
           </span>
         </p>
       )}
@@ -1455,9 +1449,9 @@ function AdjuntosFormPicker({ pendientes, onAdd, onChangeDescripcion, onRemove }
     <div className="space-y-3">
       <div
         onClick={() => inputRef.current?.click()}
-        className="border-2 border-dashed border-line rounded-xl p-6 text-center cursor-pointer hover:border-violet-300 hover:bg-violet-50/40 transition-colors"
+        className="border-2 border-dashed border-line rounded-xl p-6 text-center cursor-pointer hover:border-brand-300 hover:bg-brand-50/40 transition-colors"
       >
-        <Paperclip size={24} className="mx-auto mb-2 text-ink-300" strokeWidth={1.75} />
+        <Paperclip size={24} className="mx-auto mb-2 text-ink-500" strokeWidth={1.75} />
         <p className="text-[13px] text-ink-700">
           Haz clic o arrastra archivos para adjuntar
         </p>
@@ -1491,7 +1485,7 @@ function AdjuntosFormPicker({ pendientes, onAdd, onChangeDescripcion, onRemove }
             const isImg = p.file.type.startsWith('image/');
             return (
               <div key={idx} className="flex items-start gap-3 p-3 bg-white border border-line rounded-lg">
-                <FileText size={16} className={`flex-shrink-0 mt-0.5 ${isImg ? 'text-violet-600' : 'text-rose-600'}`} strokeWidth={1.75} />
+                <FileText size={16} className={`flex-shrink-0 mt-0.5 ${isImg ? 'text-brand-800' : 'text-rose-600'}`} strokeWidth={1.75} />
                 <div className="flex-1 min-w-0">
                   <p className="text-[13px] font-medium text-ink-900 truncate">{p.file.name}</p>
                   <p className="text-[11px] text-ink-500">
@@ -1508,7 +1502,7 @@ function AdjuntosFormPicker({ pendientes, onAdd, onChangeDescripcion, onRemove }
                 <button
                   type="button"
                   onClick={() => onRemove(idx)}
-                  className="text-ink-300 hover:text-red-600 transition-colors flex-shrink-0 p-1"
+                  className="text-ink-500 hover:text-red-600 transition-colors flex-shrink-0 p-1"
                   aria-label="Quitar"
                 >
                   ✕

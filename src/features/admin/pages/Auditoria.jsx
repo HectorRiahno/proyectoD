@@ -2,12 +2,12 @@ import React, { useState, useMemo } from 'react';
 import {
   ShieldCheck, RefreshCw, X,
   Plus, Edit, Trash2, User, ChevronDown, ChevronUp,
-  FileText, Download, Filter, LogIn, Eye,
+  FileText, Download, LogIn, Eye,
 } from 'lucide-react';
 import { useAuth, useAuditoria } from '../../../hooks';
 import {
   PageHeader, KPI, ErrorBanner, SearchBar, LoadingRow, EmptyRow,
-  Toolbar, TableShell, Thead, Tbody, Tr, EmptyState,
+  Toolbar, FilterButton, FilterDate, FilterSelect, TableShell, Thead, Tbody, Tr, EmptyState,
 } from '../../../shared/components/ui';
 
 const TABLAS = [
@@ -42,8 +42,8 @@ const OPERACIONES = [
   { v: 'UPDATE', l: 'Edición',   bg: 'bg-brand-50 text-brand-700 border-brand-100',       icon: Edit },
   { v: 'DELETE', l: 'Borrado',   bg: 'bg-red-50 text-red-700 border-red-100',             icon: Trash2 },
   { v: 'LOGIN',  l: 'Ingreso',   bg: 'bg-amber-50 text-amber-700 border-amber-100',       icon: LogIn },
-  { v: 'LECTURA',     l: 'Consulta de HC',    bg: 'bg-violet-50 text-violet-700 border-violet-100', icon: Eye },
-  { v: 'EXPORTACION', l: 'Exportación de HC', bg: 'bg-violet-50 text-violet-700 border-violet-100', icon: Download },
+  { v: 'LECTURA',     l: 'Consulta de HC',    bg: 'bg-brand-50 text-brand-800 border-brand-100', icon: Eye },
+  { v: 'EXPORTACION', l: 'Exportación de HC', bg: 'bg-brand-50 text-brand-800 border-brand-100', icon: Download },
 ];
 
 const opStyle = (op) => OPERACIONES.find(o => o.v === op) ?? OPERACIONES[0];
@@ -98,9 +98,6 @@ export default function Auditoria() {
       <PageHeader
         titulo="Auditoría del sistema"
         descripcion="Registro inmutable de cambios en tablas clínicas"
-        eyebrow="Auditoría"
-        icon={<ShieldCheck size={11} strokeWidth={2.25} />}
-        variant="slate"
       >
         <KPI label="Total"     value={loading ? '···' : counts.total}  />
         <KPI label="Creados"   value={loading ? '···' : counts.insert} color="text-emerald-700" />
@@ -111,96 +108,88 @@ export default function Auditoria() {
       <ErrorBanner msg={error} onRetry={cargar} />
 
       <Toolbar>
-        <div className="flex items-center gap-1.5 text-[12px] uppercase tracking-[0.10em] font-medium text-ink-500 mr-1">
-          <Filter size={12} strokeWidth={2} /> Filtros
-        </div>
         <SearchBar
-          className="min-w-[220px]"
           value={search}
           onChange={setSearch}
           placeholder="Buscar por actor, ID o tabla…"
         />
-        <select value={filtroTabla} onChange={e => setFiltroTabla(e.target.value)}
-          className="px-3.5 py-2.5 text-[13.5px] bg-white border border-line rounded-xl text-ink-900 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all">
+        <FilterSelect label="Tabla" value={filtroTabla} onChange={e => setFiltroTabla(e.target.value)}>
           {TABLAS.map(t => <option key={t.v} value={t.v}>{t.l}</option>)}
-        </select>
-        <select value={filtroOp} onChange={e => setFiltroOp(e.target.value)}
-          className="px-3.5 py-2.5 text-[13.5px] bg-white border border-line rounded-xl text-ink-900 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all">
+        </FilterSelect>
+        <FilterSelect label="Operación" value={filtroOp} onChange={e => setFiltroOp(e.target.value)}>
           {OPERACIONES.map(o => <option key={o.v} value={o.v}>{o.l}</option>)}
-        </select>
-        <select value={limit} onChange={e => setLimit(Number(e.target.value))}
-          className="px-3.5 py-2.5 text-[13.5px] bg-white border border-line rounded-xl text-ink-900 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all">
+        </FilterSelect>
+        <FilterSelect label="Cantidad de registros" value={limit} onChange={e => setLimit(Number(e.target.value))}>
           <option value={50}>Últimos 50</option>
           <option value={100}>Últimos 100</option>
           <option value={500}>Últimos 500</option>
           <option value={2000}>Últimos 2000</option>
-        </select>
-        <input type="date" value={fechaDesde} onChange={e => setFechaDesde(e.target.value)}
-          title="Desde"
-          className="px-3.5 py-2.5 text-[13.5px] bg-white border border-line rounded-xl text-ink-900 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all" />
-        <input type="date" value={fechaHasta} onChange={e => setFechaHasta(e.target.value)}
-          title="Hasta"
-          className="px-3.5 py-2.5 text-[13.5px] bg-white border border-line rounded-xl text-ink-900 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all" />
-        <div className="flex-1" />
-        <button onClick={() => { setSearch(''); setFiltroTabla('todas'); setFiltroOp('todas'); setFechaDesde(''); setFechaHasta(''); }}
-          className="inline-flex items-center gap-1.5 px-3 py-2 text-[12.5px] font-medium text-ink-700 border border-line rounded-lg hover:bg-surface hover:border-ink-100 transition-colors">
+        </FilterSelect>
+        <div className="flex flex-wrap gap-2">
+          <FilterDate label="Desde" value={fechaDesde} onChange={e => setFechaDesde(e.target.value)} />
+          <FilterDate label="Hasta" value={fechaHasta} onChange={e => setFechaHasta(e.target.value)} />
+        </div>
+        <FilterButton onClick={() => { setSearch(''); setFiltroTabla('todas'); setFiltroOp('todas'); setFechaDesde(''); setFechaHasta(''); }}>
           Limpiar
-        </button>
-        <button onClick={cargar}
-          className="inline-flex items-center gap-1.5 px-3 py-2 text-[12.5px] font-medium text-white bg-ink-900 hover:bg-ink-800 rounded-lg transition-colors shadow-[0_4px_14px_-6px_rgba(11,18,32,0.45)]">
+        </FilterButton>
+        <FilterButton onClick={cargar}>
           <RefreshCw size={13} strokeWidth={1.75} /> Recargar
-        </button>
+        </FilterButton>
       </Toolbar>
 
-      <TableShell>
-        <Thead columnas={[
-          'Fecha', 'Operación', 'Tabla', 'ID', 'Actor',
-          { label: 'Detalles', align: 'center' },
-        ]} />
-        <Tbody>
-          {loading ? (
-            <LoadingRow colSpan={6} mensaje="Cargando log…" color="slate" />
-          ) : filtered.length === 0 ? (
-            <EmptyRow colSpan={6} icon={FileText} mensaje="No hay eventos que coincidan con los filtros" />
-          ) : filtered.map(l => {
-            const op = opStyle(l.operacion);
-            const OpIcon = op.icon;
-            return (
-              <Tr key={l.id_audit}>
-                <td className="px-5 py-3.5 text-[12px] text-ink-700 font-mono whitespace-nowrap">
-                  {l.ocurrio_en?.slice(0, 19).replace('T', ' ')}
-                </td>
-                <td className="px-5 py-3.5">
-                  <span className={`inline-flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded-md font-medium border ${op.bg}`}>
-                    {OpIcon && <OpIcon size={10} strokeWidth={2} />}
-                    {op.l}
-                  </span>
-                </td>
-                <td className="px-5 py-3.5 text-[13px] text-ink-800 font-mono">
-                  {TABLAS.find(t => t.v === l.tabla)?.l ?? l.tabla}
-                </td>
-                <td className="px-5 py-3.5 text-[12px] text-ink-500 font-mono">#{l.id_registro}</td>
-                <td className="px-5 py-3.5">
-                  <div className="flex items-center gap-2.5">
-                    <span className="inline-flex w-7 h-7 items-center justify-center rounded-full bg-surface border border-line">
-                      <User size={12} className="text-ink-700" strokeWidth={1.75} />
-                    </span>
-                    <div>
-                      <p className="text-[13px] font-medium text-ink-900">{l.actor_nombre}</p>
-                      {l.actor_rol && <p className="text-[11px] text-ink-500">{l.actor_rol}</p>}
-                    </div>
-                  </div>
-                </td>
-                <td className="px-5 py-3.5 text-center">
-                  <button onClick={() => setDetalle(l)}
-                    className="text-[12px] text-brand-600 hover:text-brand-700 font-medium underline-offset-2 hover:underline">
-                    Ver
-                  </button>
-                </td>
-              </Tr>
-            );
-          })}
-        </Tbody>
+      <TableShell rows={filtered} label="auditoría" resetKey={JSON.stringify([search, filtroTabla, filtroOp, fechaDesde, fechaHasta, limit])}>
+        {(pageRows) => (
+          <>
+            <Thead columnas={[
+              'Fecha', 'Operación', 'Tabla', 'ID', 'Actor',
+              { label: 'Detalles', align: 'center' },
+            ]} />
+            <Tbody>
+              {loading ? (
+                <LoadingRow colSpan={6} mensaje="Cargando log…" color="slate" />
+              ) : filtered.length === 0 ? (
+                <EmptyRow colSpan={6} icon={FileText} mensaje="No hay eventos que coincidan con los filtros" />
+              ) : pageRows.map(l => {
+                const op = opStyle(l.operacion);
+                const OpIcon = op.icon;
+                return (
+                  <Tr key={l.id_audit}>
+                    <td className="px-5 py-3.5 text-[12px] text-ink-700 font-mono whitespace-nowrap">
+                      {l.ocurrio_en?.slice(0, 19).replace('T', ' ')}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <span className={`inline-flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded-md font-medium border ${op.bg}`}>
+                        {OpIcon && <OpIcon size={10} strokeWidth={2} />}
+                        {op.l}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3.5 text-[13px] text-ink-800 font-mono">
+                      {TABLAS.find(t => t.v === l.tabla)?.l ?? l.tabla}
+                    </td>
+                    <td className="px-5 py-3.5 text-[12px] text-ink-500 font-mono">#{l.id_registro}</td>
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center gap-2.5">
+                        <span className="inline-flex w-7 h-7 items-center justify-center rounded-full bg-surface border border-line">
+                          <User size={12} className="text-ink-700" strokeWidth={1.75} />
+                        </span>
+                        <div>
+                          <p className="text-[13px] font-medium text-ink-900">{l.actor_nombre}</p>
+                          {l.actor_rol && <p className="text-[11px] text-ink-500">{l.actor_rol}</p>}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-5 py-3.5 text-center">
+                      <button onClick={() => setDetalle(l)}
+                        className="text-[12px] text-brand-600 hover:text-brand-700 font-medium underline-offset-2 hover:underline">
+                        Ver
+                      </button>
+                    </td>
+                  </Tr>
+                );
+              })}
+            </Tbody>
+          </>
+        )}
       </TableShell>
       {filtered.length > 0 && (
         <p className="text-[11.5px] text-ink-500 px-1">
@@ -253,7 +242,7 @@ function ModalDetalle({ log, onClose }) {
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="flex-shrink-0 -mt-0.5 -mr-1 text-ink-300 hover:text-ink-900 hover:bg-surface p-1.5 rounded-lg transition-colors">
+          <button onClick={onClose} className="flex-shrink-0 -mt-0.5 -mr-1 text-ink-500 hover:text-ink-900 hover:bg-surface p-1.5 rounded-lg transition-colors">
             <X size={18} strokeWidth={1.75} />
           </button>
         </div>
@@ -369,7 +358,7 @@ function formatValue(v) {
 
 function JsonView({ data }) {
   const [open, setOpen] = useState(false);
-  if (!data || Object.keys(data).length === 0) return <p className="text-[12px] text-ink-300">Sin datos</p>;
+  if (!data || Object.keys(data).length === 0) return <p className="text-[12px] text-ink-500">Sin datos</p>;
   const entries = Object.entries(data);
   const mostrar = open ? entries : entries.slice(0, 8);
   return (

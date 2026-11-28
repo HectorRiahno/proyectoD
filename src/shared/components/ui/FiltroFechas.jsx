@@ -1,11 +1,12 @@
 import React from 'react';
-import { Calendar } from 'lucide-react';
+import { FilterDate } from './FilterControls';
+import { TabPills } from './Toolbar';
 
 const PRESETS = [
-  { id: '7d',  label: '7 días',   dias: 7 },
-  { id: '30d', label: '30 días',  dias: 30 },
-  { id: '90d', label: '90 días',  dias: 90 },
-  { id: '1y',  label: '1 año',    dias: 365 },
+  { value: 7, label: '7 días' },
+  { value: 30, label: '30 días' },
+  { value: 90, label: '90 días' },
+  { value: 365, label: '1 año' },
 ];
 
 const isoToday = () => new Date().toISOString().slice(0, 10);
@@ -28,49 +29,23 @@ const isoMinusDays = (n) => {
  *   - Editar manualmente desde/hasta con inputs date
  */
 export function FiltroFechas({ desde, hasta, onChange }) {
-  const aplicarPreset = (dias) => {
-    onChange(isoMinusDays(dias - 1), isoToday());
-  };
+  const hoy = isoToday();
+  const preset = hasta === hoy
+    ? PRESETS.find(({ value }) => desde === isoMinusDays(value - 1))?.value
+    : undefined;
 
   return (
     <div className="flex flex-wrap items-end gap-3">
-      <div>
-        <label className="text-xs text-gray-500 block mb-1 flex items-center gap-1">
-          <Calendar size={12} /> Desde
-        </label>
-        <input
-          type="date"
-          value={desde}
-          max={hasta}
-          onChange={(e) => onChange(e.target.value, hasta)}
-          className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
-        />
+      <div className="flex flex-wrap gap-2">
+        <FilterDate label="Desde" value={desde} max={hasta} onChange={(e) => onChange(e.target.value, hasta)} />
+        <FilterDate label="Hasta" value={hasta} min={desde} max={hoy} onChange={(e) => onChange(desde, e.target.value)} />
       </div>
-      <div>
-        <label className="text-xs text-gray-500 block mb-1 flex items-center gap-1">
-          <Calendar size={12} /> Hasta
-        </label>
-        <input
-          type="date"
-          value={hasta}
-          min={desde}
-          max={isoToday()}
-          onChange={(e) => onChange(desde, e.target.value)}
-          className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
-        />
-      </div>
-      <div className="flex gap-1 border border-gray-200 rounded-lg p-0.5">
-        {PRESETS.map(p => (
-          <button
-            key={p.id}
-            type="button"
-            onClick={() => aplicarPreset(p.dias)}
-            className="px-3 py-1.5 text-xs font-medium text-gray-700 rounded hover:bg-gray-100 transition"
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
+      <TabPills
+        label="Rango rápido"
+        value={preset}
+        options={PRESETS}
+        onChange={(dias) => onChange(isoMinusDays(dias - 1), hoy)}
+      />
     </div>
   );
 }

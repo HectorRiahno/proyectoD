@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Receipt, AlertCircle, Loader2, RefreshCw, X, Filter,
+  Receipt, AlertCircle, Loader2, RefreshCw, X,
   Download, Eye, CheckCircle2, Calendar,
 } from 'lucide-react';
 import { facturaService } from '../../../services';
 import { useMisFacturas } from '../../../hooks';
 import {
+  TableShell,
   PageHeader, KPI, ErrorBanner, EmptyState, LoadingState,
-  SearchBar, EstadoBadge,
+  SearchBar, EstadoBadge, Toolbar, TabPills, FilterButton,
 } from '../../../shared/components/ui';
 
 // ─── Constantes ────────────────────────────────────────────────────────────────
@@ -72,9 +73,6 @@ export default function MisFacturas() {
       <PageHeader
         titulo="Mis facturas"
         descripcion="Historial de cobros y pagos"
-        eyebrow="Facturas"
-        icon={<Receipt size={11} strokeWidth={2.25} />}
-        variant="sky"
       >
         <KPI label="Total"      value={loading ? '···' : kpis.total} />
         <KPI label="Pendientes" value={loading ? '···' : kpis.pendientes} color="text-amber-700" />
@@ -84,40 +82,27 @@ export default function MisFacturas() {
 
       <ErrorBanner msg={error} onDismiss={() => setError('')} />
 
-      <div className="rounded-2xl border border-line bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(11,18,32,0.04)] space-y-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1.5 text-[12px] uppercase tracking-[0.10em] font-medium text-ink-500 mr-1">
-            <Filter size={12} strokeWidth={2} /> Filtros
-          </div>
-          <SearchBar
-            value={search}
-            onChange={setSearch}
-            placeholder="Buscar por número de factura o médico…"
-          />
-          <button onClick={cargar}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-[12.5px] font-medium text-ink-700 border border-line rounded-lg hover:bg-surface hover:border-ink-100 transition-colors">
-            <RefreshCw size={13} strokeWidth={1.75} /> Recargar
-          </button>
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {ESTADOS.map(e => {
-            const active = filtroEstado === e.v;
-            const n = e.v === 'todas' ? facturas.length : facturas.filter(f => f.estado === e.v).length;
-            return (
-              <button key={e.v} onClick={() => setFiltroEstado(e.v)}
-                className={[
-                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12.5px] font-medium transition-all duration-150',
-                  active
-                    ? 'bg-sky-600 text-white shadow-[0_4px_14px_-6px_rgba(11,18,32,0.35)]'
-                    : 'bg-surface text-ink-700 hover:bg-ink-100/40 border border-line',
-                ].join(' ')}>
-                {e.l}
-                <span className={active ? 'text-white/70' : 'text-ink-500'}>({n})</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <Toolbar filters={(
+        <TabPills
+          label="Estado de la factura"
+          value={filtroEstado}
+          onChange={setFiltroEstado}
+          options={ESTADOS.map(({ v, l }) => ({
+            value: v,
+            label: l,
+            count: v === 'todas' ? facturas.length : facturas.filter(f => f.estado === v).length,
+          }))}
+        />
+      )}>
+        <SearchBar
+          value={search}
+          onChange={setSearch}
+          placeholder="Buscar por número de factura o médico…"
+        />
+        <FilterButton onClick={cargar}>
+          <RefreshCw size={14} strokeWidth={1.75} /> Recargar
+        </FilterButton>
+      </Toolbar>
 
       {/* Lista */}
       {loading ? (
@@ -194,7 +179,7 @@ function FacturaCard({ factura, onVer, onDescargar, descargando }) {
             <Eye size={13} strokeWidth={1.75} /> Ver
           </button>
           <button onClick={onDescargar} disabled={descargando}
-            className="inline-flex items-center gap-1.5 px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white text-[12.5px] font-medium rounded-lg shadow-[0_4px_14px_-6px_rgba(11,18,32,0.45)] active:scale-[0.99] transition-all duration-150 disabled:opacity-60">
+            className="inline-flex items-center gap-1.5 px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white text-[12.5px] font-medium rounded-lg shadow-[0_4px_14px_-6px_rgba(11,18,32,0.45)] active:scale-[0.99] transition-all duration-150 disabled:opacity-60">
             {descargando
               ? <Loader2 size={13} className="animate-spin" />
               : <Download size={13} strokeWidth={1.75} />} PDF
@@ -220,9 +205,9 @@ function ModalDetalle({ factura, onClose, onDescargar, descargando }) {
     <div className="fixed inset-0 bg-ink-900/40 backdrop-blur-[2px] flex items-center justify-center z-50 p-4 motion-safe:[animation:hp-fade-up_0.2s_ease-out]">
       <div className="relative bg-white rounded-2xl shadow-[0_30px_60px_-20px_rgba(11,18,32,0.35)] border border-line w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="sticky top-0 bg-white border-b border-line px-6 py-4 flex justify-between items-start gap-4 z-10">
-          <span aria-hidden className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r bg-sky-500" />
+          <span aria-hidden className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r bg-brand-500" />
           <div className="ml-2 flex items-start gap-3">
-            <span className="inline-flex w-9 h-9 items-center justify-center rounded-lg bg-sky-50 border border-sky-100 text-sky-700">
+            <span className="inline-flex w-9 h-9 items-center justify-center rounded-lg bg-brand-50 border border-brand-100 text-brand-700">
               <Receipt size={16} strokeWidth={1.75} />
             </span>
             <div>
@@ -230,7 +215,7 @@ function ModalDetalle({ factura, onClose, onDescargar, descargando }) {
               <p className="text-[12px] text-ink-500 mt-0.5">{factura.fecha_emision?.slice(0, 10) ?? 'sin emitir'}</p>
             </div>
           </div>
-          <button onClick={onClose} className="flex-shrink-0 -mt-0.5 -mr-1 text-ink-300 hover:text-ink-900 hover:bg-surface p-1.5 rounded-lg transition-colors">
+          <button onClick={onClose} className="flex-shrink-0 -mt-0.5 -mr-1 text-ink-500 hover:text-ink-900 hover:bg-surface p-1.5 rounded-lg transition-colors">
             <X size={18} strokeWidth={1.75} />
           </button>
         </div>
@@ -258,38 +243,42 @@ function ModalDetalle({ factura, onClose, onDescargar, descargando }) {
               Detalle de líneas
             </div>
             {loading ? (
-              <div className="p-6 text-center"><Loader2 size={18} className="animate-spin mx-auto text-sky-600" strokeWidth={1.75} /></div>
+              <div className="p-6 text-center"><Loader2 size={18} className="animate-spin mx-auto text-brand-600" strokeWidth={1.75} /></div>
             ) : items.length === 0 ? (
               <p className="p-4 text-[13px] text-ink-500 italic">Sin líneas.</p>
             ) : (
-              <table className="w-full text-[12.5px]">
-                <thead className="bg-white border-b border-line">
-                  <tr>
-                    <th className="px-3 py-2 text-left text-[10.5px] font-semibold uppercase tracking-[0.10em] text-ink-500">Descripción</th>
-                    <th className="px-3 py-2 text-right text-[10.5px] font-semibold uppercase tracking-[0.10em] text-ink-500">Cant.</th>
-                    <th className="px-3 py-2 text-right text-[10.5px] font-semibold uppercase tracking-[0.10em] text-ink-500">Precio</th>
-                    <th className="px-3 py-2 text-right text-[10.5px] font-semibold uppercase tracking-[0.10em] text-ink-500">Subtotal</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line/70">
-                  {items.map(it => (
-                    <tr key={it.id_item}>
-                      <td className="px-3 py-2 text-ink-800">
-                        {it.descripcion}
-                        {it.notas && <p className="text-[11px] text-ink-500 italic">{it.notas}</p>}
-                      </td>
-                      <td className="px-3 py-2 text-right tabular-nums text-ink-700">{Number(it.cantidad)}</td>
-                      <td className="px-3 py-2 text-right font-mono tabular-nums text-ink-700">{fmtMoney(it.precio_unitario)}</td>
-                      <td className="px-3 py-2 text-right font-mono font-semibold tabular-nums text-ink-900">{fmtMoney(it.subtotal)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <TableShell rows={items} label="líneas de factura" framed={false} tableClassName="text-[12.5px]">
+                {(pageRows) => (
+                  <>
+                    <thead className="bg-white border-b border-line">
+                      <tr>
+                        <th className="px-3 py-2 text-left text-[10.5px] font-semibold uppercase tracking-[0.10em] text-ink-500">Descripción</th>
+                        <th className="px-3 py-2 text-right text-[10.5px] font-semibold uppercase tracking-[0.10em] text-ink-500">Cant.</th>
+                        <th className="px-3 py-2 text-right text-[10.5px] font-semibold uppercase tracking-[0.10em] text-ink-500">Precio</th>
+                        <th className="px-3 py-2 text-right text-[10.5px] font-semibold uppercase tracking-[0.10em] text-ink-500">Subtotal</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line/70">
+                      {pageRows.map(it => (
+                        <tr key={it.id_item}>
+                          <td className="px-3 py-2 text-ink-800">
+                            {it.descripcion}
+                            {it.notas && <p className="text-[11px] text-ink-500 italic">{it.notas}</p>}
+                          </td>
+                          <td className="px-3 py-2 text-right tabular-nums text-ink-700">{Number(it.cantidad)}</td>
+                          <td className="px-3 py-2 text-right font-mono tabular-nums text-ink-700">{fmtMoney(it.precio_unitario)}</td>
+                          <td className="px-3 py-2 text-right font-mono font-semibold tabular-nums text-ink-900">{fmtMoney(it.subtotal)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </>
+                )}
+              </TableShell>
             )}
           </div>
 
           {/* Totales */}
-          <div className="rounded-xl border border-sky-100 bg-sky-50/60 p-4 space-y-1.5 text-[13px]">
+          <div className="rounded-xl border border-brand-100 bg-brand-50/60 p-4 space-y-1.5 text-[13px]">
             <div className="flex justify-between text-ink-700">
               <span>Subtotal:</span>
               <span className="font-mono tabular-nums">{fmtMoney(factura.subtotal)}</span>
@@ -306,7 +295,7 @@ function ModalDetalle({ factura, onClose, onDescargar, descargando }) {
                 <span className="font-mono tabular-nums">{fmtMoney(factura.impuesto)}</span>
               </div>
             )}
-            <div className="flex justify-between pt-2 border-t border-sky-200 text-sky-900 text-[15px] font-semibold">
+            <div className="flex justify-between pt-2 border-t border-brand-200 text-brand-900 text-[15px] font-semibold">
               <span>Total:</span>
               <span className="font-mono tabular-nums">{fmtMoney(factura.total)}</span>
             </div>
@@ -327,7 +316,7 @@ function ModalDetalle({ factura, onClose, onDescargar, descargando }) {
               Cerrar
             </button>
             <button onClick={onDescargar} disabled={descargando}
-              className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-[13.5px] font-medium shadow-[0_1px_2px_rgba(11,18,32,0.10),0_10px_24px_-14px_rgba(11,18,32,0.40)] active:scale-[0.99] transition-all duration-150 disabled:opacity-60">
+              className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-[13.5px] font-medium shadow-[0_1px_2px_rgba(11,18,32,0.10),0_10px_24px_-14px_rgba(11,18,32,0.40)] active:scale-[0.99] transition-all duration-150 disabled:opacity-60">
               {descargando
                 ? <><Loader2 size={14} className="animate-spin" /> Generando…</>
                 : <><Download size={14} strokeWidth={1.75} /> Descargar PDF</>}
