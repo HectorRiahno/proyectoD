@@ -15,13 +15,13 @@ const TABLAS = [
   { v: 'todas',            l: 'Todas',     icon: FileText,
     color: 'border-line bg-white',                                badge: 'bg-surface text-ink-700 border border-line' },
   { v: 'consulta_medica',  l: 'Consultas', icon: ClipboardList,
-    color: 'border-violet-100 bg-violet-50/60',                   badge: 'bg-violet-50 text-violet-700 border border-violet-100' },
+    color: 'border-brand-100 bg-brand-50/60',                   badge: 'bg-brand-50 text-brand-800 border border-brand-100' },
   { v: 'cita',             l: 'Citas',     icon: Calendar,
     color: 'border-brand-100 bg-brand-50/60',                     badge: 'bg-brand-50 text-brand-700 border border-brand-100' },
   { v: 'paciente',         l: 'Pacientes', icon: User,
-    color: 'border-emerald-100 bg-emerald-50/60',                 badge: 'bg-emerald-50 text-emerald-700 border border-emerald-100' },
+    color: 'border-accent-100 bg-accent-50/60',                 badge: 'bg-accent-50 text-accent-700 border border-accent-100' },
   { v: 'medico',           l: 'Médicos',   icon: Stethoscope,
-    color: 'border-teal-100 bg-teal-50/60',                       badge: 'bg-teal-50 text-teal-700 border border-teal-100' },
+    color: 'border-accent-100 bg-accent-50/60',                       badge: 'bg-accent-50 text-accent-700 border border-accent-100' },
 ];
 
 const styleFor = (tabla) => TABLAS.find(t => t.v === tabla) ?? TABLAS[0];
@@ -121,12 +121,9 @@ export default function Papelera() {
       <PageHeader
         titulo="Papelera"
         descripcion="Registros borrados lógicamente — restauralos antes de purgar."
-        eyebrow="Papelera"
-        icon={<Trash2 size={11} strokeWidth={2.25} />}
-        variant="rose"
       >
         <KPI label="Total"     value={loading ? '···' : counts.todas} />
-        <KPI label="Consultas" value={loading ? '···' : counts.consulta_medica} color="text-violet-700" />
+        <KPI label="Consultas" value={loading ? '···' : counts.consulta_medica} color="text-brand-800" />
         <KPI label="Citas"     value={loading ? '···' : counts.cita}            color="text-brand-700" />
         <KPI label="Pacientes" value={loading ? '···' : counts.paciente}        color="text-emerald-700" />
       </PageHeader>
@@ -170,7 +167,7 @@ export default function Papelera() {
               className={[
                 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12.5px] font-medium transition-all duration-150',
                 activo
-                  ? 'bg-rose-600 text-white shadow-[0_4px_14px_-6px_rgba(11,18,32,0.35)]'
+                  ? 'bg-brand-700 text-white shadow-[0_4px_14px_-6px_rgba(11,18,32,0.35)]'
                   : 'bg-surface text-ink-700 hover:bg-ink-100/40 border border-line',
               ].join(' ')}
             >
@@ -258,7 +255,7 @@ function ItemCard({ item, actor, onRestaurar, onVerDetalle }) {
           </button>
           <button
             onClick={onRestaurar}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-medium rounded-lg shadow-[0_4px_14px_-6px_rgba(11,18,32,0.45)] active:scale-[0.99] transition-all duration-150"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-700 hover:bg-brand-800 text-white text-[12px] font-medium rounded-lg shadow-[0_4px_14px_-6px_rgba(11,18,32,0.45)] active:scale-[0.99] transition-all duration-150"
           >
             <RotateCcw size={13} strokeWidth={1.75} /> Restaurar
           </button>
@@ -272,7 +269,7 @@ function ItemCard({ item, actor, onRestaurar, onVerDetalle }) {
           <User size={11} className="flex-shrink-0" strokeWidth={1.75} />
           <span className="truncate">
             Borrado por: <strong className="font-medium text-ink-700">{actor?.nombre_completo ?? '(usuario eliminado o sistema)'}</strong>
-            {actor?.rol_nombre && <span className="text-ink-300"> · {actor.rol_nombre}</span>}
+            {actor?.rol_nombre && <span className="text-ink-500"> · {actor.rol_nombre}</span>}
           </span>
         </div>
         <div className="flex items-center gap-1 text-ink-500 flex-shrink-0" title={item.deleted_at}>
@@ -286,7 +283,7 @@ function ItemCard({ item, actor, onRestaurar, onVerDetalle }) {
 // ─── Renderiza el JSON resumen según la tabla ─────────────────────────────────
 function ResumenItem({ tabla, resumen }) {
   if (!resumen || typeof resumen !== 'object') {
-    return <p className="text-[12px] text-ink-300 italic">Sin información de resumen</p>;
+    return <p className="text-[12px] text-ink-500 italic">Sin información de resumen</p>;
   }
   if (tabla === 'consulta_medica') {
     return (
@@ -378,7 +375,7 @@ function ModalDetalle({ item, data, cargando, actor, onRestaurar, onClose }) {
     <div className="fixed inset-0 bg-ink-900/40 backdrop-blur-[2px] flex items-center justify-center z-50 p-4 motion-safe:[animation:hp-fade-up_0.2s_ease-out]">
       <div className="relative bg-white rounded-2xl shadow-[0_30px_60px_-20px_rgba(11,18,32,0.35)] border border-line w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="sticky top-0 bg-white border-b border-line px-6 py-4 flex justify-between items-start gap-4 z-10">
-          <span aria-hidden className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r bg-rose-500" />
+          <span aria-hidden className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r bg-brand-600" />
           <div className="flex items-start gap-3 ml-2">
             <span className={`flex-shrink-0 inline-flex w-9 h-9 items-center justify-center rounded-lg ${st.badge}`}>
               <Ico size={17} strokeWidth={1.75} />
@@ -388,7 +385,7 @@ function ModalDetalle({ item, data, cargando, actor, onRestaurar, onClose }) {
               <p className="text-[12px] text-ink-500 mt-0.5">{st.l} · ID #{item.id_registro} · borrado {timeAgo(item.deleted_at)}</p>
             </div>
           </div>
-          <button onClick={onClose} className="flex-shrink-0 -mt-0.5 -mr-1 text-ink-300 hover:text-ink-900 hover:bg-surface p-1.5 rounded-lg transition-colors">
+          <button onClick={onClose} className="flex-shrink-0 -mt-0.5 -mr-1 text-ink-500 hover:text-ink-900 hover:bg-surface p-1.5 rounded-lg transition-colors">
             <X size={18} strokeWidth={1.75} />
           </button>
         </div>
@@ -409,7 +406,7 @@ function ModalDetalle({ item, data, cargando, actor, onRestaurar, onClose }) {
           {/* Snapshot completo del registro */}
           {cargando ? (
             <div className="py-12 text-center">
-              <Loader2 size={24} className="mx-auto mb-2 animate-spin text-rose-600" strokeWidth={1.75} />
+              <Loader2 size={24} className="mx-auto mb-2 animate-spin text-brand-700" strokeWidth={1.75} />
               <p className="text-[13px] text-ink-500">Cargando datos completos…</p>
             </div>
           ) : !flat ? (
@@ -447,7 +444,7 @@ function ModalDetalle({ item, data, cargando, actor, onRestaurar, onClose }) {
               Cerrar
             </button>
             <button onClick={onRestaurar}
-              className="group flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-[13.5px] font-medium shadow-[0_1px_2px_rgba(11,18,32,0.10),0_10px_24px_-14px_rgba(11,18,32,0.40)] active:scale-[0.99] transition-all duration-150">
+              className="group flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-brand-700 hover:bg-brand-800 text-white rounded-xl text-[13.5px] font-medium shadow-[0_1px_2px_rgba(11,18,32,0.10),0_10px_24px_-14px_rgba(11,18,32,0.40)] active:scale-[0.99] transition-all duration-150">
               <RotateCcw size={14} strokeWidth={1.75} /> Restaurar este registro
             </button>
           </div>
@@ -476,8 +473,8 @@ function ModalConfirmarRestaurar({ item, actor, trabajando, onConfirm, onClose }
     <div className="fixed inset-0 bg-ink-900/40 backdrop-blur-[2px] flex items-center justify-center z-50 p-4 motion-safe:[animation:hp-fade-up_0.2s_ease-out]">
       <div className="relative bg-white rounded-2xl shadow-[0_30px_60px_-20px_rgba(11,18,32,0.35)] border border-line w-full max-w-md overflow-hidden">
         <div className="relative bg-white border-b border-line px-6 py-4 flex items-start gap-3">
-          <span aria-hidden className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r bg-rose-500" />
-          <span className="ml-2 flex-shrink-0 inline-flex w-9 h-9 items-center justify-center rounded-lg bg-rose-50 border border-rose-100 text-rose-700">
+          <span aria-hidden className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r bg-brand-600" />
+          <span className="ml-2 flex-shrink-0 inline-flex w-9 h-9 items-center justify-center rounded-lg bg-brand-50 border border-brand-100 text-brand-700">
             <RotateCcw size={17} strokeWidth={1.75} />
           </span>
           <div>
@@ -514,7 +511,7 @@ function ModalConfirmarRestaurar({ item, actor, trabajando, onConfirm, onClose }
               Cancelar
             </button>
             <button onClick={onConfirm} disabled={trabajando}
-              className="group flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-[13.5px] font-medium shadow-[0_1px_2px_rgba(11,18,32,0.10),0_10px_24px_-14px_rgba(11,18,32,0.40)] active:scale-[0.99] transition-all duration-150 disabled:opacity-60">
+              className="group flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-brand-700 hover:bg-brand-800 text-white rounded-xl text-[13.5px] font-medium shadow-[0_1px_2px_rgba(11,18,32,0.10),0_10px_24px_-14px_rgba(11,18,32,0.40)] active:scale-[0.99] transition-all duration-150 disabled:opacity-60">
               {trabajando
                 ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Restaurando…</>
                 : <><RotateCcw size={14} strokeWidth={1.75} /> Sí, restaurar</>}

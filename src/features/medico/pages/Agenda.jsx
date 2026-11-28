@@ -18,11 +18,8 @@ export default function Agenda() {
       <PageHeader
         titulo="Agenda de hoy"
         descripcion={hoyFmt}
-        eyebrow="Agenda"
-        icon={<CalendarClock size={11} strokeWidth={2.25} />}
-        variant="teal"
       >
-        <KPI label="Citas" value={loading ? '···' : citas.length} color="text-teal-700" />
+        <KPI label="Citas" value={loading ? '···' : citas.length} color="text-accent-700" />
       </PageHeader>
 
       <ErrorBanner msg={error} />
@@ -40,7 +37,7 @@ export default function Agenda() {
             >
               <div className="flex flex-col sm:flex-row">
                 {/* Hora destacada */}
-                <div className="bg-gradient-to-br from-teal-500 to-teal-700 text-white p-5 flex flex-col items-center justify-center min-w-[120px] sm:rounded-l-2xl">
+                <div className="bg-brand-900 text-white p-5 flex flex-col items-center justify-center min-w-[120px] sm:rounded-l-2xl">
                   <Clock size={16} className="mb-1 opacity-80" strokeWidth={1.75} />
                   <p className="text-[22px] font-semibold tabular-nums leading-none">
                     {c.hora?.slice(0, 5)}
@@ -83,13 +80,13 @@ export default function Agenda() {
                     )}
                     {c.paciente_telefono && (
                       <div className="flex items-center gap-2 text-ink-700">
-                        <Phone size={12} className="text-teal-600 flex-shrink-0" strokeWidth={1.75} />
+                        <Phone size={12} className="text-accent-700 flex-shrink-0" strokeWidth={1.75} />
                         {c.paciente_telefono}
                       </div>
                     )}
                     {c.paciente_email && (
                       <div className="flex items-center gap-2 text-ink-700 sm:col-span-2 truncate">
-                        <Mail size={12} className="text-teal-600 flex-shrink-0" strokeWidth={1.75} />
+                        <Mail size={12} className="text-accent-700 flex-shrink-0" strokeWidth={1.75} />
                         <span className="truncate">{c.paciente_email}</span>
                       </div>
                     )}

@@ -48,7 +48,7 @@ export function AdjuntoList({ adjuntos = [], loading = false, onPreview, onDelet
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-6 text-gray-500">
+      <div className="flex items-center justify-center py-6 text-ink-500">
         <Loader2 size={18} className="animate-spin mr-2" /> Cargando adjuntos...
       </div>
     );
@@ -56,7 +56,7 @@ export function AdjuntoList({ adjuntos = [], loading = false, onPreview, onDelet
 
   if (adjuntos.length === 0) {
     return (
-      <p className="text-xs text-gray-400 italic py-2">
+      <p className="text-xs text-ink-500 italic py-2">
         {emptyMessage ?? 'Sin adjuntos'}
       </p>
     );
@@ -73,24 +73,24 @@ export function AdjuntoList({ adjuntos = [], loading = false, onPreview, onDelet
       {adjuntos.map(a => {
         const isImg = a.tipo_mime?.startsWith('image/');
         const Icon  = isImg ? ImageIcon : FileText;
-        const colorIcon = isImg ? 'text-purple-600' : 'text-red-600';
+        const colorIcon = isImg ? 'text-brand-800' : 'text-red-600';
 
         return (
           <div
             key={a.id_adjunto}
-            className="flex items-start gap-3 p-2.5 bg-white border border-gray-200 rounded-lg hover:border-blue-300 transition"
+            className="flex items-start gap-3 p-2.5 bg-white border border-line rounded-lg hover:border-brand-300 transition"
           >
             <Icon size={20} className={`flex-shrink-0 mt-0.5 ${colorIcon}`} />
 
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-gray-900 truncate" title={a.nombre_archivo}>
+              <p className="text-sm font-medium text-ink-900 truncate" title={a.nombre_archivo}>
                 {a.nombre_archivo}
               </p>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-ink-500">
                 {fmtSize(a.tamanio_bytes)} · {fmtFecha(a.fecha_subida)}
               </p>
               {a.descripcion && (
-                <p className="text-xs text-gray-600 italic mt-0.5">{a.descripcion}</p>
+                <p className="text-xs text-ink-500 italic mt-0.5">{a.descripcion}</p>
               )}
             </div>
 
@@ -98,7 +98,7 @@ export function AdjuntoList({ adjuntos = [], loading = false, onPreview, onDelet
               {onPreview && (
                 <button
                   onClick={() => onPreview(a)}
-                  className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition"
+                  className="p-1.5 text-brand-600 hover:bg-brand-50 rounded-lg transition"
                   title="Previsualizar"
                 >
                   <Eye size={15} />
@@ -151,7 +151,7 @@ export function AdjuntoListPorConsulta({ adjuntos = [], onPreview }) {
 
   if (orden.length === 0) {
     return (
-      <p className="text-xs text-gray-400 italic flex items-center gap-2">
+      <p className="text-xs text-ink-500 italic flex items-center gap-2">
         <Paperclip size={12} /> Sin adjuntos en consultas previas
       </p>
     );
@@ -160,10 +160,10 @@ export function AdjuntoListPorConsulta({ adjuntos = [], onPreview }) {
   return (
     <div className="space-y-3">
       {orden.map(({ items, info }) => (
-        <div key={info.id_consulta} className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-          <p className="text-xs font-bold text-gray-700 mb-2">
+        <div key={info.id_consulta} className="bg-surface border border-line rounded-lg p-3">
+          <p className="text-xs font-bold text-ink-700 mb-2">
             Consulta del {fmtFecha(info.fecha_consulta)}
-            {info.motivo_consulta && <span className="text-gray-500 font-normal"> · {info.motivo_consulta}</span>}
+            {info.motivo_consulta && <span className="text-ink-500 font-normal"> · {info.motivo_consulta}</span>}
           </p>
           <AdjuntoList adjuntos={items} onPreview={onPreview} />
         </div>

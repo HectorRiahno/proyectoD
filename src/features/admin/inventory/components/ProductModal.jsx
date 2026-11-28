@@ -51,7 +51,7 @@ export default function ProductModal({ product, categorias = [], onClose, onSave
 
   const Field = ({ label, name, type = 'text', placeholder = '', required = false, children }) => (
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-2">{label}{required && ' *'}</label>
+      <label className="block text-sm font-medium text-ink-700 mb-2">{label}{required && ' *'}</label>
       {children ?? (
         <input
           name={name}
@@ -60,7 +60,7 @@ export default function ProductModal({ product, categorias = [], onClose, onSave
           onChange={handleChange}
           required={required}
           placeholder={placeholder}
-          className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full px-4 py-2.5 border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
       )}
     </div>
@@ -69,11 +69,11 @@ export default function ProductModal({ product, categorias = [], onClose, onSave
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center">
-          <h2 className="text-2xl font-bold text-gray-800">
+        <div className="sticky top-0 bg-white border-b border-line px-6 py-4 flex justify-between items-center">
+          <h2 className="text-2xl font-bold text-ink-800">
             {product ? 'Editar medicamento' : 'Agregar medicamento'}
           </h2>
-          <button onClick={onClose} className="text-gray-500 hover:text-gray-700 transition">
+          <button onClick={onClose} className="text-ink-500 hover:text-ink-700 transition">
             <X size={24} />
           </button>
         </div>
@@ -90,7 +90,7 @@ export default function ProductModal({ product, categorias = [], onClose, onSave
                 name="id_categoria"
                 value={formData.id_categoria}
                 onChange={handleChange}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                className="w-full px-4 py-2.5 border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white"
               >
                 <option value="">Sin categoría</option>
                 {categorias.map(c => (
@@ -112,31 +112,31 @@ export default function ProductModal({ product, categorias = [], onClose, onSave
             <Field label="Precio unitario ($)" name="precio" type="number" required />
           </div>
 
-          <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+          <div className="flex items-center gap-3 p-3 bg-surface rounded-lg">
             <input
               type="checkbox"
               name="activo"
               id="activo"
               checked={formData.activo}
               onChange={handleChange}
-              className="w-5 h-5 rounded text-blue-600"
+              className="w-5 h-5 rounded text-brand-600"
             />
-            <label htmlFor="activo" className="text-sm font-medium text-gray-700">
+            <label htmlFor="activo" className="text-sm font-medium text-ink-700">
               Medicamento activo (disponible para prescribir)
             </label>
           </div>
 
-          <div className="flex gap-3 pt-4 border-t border-gray-200">
+          <div className="flex gap-3 pt-4 border-t border-line">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition font-medium"
+              className="flex-1 px-4 py-2.5 border border-ink-100 text-ink-700 rounded-lg hover:bg-surface transition font-medium"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg hover:from-blue-700 hover:to-indigo-700 transition font-medium shadow-md"
+              className="flex-1 px-4 py-2.5 bg-brand-700 text-white rounded-lg hover:bg-brand-800 transition font-medium shadow-md"
             >
               {product ? 'Actualizar' : 'Guardar'}
             </button>

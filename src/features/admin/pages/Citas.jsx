@@ -9,10 +9,12 @@ import { useCitas, useMedicosActivos, useSlotsCita } from '../../../hooks';
 import {
   Modal, PageHeader, KPI, Campo, CampoReadOnly, ErrorBox, ErrorBanner,
   BotonesForm, SearchBar, LoadingRow, EmptyRow, EstadoBadge, estadoLabel, estadoCls,
-  Toolbar, AccentButton, TabPills, TableShell, Thead, Tbody, Tr,
+  Toolbar, AccentButton, TabPills, FilterButton, FilterDate, TableShell, Thead, Tbody, Tr,
   IconButton, ActionGroup, Avatar,
 } from '../../../shared/components/ui';
 import AgendarCitaModal, { CampoHora, SlotPickerModal } from '../components/AgendarCitaModal';
+import { OpcionWhatsapp, BotonTeleconsulta, BotonEnviarWhatsapp } from '../../../shared/components/Teleconsulta';
+import { telefonoWhatsappValido, mensajeTeleconsulta } from '../../../shared/utils/whatsapp';
 import { hoyLocalISO, yaLlegoLocal, fechaDesdeISO, sumarDiasISO } from '../../../shared/utils/fechas';
 
 // ─── Constantes ────────────────────────────────────────────────────────────────
@@ -75,9 +77,6 @@ export default function Citas() {
       <PageHeader
         titulo="Gestión de Citas"
         descripcion="Agenda completa del centro médico"
-        eyebrow="Citas"
-        icon={<Calendar size={11} strokeWidth={2.25} />}
-        variant="blue"
       >
         <KPI label="Total"   value={loading ? '···' : citas.length} />
         <KPI label="Hoy"     value={loading ? '···' : citas.filter(c => c.fecha === hoyLocalISO()).length} />
@@ -88,30 +87,28 @@ export default function Citas() {
 
       {/* Filtros */}
       <div className="space-y-3">
-        <Toolbar>
+        <Toolbar filters={(
+          <TabPills
+            value={filtroEstado}
+            onChange={setFiltroEstado}
+            label="Estado de la cita"
+            options={FILTROS.map(f => ({
+              value: f,
+              label: labelFiltro(f),
+              count: f === 'todos' ? citasDelDia.length : (counts[f] ?? 0),
+            }))}
+          />
+        )}>
           <SearchBar
-            className="min-w-[220px]"
             value={search}
             onChange={setSearch}
             placeholder="Buscar por paciente, médico, documento o motivo…"
           />
           <FiltroDia value={filtroFecha} onChange={setFiltroFecha} />
-          <div className="flex-1" />
           <AccentButton variant="blue" icon={Calendar} onClick={() => setCreando(true)}>
             Nueva cita
           </AccentButton>
         </Toolbar>
-
-        <TabPills
-          value={filtroEstado}
-          onChange={setFiltroEstado}
-          accent="blue"
-          options={FILTROS.map(f => ({
-            value: f,
-            label: labelFiltro(f),
-            count: f === 'todos' ? citasDelDia.length : (counts[f] ?? 0),
-          }))}
-        />
 
         <p className="text-[12.5px] text-ink-500">
           {filtroFecha ? (
@@ -128,84 +125,88 @@ export default function Citas() {
       </div>
 
       {/* Tabla */}
-      <TableShell>
-        <Thead columnas={[
-          'Fecha / Hora', 'Paciente', 'Médico', 'Tipo', 'Motivo',
-          { label: 'Estado', align: 'center' },
-          { label: 'Acciones', align: 'center' },
-        ]} />
-        <Tbody>
-          {loading ? (
-            <LoadingRow colSpan={7} mensaje="Cargando citas…" />
-          ) : filtered.length === 0 ? (
-            <EmptyRow colSpan={7} icon={Calendar} mensaje={filtroFecha && citasDelDia.length === 0 ? "No hay citas para este día" : "No hay citas que coincidan"} />
-          ) : filtered.map((c) => (
-            <Tr key={c.id_cita}>
-              <td className="px-5 py-3.5">
-                <div className="flex items-center gap-2 text-[13.5px] font-medium text-ink-900">
-                  <Calendar size={13} className="text-brand-600" strokeWidth={1.75} />
-                  {c.fecha ?? '—'}
-                </div>
-                <div className="flex items-center gap-1.5 text-[11.5px] text-ink-500 mt-1">
-                  <Clock size={11} strokeWidth={1.75} />
-                  {c.hora?.slice(0, 5) ?? '—'}
-                </div>
-              </td>
-              <td className="px-5 py-3.5">
-                <div className="flex items-center gap-2.5">
-                  <Avatar name={c.paciente_nombre} tone={c.paciente_eliminado ? 'muted' : 'brand'} size="sm" />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <p className={`text-[13px] font-medium ${c.paciente_eliminado ? 'text-ink-500 line-through' : 'text-ink-900'}`}>
-                        {c.paciente_nombre ?? '—'}
-                      </p>
-                      {c.paciente_eliminado && (
-                        <span title="Paciente eliminado — disponible en Papelera" className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-100 font-medium">
-                          <AlertCircle size={9} /> Eliminado
-                        </span>
-                      )}
+      <TableShell rows={filtered} label="citas" resetKey={JSON.stringify([search, filtroEstado, filtroFecha])}>
+        {(pageRows) => (
+          <>
+            <Thead columnas={[
+              'Fecha / Hora', 'Paciente', 'Médico', 'Tipo', 'Motivo',
+              { label: 'Estado', align: 'center' },
+              { label: 'Acciones', align: 'center' },
+            ]} />
+            <Tbody>
+              {loading ? (
+                <LoadingRow colSpan={7} mensaje="Cargando citas…" />
+              ) : filtered.length === 0 ? (
+                <EmptyRow colSpan={7} icon={Calendar} mensaje={filtroFecha && citasDelDia.length === 0 ? "No hay citas para este día" : "No hay citas que coincidan"} />
+              ) : pageRows.map((c) => (
+                <Tr key={c.id_cita}>
+                  <td className="px-5 py-3.5">
+                    <div className="flex items-center gap-2 text-[13.5px] font-medium text-ink-900">
+                      <Calendar size={13} className="text-brand-600" strokeWidth={1.75} />
+                      {c.fecha ?? '—'}
                     </div>
-                    <p className="text-[11.5px] text-ink-500 font-mono">{c.paciente_documento}</p>
-                  </div>
-                </div>
-              </td>
-              <td className="px-5 py-3.5">
-                <div className="flex items-center gap-2">
-                  <Stethoscope size={14} className={`flex-shrink-0 ${c.medico_eliminado ? 'text-ink-300' : 'text-violet-600'}`} strokeWidth={1.75} />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <p className={`text-[13px] font-medium ${c.medico_eliminado ? 'text-ink-500 line-through' : 'text-ink-900'}`}>
-                        {c.medico_nombre ?? '—'}
-                      </p>
-                      {c.medico_eliminado && (
-                        <span title="Médico eliminado — disponible en Papelera" className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-100 font-medium">
-                          <AlertCircle size={9} /> Eliminado
-                        </span>
-                      )}
+                    <div className="flex items-center gap-1.5 text-[11.5px] text-ink-500 mt-1">
+                      <Clock size={11} strokeWidth={1.75} />
+                      {c.hora?.slice(0, 5) ?? '—'}
                     </div>
-                    <p className="text-[11.5px] text-ink-500">{c.medico_especialidad}</p>
-                  </div>
-                </div>
-              </td>
-              <td className="px-5 py-3.5 text-[13px] text-ink-700">{c.tipo_consulta_nombre ?? '—'}</td>
-              <td className="px-5 py-3.5 text-[13px] text-ink-700 max-w-[180px] truncate" title={c.motivo}>
-                {c.motivo ?? '—'}
-              </td>
-              <td className="px-5 py-3.5 text-center">
-                <EstadoBadge type="cita" estado={c.estado} />
-              </td>
-              <td className="px-5 py-3.5">
-                <ActionGroup>
-                  <IconButton icon={Eye}    tone="brand" title="Ver"      onClick={() => setDetalle(c)}  />
-                  <IconButton icon={Edit}   tone="indigo" title="Editar"  onClick={() => setEditando(c)} />
-                  {ACTIVOS.includes(c.estado) && yaLlegoLocal(c.fecha, c.hora) && (
-                    <IconButton icon={UserX} tone="amber" title="Marcar no asistió" onClick={() => noAsistio(c)} />
-                  )}
-                </ActionGroup>
-              </td>
-            </Tr>
-          ))}
-        </Tbody>
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <div className="flex items-center gap-2.5">
+                      <Avatar name={c.paciente_nombre} tone={c.paciente_eliminado ? 'muted' : 'brand'} size="sm" />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <p className={`text-[13px] font-medium ${c.paciente_eliminado ? 'text-ink-500 line-through' : 'text-ink-900'}`}>
+                            {c.paciente_nombre ?? '—'}
+                          </p>
+                          {c.paciente_eliminado && (
+                            <span title="Paciente eliminado — disponible en Papelera" className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-100 font-medium">
+                              <AlertCircle size={9} /> Eliminado
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11.5px] text-ink-500 font-mono">{c.paciente_documento}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <div className="flex items-center gap-2">
+                      <Stethoscope size={14} className={`flex-shrink-0 ${c.medico_eliminado ? 'text-ink-300' : 'text-brand-800'}`} strokeWidth={1.75} />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <p className={`text-[13px] font-medium ${c.medico_eliminado ? 'text-ink-500 line-through' : 'text-ink-900'}`}>
+                            {c.medico_nombre ?? '—'}
+                          </p>
+                          {c.medico_eliminado && (
+                            <span title="Médico eliminado — disponible en Papelera" className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-100 font-medium">
+                              <AlertCircle size={9} /> Eliminado
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11.5px] text-ink-500">{c.medico_especialidad}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-5 py-3.5 text-[13px] text-ink-700">{c.tipo_consulta_nombre ?? '—'}</td>
+                  <td className="px-5 py-3.5 text-[13px] text-ink-700 max-w-[180px] truncate" title={c.motivo}>
+                    {c.motivo ?? '—'}
+                  </td>
+                  <td className="px-5 py-3.5 text-center">
+                    <EstadoBadge type="cita" estado={c.estado} />
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <ActionGroup>
+                      <IconButton icon={Eye}    tone="brand" title="Ver"      onClick={() => setDetalle(c)}  />
+                      <IconButton icon={Edit}   tone="indigo" title="Editar"  onClick={() => setEditando(c)} />
+                      {ACTIVOS.includes(c.estado) && yaLlegoLocal(c.fecha, c.hora) && (
+                        <IconButton icon={UserX} tone="amber" title="Marcar no asistió" onClick={() => noAsistio(c)} />
+                      )}
+                    </ActionGroup>
+                  </td>
+                </Tr>
+              ))}
+            </Tbody>
+          </>
+        )}
       </TableShell>
 
       {detalle  && <ModalDetalle cita={detalle}  onClose={() => setDetalle(null)} />}
@@ -219,29 +220,22 @@ export default function Citas() {
 function FiltroDia({ value, onChange }) {
   const hoy = hoyLocalISO();
   const base = value || hoy;
-  const btn = 'inline-flex items-center justify-center h-[42px] px-3 text-[13px] font-medium bg-white border border-line rounded-xl text-ink-700 hover:border-brand-500 hover:text-brand-700 transition-all';
-  const activo = 'border-brand-500 bg-brand-50 text-brand-700';
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <button type="button" title="Día anterior" onClick={() => onChange(sumarDiasISO(base, -1))} className={btn}>
+    <div className="flex flex-wrap items-end gap-2">
+      <FilterButton aria-label="Día anterior" title="Día anterior" onClick={() => onChange(sumarDiasISO(base, -1))}>
         <ChevronLeft size={15} strokeWidth={1.75} />
-      </button>
-      <input
-        type="date"
-        value={value}
-        onChange={e => onChange(e.target.value)}
-        className="h-[42px] px-3.5 text-[13.5px] bg-white border border-line rounded-xl text-ink-900 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all"
-      />
-      <button type="button" title="Día siguiente" onClick={() => onChange(sumarDiasISO(base, 1))} className={btn}>
+      </FilterButton>
+      <FilterDate label="Fecha" value={value} onChange={e => onChange(e.target.value)} />
+      <FilterButton aria-label="Día siguiente" title="Día siguiente" onClick={() => onChange(sumarDiasISO(base, 1))}>
         <ChevronRight size={15} strokeWidth={1.75} />
-      </button>
-      <button type="button" onClick={() => onChange(hoy)} className={`${btn} ${value === hoy ? activo : ''}`}>
+      </FilterButton>
+      <FilterButton pressed={value === hoy} onClick={() => onChange(hoy)}>
         Hoy
-      </button>
-      <button type="button" onClick={() => onChange('')} className={`${btn} ${!value ? activo : ''}`}>
+      </FilterButton>
+      <FilterButton pressed={!value} onClick={() => onChange('')}>
         Todas
-      </button>
+      </FilterButton>
     </div>
   );
 }
@@ -322,9 +316,22 @@ function ModalEditar({ cita, onClose }) {
   const [slotPickerOpen, setSlotPickerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError]   = useState('');
+  // Teleconsulta y avisos por WhatsApp de esta cita
+  const [tele, setTele]             = useState(null);
+  const [whatsapp, setWhatsapp]     = useState(false);
+  const [telefonoWa, setTelefonoWa] = useState('');
 
   const { slots, loading: loadingSlots, error: errorSlots } =
     useSlotsCita(form.id_medico, form.fecha, form.id_tipo_consulta, cita.id_cita);
+
+  useEffect(() => {
+    citaService.getDatosTeleconsulta([cita.id_cita]).then(d => {
+      const t = d[cita.id_cita] ?? null;
+      setTele(t);
+      setWhatsapp(!!t?.whatsapp_autorizado);
+      setTelefonoWa(t?.whatsapp_telefono ?? '');
+    });
+  }, [cita.id_cita]);
 
   useEffect(() => {
     tipoConsultaService.getAgendables().then(setTiposConsulta).catch(() => setTiposConsulta([]));
@@ -365,6 +372,10 @@ function ModalEditar({ cita, onClose }) {
       setError('Indica el motivo de la cancelación.');
       return;
     }
+    if (whatsapp && !telefonoWhatsappValido(telefonoWa)) {
+      setError('Revisa el número de WhatsApp o desmarca los avisos por WhatsApp.');
+      return;
+    }
     setSaving(true);
     setError('');
     try {
@@ -378,6 +389,12 @@ function ModalEditar({ cita, onClose }) {
         motivo_cancelacion: form.motivo_cancelacion,
         id_tipo_consulta:   form.id_tipo_consulta ? Number(form.id_tipo_consulta) : null,
       });
+      // Avisos por WhatsApp: sólo si cambiaron (y la migración ya existe: tele !== null)
+      const antes = { activo: !!tele?.whatsapp_autorizado, tel: tele?.whatsapp_telefono ?? '' };
+      if (tele && (whatsapp !== antes.activo || (whatsapp && telefonoWa !== antes.tel))) {
+        await citaService.configurarWhatsapp(cita.id_cita, telefonoWa, whatsapp);
+        if (whatsapp && !antes.activo) citaService.notificarWhatsapp(cita.id_cita);
+      }
       onClose();
     } catch (err) {
       console.error('[ModalEditar Cita]', err);
@@ -396,6 +413,25 @@ function ModalEditar({ cita, onClose }) {
           <div className="p-4 bg-surface rounded-xl border border-line">
             <CampoReadOnly label="Paciente" value={cita.paciente_nombre} />
           </div>
+
+          {tele?.enlace_teleconsulta && (
+            <div className="rounded-xl border border-brand-100 bg-brand-50/60 p-4 space-y-2.5">
+              <p className="text-[11px] uppercase tracking-[0.10em] font-medium text-brand-800">Teleconsulta</p>
+              <p className="text-[12.5px] font-mono text-brand-900 break-all">{tele.enlace_teleconsulta}</p>
+              <div className="flex flex-wrap gap-2">
+                <BotonTeleconsulta enlace={tele.enlace_teleconsulta}>Abrir videollamada</BotonTeleconsulta>
+                <BotonEnviarWhatsapp
+                  telefono={tele.whatsapp_telefono || (telefonoWhatsappValido(telefonoWa) ? telefonoWa : '')}
+                  mensaje={mensajeTeleconsulta({
+                    paciente: cita.paciente_nombre, medico: cita.medico_nombre,
+                    fecha: fechaOrig, hora: horaOrig, enlace: tele.enlace_teleconsulta,
+                  })}
+                >
+                  Enviar enlace por WhatsApp
+                </BotonEnviarWhatsapp>
+              </div>
+            </div>
+          )}
 
           {!agendaEditable && (
             <div className="flex items-start gap-2.5 text-[12.5px] text-ink-700 bg-surface border-l-2 border-ink-300 pl-3 pr-3 py-2.5 rounded-r-md">
@@ -493,7 +529,7 @@ function ModalEditar({ cita, onClose }) {
               <label className="text-[13px] font-medium text-ink-700 mb-1.5 block">Motivo de cancelación *</label>
               <textarea name="motivo_cancelacion" value={form.motivo_cancelacion} onChange={handleChange}
                 rows={2} required placeholder="Ej: el paciente pidió cancelar por viaje"
-                className={`${INPUT_CLS} placeholder:text-ink-300 resize-none`} />
+                className={`${INPUT_CLS} placeholder:text-ink-500 resize-none`} />
             </div>
           )}
           {cita.estado === 'cancelada' && cita.motivo_cancelacion && (
@@ -510,8 +546,16 @@ function ModalEditar({ cita, onClose }) {
             <label className="text-[13px] font-medium text-ink-700 mb-1.5 block">Observaciones</label>
             <textarea name="observaciones" value={form.observaciones} onChange={handleChange} rows={2}
               placeholder="Notas adicionales de la cita…"
-              className={`${INPUT_CLS} placeholder:text-ink-300 resize-none`} />
+              className={`${INPUT_CLS} placeholder:text-ink-500 resize-none`} />
           </div>
+
+          {tele && agendaEditable && (
+            <OpcionWhatsapp
+              activo={whatsapp} onActivo={setWhatsapp}
+              telefono={telefonoWa} onTelefono={setTelefonoWa}
+              teleconsulta={!!tele.enlace_teleconsulta}
+            />
+          )}
 
           {form.estado !== cita.estado && (
             <div className={`flex items-center gap-2 p-3 rounded-xl text-sm border ${estadoCls('cita', form.estado)}`}>

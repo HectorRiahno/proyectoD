@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Settings, User, Lock, Database,
+  User, Lock, Database,
   Save, Eye, EyeOff, AlertCircle, CheckCircle2,
   Loader2, Shield, Mail, Phone, IdCard, Calendar,
 } from 'lucide-react';
@@ -25,9 +25,6 @@ export default function Configuracion() {
       <PageHeader
         titulo="Configuración"
         descripcion="Tu cuenta y los ajustes del sistema"
-        eyebrow="Ajustes"
-        icon={<Settings size={11} strokeWidth={2.25} />}
-        variant="slate"
       >
         <KPI label="Cuenta" value={usuarioLogueado?.email ?? '—'} mono />
       </PageHeader>
@@ -45,7 +42,7 @@ export default function Configuracion() {
                 className={[
                   'group w-full flex items-start gap-3 px-3.5 py-3 rounded-xl border transition-all duration-150 text-left',
                   active
-                    ? 'bg-ink-900 border-ink-900 text-white shadow-[0_8px_24px_-12px_rgba(11,18,32,0.30)]'
+                    ? 'bg-brand-700 border-brand-700 text-white shadow-[0_8px_24px_-12px_rgba(11,18,32,0.30)]'
                     : 'bg-white border-line text-ink-800 hover:border-ink-100 hover:bg-surface',
                 ].join(' ')}
               >
@@ -196,7 +193,7 @@ function TabPerfil() {
         {msg.texto && <MsgBanner tipo={msg.tipo} texto={msg.texto} />}
 
         <button type="submit" disabled={saving}
-          className="group w-full inline-flex items-center justify-center gap-2 bg-ink-900 hover:bg-ink-800 active:scale-[0.99] text-white text-[14px] font-medium py-3 rounded-xl shadow-[0_1px_2px_rgba(11,18,32,0.10),0_10px_28px_-14px_rgba(11,18,32,0.45)] transition-all duration-150 disabled:opacity-60">
+          className="group w-full inline-flex items-center justify-center gap-2 bg-brand-700 hover:bg-brand-800 active:scale-[0.99] text-white text-[14px] font-medium py-3 rounded-xl shadow-[0_1px_2px_rgba(11,18,32,0.10),0_10px_28px_-14px_rgba(11,18,32,0.45)] transition-all duration-150 disabled:opacity-60">
           {saving
             ? <><Loader2 size={15} className="animate-spin" /> Guardando…</>
             : <><Save size={15} strokeWidth={1.75} /> Guardar cambios</>}
@@ -275,11 +272,11 @@ function TabSeguridad() {
             <input
               name="nueva" type={show.nueva ? 'text' : 'password'} value={form.nueva}
               onChange={handleChange} required
-              className="w-full pl-3.5 pr-11 py-3 text-[14px] bg-white border border-line rounded-xl text-ink-900 placeholder:text-ink-300 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all"
+              className="w-full pl-3.5 pr-11 py-3 text-[14px] bg-white border border-line rounded-xl text-ink-900 placeholder:text-ink-500 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all"
               placeholder="Mínimo 8 caracteres"
             />
             <button type="button" onClick={() => setShow(p => ({ ...p, nueva: !p.nueva }))}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-300 hover:text-ink-700 transition-colors p-1.5 rounded-md hover:bg-surface" tabIndex={-1}>
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-500 hover:text-ink-700 transition-colors p-1.5 rounded-md hover:bg-surface" tabIndex={-1}>
               {show.nueva ? <EyeOff size={17} strokeWidth={1.75} /> : <Eye size={17} strokeWidth={1.75} />}
             </button>
           </div>
@@ -305,7 +302,7 @@ function TabSeguridad() {
               name="confirmar" type={show.confirmar ? 'text' : 'password'} value={form.confirmar}
               onChange={handleChange} required
               className={[
-                'w-full pl-3.5 pr-11 py-3 text-[14px] bg-white border rounded-xl text-ink-900 placeholder:text-ink-300 transition-all',
+                'w-full pl-3.5 pr-11 py-3 text-[14px] bg-white border rounded-xl text-ink-900 placeholder:text-ink-500 transition-all',
                 'focus:outline-none focus:ring-4',
                 form.confirmar && form.nueva !== form.confirmar
                   ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10'
@@ -314,7 +311,7 @@ function TabSeguridad() {
               placeholder="Repite la contraseña"
             />
             <button type="button" onClick={() => setShow(p => ({ ...p, confirmar: !p.confirmar }))}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-300 hover:text-ink-700 transition-colors p-1.5 rounded-md hover:bg-surface" tabIndex={-1}>
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-500 hover:text-ink-700 transition-colors p-1.5 rounded-md hover:bg-surface" tabIndex={-1}>
               {show.confirmar ? <EyeOff size={17} strokeWidth={1.75} /> : <Eye size={17} strokeWidth={1.75} />}
             </button>
           </div>
@@ -344,7 +341,7 @@ function TabSeguridad() {
         {msg.texto && <MsgBanner tipo={msg.tipo} texto={msg.texto} />}
 
         <button type="submit" disabled={saving}
-          className="group w-full inline-flex items-center justify-center gap-2 bg-ink-900 hover:bg-ink-800 active:scale-[0.99] text-white text-[14px] font-medium py-3 rounded-xl shadow-[0_1px_2px_rgba(11,18,32,0.10),0_10px_28px_-14px_rgba(11,18,32,0.45)] transition-all duration-150 disabled:opacity-60">
+          className="group w-full inline-flex items-center justify-center gap-2 bg-brand-700 hover:bg-brand-800 active:scale-[0.99] text-white text-[14px] font-medium py-3 rounded-xl shadow-[0_1px_2px_rgba(11,18,32,0.10),0_10px_28px_-14px_rgba(11,18,32,0.45)] transition-all duration-150 disabled:opacity-60">
           {saving
             ? <><Loader2 size={15} className="animate-spin" /> Actualizando…</>
             : <><Lock size={15} strokeWidth={1.75} /> Cambiar contraseña</>}
@@ -446,7 +443,7 @@ function CampoConf({ label, name, value, onChange, icon, required, placeholder, 
       <input
         name={name} value={value} onChange={onChange} required={required}
         placeholder={placeholder}
-        className="w-full px-3.5 py-2.5 text-[13.5px] bg-white border border-line rounded-xl text-ink-900 placeholder:text-ink-300 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all"
+        className="w-full px-3.5 py-2.5 text-[13.5px] bg-white border border-line rounded-xl text-ink-900 placeholder:text-ink-500 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all"
       />
     </div>
   );
@@ -456,7 +453,7 @@ function CampoConfRO({ label, value, icon }) {
   return (
     <div>
       <label className="text-[13px] font-medium text-ink-700 mb-1.5 flex items-center gap-1.5">
-        <span className="text-ink-300">{icon}</span> {label}
+        <span className="text-ink-500">{icon}</span> {label}
       </label>
       <div className="px-3.5 py-2.5 bg-surface border border-line rounded-xl text-[13px] text-ink-700">
         {value || <span className="text-ink-300">—</span>}

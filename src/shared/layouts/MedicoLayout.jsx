@@ -17,7 +17,7 @@ export default function MedicoLayout() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-surface text-ink-900">
       <div className="fixed top-0 left-0 right-0 z-50 h-16">
         <MedicoNavbar onMenuClick={() => setSidebarOpen(o => !o)} />
       </div>
@@ -34,7 +34,7 @@ export default function MedicoLayout() {
       <div className="pt-16">
         <div
           className={[
-            'fixed left-0 top-16 w-64 h-[calc(100vh-4rem)] bg-white border-r border-gray-200 overflow-y-auto overflow-x-hidden z-40',
+            'fixed left-0 top-16 w-64 h-[calc(100vh-4rem)] bg-white border-r border-line overflow-y-auto overflow-x-hidden z-40',
             'transition-transform duration-200 ease-out',
             sidebarOpen ? 'translate-x-0' : '-translate-x-full',
             'lg:translate-x-0',

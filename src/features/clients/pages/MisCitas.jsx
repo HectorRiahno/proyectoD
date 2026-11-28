@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Calendar, CalendarPlus, Stethoscope, MapPin, FileText, XCircle } from 'lucide-react';
-import { useCitas } from '../../../hooks';
+import { useCitas, useDatosTeleconsulta } from '../../../hooks';
+import { BotonTeleconsulta, EtiquetaTeleconsulta } from '../../../shared/components/Teleconsulta';
 import { citaService } from '../../../services';
 import {
   PageHeader, KPI, ErrorBanner, SuccessBanner, EmptyState, LoadingState,
@@ -21,6 +22,7 @@ export default function MisCitas() {
   const [filtro, setFiltro] = useState('todas');
   const [cancelando, setCancelando] = useState(null);
   const [aviso, setAviso]           = useState('');
+  const tele = useDatosTeleconsulta(citas);
 
   const hoy = hoyLocalISO();
   // Una cita es "próxima" solo si su estado sigue abierto (programada / confirmada / en_curso)
@@ -50,11 +52,8 @@ export default function MisCitas() {
       <PageHeader
         titulo="Mis citas"
         descripcion="Tu agenda médica"
-        eyebrow="Citas"
-        icon={<Calendar size={11} strokeWidth={2.25} />}
-        variant="sky"
       >
-        <KPI label="Total" value={loading ? '···' : citas.length} color="text-sky-700" />
+        <KPI label="Total" value={loading ? '···' : citas.length} color="text-brand-700" />
       </PageHeader>
 
       <ErrorBanner msg={error} />
@@ -81,13 +80,15 @@ export default function MisCitas() {
         />
       ) : (
         <div className="space-y-3">
-          {filtered.map((c) => (
+          {filtered.map((c) => {
+            const enlace = tele[c.id_cita]?.enlace_teleconsulta;
+            return (
             <article
               key={c.id_cita}
               className="rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(11,18,32,0.04)] hover:border-ink-100 hover:shadow-[0_8px_28px_-14px_rgba(11,18,32,0.18)] transition-all duration-200 overflow-hidden"
             >
               <div className="flex flex-col sm:flex-row">
-                <div className="bg-gradient-to-br from-sky-500 to-sky-700 text-white p-5 flex flex-col items-center justify-center min-w-[120px] sm:rounded-l-2xl">
+                <div className="bg-brand-900 text-white p-5 flex flex-col items-center justify-center min-w-[120px] sm:rounded-l-2xl">
                   <Calendar size={14} className="mb-1.5 opacity-80" strokeWidth={1.75} />
                   <p className="text-[11px] uppercase tracking-[0.10em] opacity-80">
                     {fechaDesdeISO(c.fecha).toLocaleDateString('es-ES', { month: 'short', day: 'numeric' })}
@@ -98,7 +99,7 @@ export default function MisCitas() {
                 <div className="flex-1 p-5">
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="inline-flex w-10 h-10 items-center justify-center rounded-lg bg-sky-50 border border-sky-100 text-sky-700 flex-shrink-0">
+                      <span className="inline-flex w-10 h-10 items-center justify-center rounded-lg bg-brand-50 border border-brand-100 text-brand-700 flex-shrink-0">
                         <Stethoscope size={16} strokeWidth={1.75} />
                       </span>
                       <div className="min-w-0">
@@ -112,17 +113,28 @@ export default function MisCitas() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[12.5px]">
                     {c.tipo_consulta && (
                       <div className="flex items-center gap-1.5 text-ink-700">
-                        <FileText size={12} className="text-sky-600 flex-shrink-0" strokeWidth={1.75} />
+                        <FileText size={12} className="text-brand-600 flex-shrink-0" strokeWidth={1.75} />
                         {c.tipo_consulta}
                       </div>
                     )}
-                    {c.medico_consultorio && (
+                    {enlace ? (
+                      <div><EtiquetaTeleconsulta /></div>
+                    ) : c.medico_consultorio && (
                       <div className="flex items-center gap-1.5 text-ink-700">
-                        <MapPin size={12} className="text-sky-600 flex-shrink-0" strokeWidth={1.75} />
+                        <MapPin size={12} className="text-brand-600 flex-shrink-0" strokeWidth={1.75} />
                         Consultorio {c.medico_consultorio}
                       </div>
                     )}
                   </div>
+
+                  {enlace && estaAbierta(c.estado) && (
+                    <div className="mt-3 rounded-lg border border-brand-100 bg-brand-50/60 px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <p className="text-[12px] text-brand-900">
+                        Entra unos minutos antes y permite el uso de cámara y micrófono.
+                      </p>
+                      <BotonTeleconsulta enlace={enlace} />
+                    </div>
+                  )}
 
                   {c.motivo && (
                     <div className="mt-3 rounded-lg border border-line bg-surface/60 px-3 py-2">
@@ -132,9 +144,9 @@ export default function MisCitas() {
                   )}
 
                   {c.observaciones && (
-                    <div className="mt-2 rounded-lg border border-sky-100 bg-sky-50/60 px-3 py-2">
-                      <p className="text-[10.5px] uppercase tracking-[0.10em] font-medium text-sky-700 mb-0.5">Observaciones</p>
-                      <p className="text-[12.5px] text-sky-900">{c.observaciones}</p>
+                    <div className="mt-2 rounded-lg border border-brand-100 bg-brand-50/60 px-3 py-2">
+                      <p className="text-[10.5px] uppercase tracking-[0.10em] font-medium text-brand-700 mb-0.5">Observaciones</p>
+                      <p className="text-[12.5px] text-brand-900">{c.observaciones}</p>
                     </div>
                   )}
 
@@ -151,7 +163,8 @@ export default function MisCitas() {
                 </div>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       )}
 

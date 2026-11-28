@@ -15,11 +15,11 @@ const COLORS = {
   emerald: { tint: 'bg-emerald-50',  border: 'border-emerald-100',  icon: 'text-emerald-700',  line: PALETTE.emerald },
   amber:   { tint: 'bg-amber-50',    border: 'border-amber-100',    icon: 'text-amber-700',    line: PALETTE.amber },
   red:     { tint: 'bg-red-50',      border: 'border-red-100',      icon: 'text-red-700',      line: PALETTE.red },
-  purple:  { tint: 'bg-violet-50',   border: 'border-violet-100',   icon: 'text-violet-700',   line: PALETTE.purple },
+  purple:  { tint: 'bg-brand-50',   border: 'border-brand-100',   icon: 'text-brand-800',   line: PALETTE.purple },
   slate:   { tint: 'bg-surface',     border: 'border-line',         icon: 'text-ink-700',      line: PALETTE.slate },
   orange:  { tint: 'bg-orange-50',   border: 'border-orange-100',   icon: 'text-orange-700',   line: PALETTE.amber },
-  sky:     { tint: 'bg-sky-50',      border: 'border-sky-100',      icon: 'text-sky-700',      line: PALETTE.blue },
-  indigo:  { tint: 'bg-indigo-50',   border: 'border-indigo-100',   icon: 'text-indigo-700',   line: PALETTE.purple },
+  sky:     { tint: 'bg-brand-50',      border: 'border-brand-100',      icon: 'text-brand-700',      line: PALETTE.blue },
+  indigo:  { tint: 'bg-brand-50',   border: 'border-brand-100',   icon: 'text-brand-800',   line: PALETTE.purple },
 };
 
 const FORMATS = {

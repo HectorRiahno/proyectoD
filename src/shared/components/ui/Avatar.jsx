@@ -8,17 +8,17 @@ const initials = (n) =>
   (n ?? '?').split(' ').filter(Boolean).slice(0, 2).map(s => s[0]).join('').toUpperCase();
 
 const TONES = {
-  brand:   'bg-gradient-to-br from-brand-500 to-brand-700',
-  emerald: 'bg-gradient-to-br from-emerald-500 to-emerald-700',
-  violet:  'bg-gradient-to-br from-violet-500 to-violet-700',
+  brand:   'bg-gradient-to-br from-brand-600 to-brand-800',
+  emerald: 'bg-gradient-to-br from-accent-700 to-accent-900',
+  violet:  'bg-gradient-to-br from-brand-700 to-brand-900',
   amber:   'bg-gradient-to-br from-amber-500 to-amber-700',
-  sky:     'bg-gradient-to-br from-sky-500 to-sky-700',
-  indigo:  'bg-gradient-to-br from-indigo-500 to-indigo-700',
-  fuchsia: 'bg-gradient-to-br from-fuchsia-500 to-fuchsia-700',
+  sky:     'bg-gradient-to-br from-brand-600 to-brand-800',
+  indigo:  'bg-gradient-to-br from-brand-600 to-brand-800',
+  fuchsia: 'bg-gradient-to-br from-brand-700 to-brand-900',
   rose:    'bg-gradient-to-br from-rose-500 to-rose-700',
-  teal:    'bg-gradient-to-br from-teal-500 to-teal-700',
+  teal:    'bg-gradient-to-br from-accent-700 to-accent-900',
   ink:     'bg-ink-700',
-  muted:   'bg-ink-300',
+  muted:   'bg-ink-500',
 };
 
 const SIZES = {

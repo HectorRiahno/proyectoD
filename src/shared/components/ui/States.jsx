@@ -7,8 +7,8 @@ import { Loader2 } from 'lucide-react';
 
 const SPIN = {
   blue:    'text-brand-600',
-  emerald: 'text-emerald-600',
-  amber:   'text-amber-600',
+  emerald: 'text-brand-600',
+  amber:   'text-brand-600',
   slate:   'text-ink-500',
 };
 
@@ -32,7 +32,7 @@ export function EmptyRow({ colSpan = 1, icon: Icon, mensaje = 'Sin resultados' }
       <td colSpan={colSpan} className="text-center py-14">
         {Icon && (
           <span className="inline-flex w-10 h-10 items-center justify-center rounded-xl bg-surface border border-line mb-3">
-            {Icon ? <Icon size={18} strokeWidth={1.75} className="text-ink-300" /> : null}
+            {Icon ? <Icon size={18} strokeWidth={1.75} className="text-ink-500" /> : null}
           </span>
         )}
         <p className="text-[13.5px] font-medium text-ink-700">{mensaje}</p>
@@ -47,7 +47,7 @@ export function EmptyState({ icon: Icon, titulo, descripcion }) {
     <div className="rounded-2xl border border-line bg-white p-12 text-center shadow-[0_1px_2px_rgba(11,18,32,0.04)]">
       {Icon && (
         <span className="inline-flex w-12 h-12 items-center justify-center rounded-2xl bg-surface border border-line mb-3">
-          {Icon ? <Icon size={20} strokeWidth={1.75} className="text-ink-300" /> : null}
+          {Icon ? <Icon size={20} strokeWidth={1.75} className="text-ink-500" /> : null}
         </span>
       )}
       <p className="text-[14px] font-medium text-ink-800">{titulo}</p>

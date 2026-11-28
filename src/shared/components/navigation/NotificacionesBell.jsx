@@ -25,6 +25,7 @@ export default function NotificacionesBell() {
   const [loading, setLoading]   = useState(false);
   const [accionId, setAccionId] = useState(null);
   const popRef = useRef(null);
+  const hasCriticalAlerts = count > 0;
 
   // Click en el cuerpo de la alerta → navega a la entidad referenciada
   // y marca como vista (para que no quede sin atención).
@@ -115,47 +116,54 @@ export default function NotificacionesBell() {
   return (
     <div className="relative" ref={popRef}>
       <button
+        type="button"
+        aria-label="Notificaciones"
+        aria-expanded={open}
         onClick={() => setOpen(!open)}
-        title={count > 0 ? `${count} alerta(s) crítica(s)` : 'Sin alertas críticas'}
-        className="relative p-2.5 rounded-xl bg-white/70 hover:bg-white hover:shadow-md transition border border-blue-100"
+        title={hasCriticalAlerts ? `${count} alerta(s) crítica(s)` : 'Sin alertas críticas'}
+        className="relative grid size-9 place-items-center rounded-lg border border-brand-100 bg-brand-50 text-brand-700 transition-colors hover:bg-brand-100"
       >
-        <Bell size={20} className={count > 0 ? 'text-red-600' : 'text-gray-500'} />
-        {count > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center shadow ring-2 ring-white">
+        <Bell size={16} className={hasCriticalAlerts ? 'text-red-600' : undefined} />
+        {hasCriticalAlerts && (
+          <span className="absolute -top-1 -right-1 min-w-4 h-4 px-0.5 rounded-full bg-red-600 text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white">
             {count > 99 ? '99+' : count}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-96 bg-white border border-gray-200 rounded-xl shadow-2xl z-50 overflow-hidden">
+        <div className="absolute right-0 mt-2 w-88 bg-white border border-line rounded-xl shadow-2xl z-50 overflow-hidden max-sm:fixed max-sm:inset-x-3 max-sm:top-16 max-sm:w-auto">
           {/* Header */}
-          <div className="px-4 py-3 bg-gradient-to-r from-red-50 to-orange-50 border-b border-red-100 flex items-center justify-between">
+          <div className={`px-4 py-3 border-b flex items-center justify-between ${
+            hasCriticalAlerts ? 'bg-red-50 border-red-100' : 'bg-surface border-line'
+          }`}>
             <div className="flex items-center gap-2">
-              <AlertTriangle size={18} className="text-red-600" />
-              <h3 className="font-bold text-gray-900 text-sm">Alertas críticas</h3>
+              {hasCriticalAlerts
+                ? <AlertTriangle size={18} className="text-red-600" aria-hidden="true" />
+                : <Bell size={18} className="text-ink-500" aria-hidden="true" />}
+              <h3 className="font-bold text-ink-900 text-sm">Alertas críticas</h3>
             </div>
-            <span className="text-xs text-gray-500">{count} activa{count !== 1 ? 's' : ''}</span>
+            <span className="text-xs text-ink-500">{count} activa{count !== 1 ? 's' : ''}</span>
           </div>
 
           {/* Lista */}
-          <div className="max-h-[420px] overflow-y-auto">
+          <div className="max-h-[min(26rem,calc(100dvh-11rem))] overflow-y-auto">
             {loading ? (
               <div className="p-8 text-center">
-                <Loader2 size={20} className="mx-auto animate-spin text-red-500" />
+                <Loader2 size={20} className="mx-auto animate-spin text-brand-700" />
               </div>
             ) : alertas.length === 0 ? (
               <div className="p-8 text-center">
-                <CheckCircle size={32} className="mx-auto mb-2 text-green-500" />
-                <p className="text-sm text-gray-600 font-medium">Todo en orden</p>
-                <p className="text-xs text-gray-400">No hay alertas críticas activas.</p>
+                <CheckCircle size={32} className="mx-auto mb-2 text-green-700" />
+                <p className="text-sm text-ink-500 font-medium">Todo en orden</p>
+                <p className="text-xs text-ink-500">No hay alertas críticas activas.</p>
               </div>
             ) : alertas.map(a => {
               const navegable = !!RUTAS_ENTIDAD[a.entidad_tabla] && !!a.entidad_id;
               return (
                 <div
                   key={a.id_alerta}
-                  className={`px-4 py-3 border-b border-gray-100 hover:bg-red-50/40 transition ${navegable ? 'cursor-pointer' : ''}`}
+                  className={`px-4 py-3 border-b border-line hover:bg-red-50/40 transition ${navegable ? 'cursor-pointer' : ''}`}
                   onClick={navegable ? () => irAEntidad(a) : undefined}
                   role={navegable ? 'button' : undefined}
                   title={navegable ? 'Ir al detalle' : undefined}
@@ -166,15 +174,15 @@ export default function NotificacionesBell() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-baseline justify-between gap-2">
-                        <p className="text-sm font-bold text-gray-900 truncate flex items-center gap-1">
+                        <p className="text-sm font-bold text-ink-900 truncate flex items-center gap-1">
                           {a.titulo}
-                          {navegable && <ExternalLink size={11} className="text-gray-400" />}
+                          {navegable && <ExternalLink size={11} className="text-ink-500" />}
                         </p>
-                        <span className="text-[10px] text-gray-400 flex-shrink-0">{fmtHora(a.detectada_en)}</span>
+                        <span className="text-[10px] text-ink-500 flex-shrink-0">{fmtHora(a.detectada_en)}</span>
                       </div>
-                      <p className="text-xs text-gray-700 mt-0.5">{a.mensaje}</p>
+                      <p className="text-xs text-ink-700 mt-0.5">{a.mensaje}</p>
                       {a.recomendacion && (
-                        <p className="text-[11px] text-gray-500 italic mt-1">
+                        <p className="text-[11px] text-ink-500 italic mt-1">
                           Recomendación: {a.recomendacion}
                         </p>
                       )}
@@ -194,7 +202,7 @@ export default function NotificacionesBell() {
                         <button
                           onClick={() => descartar(a.id_alerta)}
                           disabled={accionId === a.id_alerta}
-                          className="flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-gray-600 bg-gray-50 hover:bg-gray-100 rounded-md transition disabled:opacity-50"
+                          className="flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-ink-500 bg-surface hover:bg-line rounded-md transition disabled:opacity-50"
                         >
                           <X size={11} /> Descartar
                         </button>
@@ -207,7 +215,7 @@ export default function NotificacionesBell() {
           </div>
 
           {alertas.length > 0 && (
-            <div className="px-4 py-2 bg-gray-50 border-t border-gray-200 text-[11px] text-gray-500 text-center">
+            <div className="px-4 py-2 bg-surface border-t border-line text-[11px] text-ink-500 text-center">
               Las alertas se actualizan en tiempo real
             </div>
           )}

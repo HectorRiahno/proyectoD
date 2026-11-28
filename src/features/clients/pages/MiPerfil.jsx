@@ -36,12 +36,9 @@ export default function MiPerfil() {
             {perfil.genero && ` · ${perfil.genero}`}
           </span>
         }
-        eyebrow="Mi perfil"
-        icon={<User size={11} strokeWidth={2.25} />}
-        variant="sky"
       >
         <div className="flex items-center gap-3 rounded-xl border border-line bg-surface/60 px-3 py-2">
-          <FileText size={15} className="text-sky-600" strokeWidth={1.75} />
+          <FileText size={15} className="text-brand-600" strokeWidth={1.75} />
           <div>
             <p className="text-[10.5px] uppercase tracking-[0.10em] text-ink-500 leading-none">Historia clínica</p>
             <p className="text-[13.5px] font-semibold font-mono text-ink-900 mt-0.5">{perfil.numero_historia}</p>
@@ -91,7 +88,7 @@ export default function MiPerfil() {
         </Card>
       </div>
 
-      <div className="flex items-start gap-2.5 text-[13px] text-sky-800 bg-sky-50/70 border-l-2 border-sky-500 pl-3 pr-3 py-2.5 rounded-r-md">
+      <div className="flex items-start gap-2.5 text-[13px] text-brand-800 bg-brand-50/70 border-l-2 border-brand-500 pl-3 pr-3 py-2.5 rounded-r-md">
         <AlertCircle size={15} className="flex-shrink-0 mt-0.5" strokeWidth={2} />
         <p>
           Si alguno de estos datos está desactualizado, comunícate con la administración del centro para que sea corregido.
@@ -106,7 +103,7 @@ function Card({ title, icon: Icon, children, className = '' }) {
   return (
     <section className={`rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(11,18,32,0.04)] p-5 ${className}`}>
       <h2 className="text-[15px] font-semibold tracking-tight text-ink-900 mb-4 flex items-center gap-2">
-        <span className="inline-flex w-8 h-8 items-center justify-center rounded-md bg-sky-50 border border-sky-100 text-sky-700">
+        <span className="inline-flex w-8 h-8 items-center justify-center rounded-md bg-brand-50 border border-brand-100 text-brand-700">
           {Icon && <Icon size={15} strokeWidth={1.75} />}
         </span>
         {title}

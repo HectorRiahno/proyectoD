@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Users, UserPlus, UserCheck, UserX } from 'lucide-react';
 import { useReportePacientes } from '../../../../hooks';
 import {
-  KpiCardPro, FiltroFechas, rangoUltimos30, ErrorBanner, LoadingState,
+  TableShell,
+  KpiCardPro, Toolbar, FiltroFechas, rangoUltimos30, ErrorBanner, LoadingState,
   ExportButton,
 } from '../../../../shared/components/ui';
 import {
@@ -63,11 +64,11 @@ export default function ReportePacientes() {
       <ErrorBanner msg={error} onRetry={() => reload()} />
 
       {/* Filtros + exportar */}
-      <div className="bg-white rounded-xl shadow-md p-4 border border-gray-100 flex items-end justify-between flex-wrap gap-3">
+      <Toolbar>
         <FiltroFechas desde={desde} hasta={hasta}
           onChange={(d, h) => { setDesde(d); setHasta(h); }} />
         <ExportButton onPdf={onPdf} onExcel={onExcel} disabled={!data || loading} />
-      </div>
+      </Toolbar>
 
       {loading && !data ? <LoadingState mensaje="Cargando reporte..." /> : (
         <>
@@ -85,19 +86,19 @@ export default function ReportePacientes() {
 
           {/* Gráficos demografía */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5">
-              <h3 className="font-bold text-gray-900 mb-1">Pacientes por género</h3>
-              <p className="text-xs text-gray-500 mb-4">Distribución total registrados</p>
+            <div className="bg-white rounded-xl shadow-md border border-line p-5">
+              <h3 className="font-bold text-ink-900 mb-1">Pacientes por género</h3>
+              <p className="text-xs text-ink-500 mb-4">Distribución total registrados</p>
               {demoGenero.length === 0
-                ? <p className="text-sm text-gray-400 py-12 text-center">Sin datos</p>
+                ? <p className="text-sm text-ink-500 py-12 text-center">Sin datos</p>
                 : <PieChartPro data={demoGenero} height={260} />}
             </div>
 
-            <div className="lg:col-span-2 bg-white rounded-xl shadow-md border border-gray-100 p-5">
-              <h3 className="font-bold text-gray-900 mb-1">Pacientes por rango de edad</h3>
-              <p className="text-xs text-gray-500 mb-4">Distribución demográfica</p>
+            <div className="lg:col-span-2 bg-white rounded-xl shadow-md border border-line p-5">
+              <h3 className="font-bold text-ink-900 mb-1">Pacientes por rango de edad</h3>
+              <p className="text-xs text-ink-500 mb-4">Distribución demográfica</p>
               {demoEdad.length === 0
-                ? <p className="text-sm text-gray-400 py-12 text-center">Sin datos</p>
+                ? <p className="text-sm text-ink-500 py-12 text-center">Sin datos</p>
                 : <BarChartPro data={demoEdad} xKey="rango"
                     bars={[{ key: 'total', color: PALETTE.indigo, label: 'Pacientes' }]}
                     height={260} showLegend={false} formatY={fmtNumber} />}
@@ -105,41 +106,41 @@ export default function ReportePacientes() {
           </div>
 
           {/* Pacientes nuevos en el tiempo */}
-          <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5">
-            <h3 className="font-bold text-gray-900 mb-1">Pacientes nuevos por día</h3>
-            <p className="text-xs text-gray-500 mb-4">Evolución del registro en el período</p>
+          <div className="bg-white rounded-xl shadow-md border border-line p-5">
+            <h3 className="font-bold text-ink-900 mb-1">Pacientes nuevos por día</h3>
+            <p className="text-xs text-ink-500 mb-4">Evolución del registro en el período</p>
             {nuevosPorDia.length === 0
-              ? <p className="text-sm text-gray-400 py-12 text-center">Sin datos</p>
+              ? <p className="text-sm text-ink-500 py-12 text-center">Sin datos</p>
               : <LineChartPro data={nuevosPorDia} xKey="label" height={240}
                   lines={[{ key: 'nuevos', color: PALETTE.emerald, label: 'Pacientes nuevos' }]}
                   formatY={fmtNumber} showLegend={false} />}
           </div>
 
           {/* Diagnósticos frecuentes */}
-          <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5">
+          <div className="bg-white rounded-xl shadow-md border border-line p-5">
             <div className="flex items-center justify-between mb-3">
               <div>
-                <h3 className="font-bold text-gray-900">Diagnósticos más frecuentes</h3>
-                <p className="text-xs text-gray-500">Top 10 — últimos 6 meses</p>
+                <h3 className="font-bold text-ink-900">Diagnósticos más frecuentes</h3>
+                <p className="text-xs text-ink-500">Top 10 — últimos 6 meses</p>
               </div>
             </div>
-            <TablaDiagnosticos items={data?.diagnosticos_top ?? []} />
+            <TablaDiagnosticos items={data?.diagnosticos_top ?? []} resetKey={JSON.stringify([desde, hasta])} />
           </div>
 
           {/* Pacientes frecuentes */}
-          <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5">
-            <h3 className="font-bold text-gray-900 mb-3">Pacientes más frecuentes</h3>
-            <TablaFrecuentes items={data?.frecuentes_top ?? []} />
+          <div className="bg-white rounded-xl shadow-md border border-line p-5">
+            <h3 className="font-bold text-ink-900 mb-3">Pacientes más frecuentes</h3>
+            <TablaFrecuentes items={data?.frecuentes_top ?? []} resetKey={JSON.stringify([desde, hasta])} />
           </div>
 
           {/* Inactivos */}
           {(data?.inactivos?.length ?? 0) > 0 && (
-            <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5">
-              <h3 className="font-bold text-gray-900 mb-1">Pacientes sin visita (&gt;12 meses)</h3>
-              <p className="text-xs text-gray-500 mb-3">
+            <div className="bg-white rounded-xl shadow-md border border-line p-5">
+              <h3 className="font-bold text-ink-900 mb-1">Pacientes sin visita (&gt;12 meses)</h3>
+              <p className="text-xs text-ink-500 mb-3">
                 Considera enviar recordatorio. Mostrando {data.inactivos.length} pacientes.
               </p>
-              <TablaInactivos items={data.inactivos} />
+              <TablaInactivos items={data.inactivos} resetKey={JSON.stringify([desde, hasta])} />
             </div>
           )}
         </>
@@ -148,97 +149,103 @@ export default function ReportePacientes() {
   );
 }
 
-function TablaDiagnosticos({ items }) {
-  if (items.length === 0) return <p className="text-sm text-gray-400 text-center py-6">Sin datos</p>;
+function TablaDiagnosticos({ items, resetKey }) {
+  if (items.length === 0) return <p className="text-sm text-ink-500 text-center py-6">Sin datos</p>;
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead className="bg-gray-50 border-b border-gray-200">
-          <tr>
-            <th className="px-3 py-2 text-left font-semibold text-gray-600">CIE-10</th>
-            <th className="px-3 py-2 text-left font-semibold text-gray-600">Diagnóstico</th>
-            <th className="px-3 py-2 text-right font-semibold text-gray-600">Frecuencia</th>
-            <th className="px-3 py-2 text-right font-semibold text-gray-600">Pacientes únicos</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-gray-100">
-          {items.map((d, i) => (
-            <tr key={i} className="hover:bg-blue-50 transition">
-              <td className="px-3 py-2 font-mono text-xs text-blue-700">{d.codigo_cie10 ?? '—'}</td>
-              <td className="px-3 py-2 capitalize">{d.diagnostico}</td>
-              <td className="px-3 py-2 text-right font-mono font-semibold">{fmtNumber(d.frecuencia)}</td>
-              <td className="px-3 py-2 text-right font-mono">{fmtNumber(d.pacientes_unicos)}</td>
+    <TableShell rows={items} label="diagnósticos" resetKey={resetKey} framed={false} tableClassName="text-sm">
+      {(pageRows) => (
+        <>
+          <thead className="bg-surface border-b border-line">
+            <tr>
+              <th className="px-3 py-2 text-left font-semibold text-ink-500">CIE-10</th>
+              <th className="px-3 py-2 text-left font-semibold text-ink-500">Diagnóstico</th>
+              <th className="px-3 py-2 text-right font-semibold text-ink-500">Frecuencia</th>
+              <th className="px-3 py-2 text-right font-semibold text-ink-500">Pacientes únicos</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {pageRows.map((d, i) => (
+              <tr key={i} className="hover:bg-brand-50 transition">
+                <td className="px-3 py-2 font-mono text-xs text-brand-700">{d.codigo_cie10 ?? '—'}</td>
+                <td className="px-3 py-2 capitalize">{d.diagnostico}</td>
+                <td className="px-3 py-2 text-right font-mono font-semibold">{fmtNumber(d.frecuencia)}</td>
+                <td className="px-3 py-2 text-right font-mono">{fmtNumber(d.pacientes_unicos)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </>
+      )}
+    </TableShell>
   );
 }
 
-function TablaFrecuentes({ items }) {
-  if (items.length === 0) return <p className="text-sm text-gray-400 text-center py-6">Sin datos</p>;
+function TablaFrecuentes({ items, resetKey }) {
+  if (items.length === 0) return <p className="text-sm text-ink-500 text-center py-6">Sin datos</p>;
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead className="bg-gray-50 border-b border-gray-200">
-          <tr>
-            <th className="px-3 py-2 text-left font-semibold text-gray-600">Paciente</th>
-            <th className="px-3 py-2 text-left font-semibold text-gray-600">Documento</th>
-            <th className="px-3 py-2 text-right font-semibold text-gray-600">Visitas</th>
-            <th className="px-3 py-2 text-left font-semibold text-gray-600">Última visita</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-gray-100">
-          {items.map(p => (
-            <tr key={p.id_paciente} className="hover:bg-blue-50 transition">
-              <td className="px-3 py-2 font-semibold text-gray-900">{p.paciente}</td>
-              <td className="px-3 py-2 text-xs font-mono text-gray-500">{p.documento ?? '—'}</td>
-              <td className="px-3 py-2 text-right">
-                <span className="inline-block px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-xs font-bold">
-                  {p.visitas}
-                </span>
-              </td>
-              <td className="px-3 py-2 text-xs text-gray-600">{p.ultima_visita?.slice(0, 10)}</td>
+    <TableShell rows={items} label="pacientes frecuentes" resetKey={resetKey} framed={false} tableClassName="text-sm">
+      {(pageRows) => (
+        <>
+          <thead className="bg-surface border-b border-line">
+            <tr>
+              <th className="px-3 py-2 text-left font-semibold text-ink-500">Paciente</th>
+              <th className="px-3 py-2 text-left font-semibold text-ink-500">Documento</th>
+              <th className="px-3 py-2 text-right font-semibold text-ink-500">Visitas</th>
+              <th className="px-3 py-2 text-left font-semibold text-ink-500">Última visita</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {pageRows.map(p => (
+              <tr key={p.id_paciente} className="hover:bg-brand-50 transition">
+                <td className="px-3 py-2 font-semibold text-ink-900">{p.paciente}</td>
+                <td className="px-3 py-2 text-xs font-mono text-ink-500">{p.documento ?? '—'}</td>
+                <td className="px-3 py-2 text-right">
+                  <span className="inline-block px-2 py-0.5 bg-brand-100 text-brand-700 rounded-full text-xs font-bold">
+                    {p.visitas}
+                  </span>
+                </td>
+                <td className="px-3 py-2 text-xs text-ink-500">{p.ultima_visita?.slice(0, 10)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </>
+      )}
+    </TableShell>
   );
 }
 
-function TablaInactivos({ items }) {
+function TablaInactivos({ items, resetKey }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead className="bg-gray-50 border-b border-gray-200">
-          <tr>
-            <th className="px-3 py-2 text-left font-semibold text-gray-600">Paciente</th>
-            <th className="px-3 py-2 text-left font-semibold text-gray-600">Documento</th>
-            <th className="px-3 py-2 text-left font-semibold text-gray-600">Email</th>
-            <th className="px-3 py-2 text-left font-semibold text-gray-600">Teléfono</th>
-            <th className="px-3 py-2 text-right font-semibold text-gray-600">Días sin visita</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-gray-100">
-          {items.map(p => (
-            <tr key={p.id_paciente} className="hover:bg-amber-50 transition">
-              <td className="px-3 py-2 font-semibold text-gray-900">{p.nombre_completo}</td>
-              <td className="px-3 py-2 text-xs font-mono text-gray-500">{p.documento ?? '—'}</td>
-              <td className="px-3 py-2 text-xs text-gray-600 truncate max-w-[200px]">{p.email ?? '—'}</td>
-              <td className="px-3 py-2 text-xs text-gray-600">{p.telefono ?? '—'}</td>
-              <td className="px-3 py-2 text-right">
-                <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-bold ${
-                  p.dias_sin_visita > 730 ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'
-                }`}>
-                  {fmtNumber(p.dias_sin_visita)} días
-                </span>
-              </td>
+    <TableShell rows={items} label="pacientes inactivos" resetKey={resetKey} framed={false} tableClassName="text-sm">
+      {(pageRows) => (
+        <>
+          <thead className="bg-surface border-b border-line">
+            <tr>
+              <th className="px-3 py-2 text-left font-semibold text-ink-500">Paciente</th>
+              <th className="px-3 py-2 text-left font-semibold text-ink-500">Documento</th>
+              <th className="px-3 py-2 text-left font-semibold text-ink-500">Email</th>
+              <th className="px-3 py-2 text-left font-semibold text-ink-500">Teléfono</th>
+              <th className="px-3 py-2 text-right font-semibold text-ink-500">Días sin visita</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {pageRows.map(p => (
+              <tr key={p.id_paciente} className="hover:bg-amber-50 transition">
+                <td className="px-3 py-2 font-semibold text-ink-900">{p.nombre_completo}</td>
+                <td className="px-3 py-2 text-xs font-mono text-ink-500">{p.documento ?? '—'}</td>
+                <td className="px-3 py-2 text-xs text-ink-500 truncate max-w-[200px]">{p.email ?? '—'}</td>
+                <td className="px-3 py-2 text-xs text-ink-500">{p.telefono ?? '—'}</td>
+                <td className="px-3 py-2 text-right">
+                  <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-bold ${
+                    p.dias_sin_visita > 730 ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'
+                  }`}>
+                    {fmtNumber(p.dias_sin_visita)} días
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </>
+      )}
+    </TableShell>
   );
 }

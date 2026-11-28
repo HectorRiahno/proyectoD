@@ -1,78 +1,33 @@
-import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
-// Sólo los iconos del menú: `import * as Icons` metía los ~1500 de lucide en el bundle.
-import {
-  Calendar, CalendarPlus, ClipboardList, FileDown, FileText, LayoutDashboard, Receipt, User,
-} from 'lucide-react';
+import { Calendar, CalendarPlus, ClipboardList, FileDown, FileText, LayoutDashboard, Receipt, User } from 'lucide-react';
+import SidebarNavigation from './SidebarNavigation';
 
-const Icons = {
-  Calendar, CalendarPlus, ClipboardList, FileDown, FileText, LayoutDashboard, Receipt, User,
-};
-import { useAuth } from '../../../hooks/useAuth';
+const home = { title: 'Mi Panel', icon: LayoutDashboard, path: '/cliente' };
 
-const clientSidebarItems = [
-  { id: 1, title: 'Mi Panel',         icon: 'LayoutDashboard', path: '/cliente',              description: 'Vista general' },
-  { id: 2, title: 'Mis Citas',        icon: 'Calendar',        path: '/cliente/citas',        description: 'Agendamientos' },
-  { id: 9, title: 'Agendar Cita',     icon: 'CalendarPlus',    path: '/cliente/agendar',      description: 'Aparta tu cita' },
-  { id: 3, title: 'Mi Historial',     icon: 'FileText',        path: '/cliente/historial',    description: 'Consultas' },
-  { id: 5, title: 'Resultados',       icon: 'ClipboardList',   path: '/cliente/resultados',   description: 'Signos y diagnósticos' },
-  { id: 8, title: 'Mis Facturas',     icon: 'Receipt',         path: '/cliente/facturas',     description: 'Cobros y pagos' },
-  { id: 6, title: 'Documentos',       icon: 'FileDown',        path: '/cliente/documentos',   description: 'Archivos médicos' },
-  { id: 7, title: 'Mi Perfil',        icon: 'User',            path: '/cliente/perfil',       description: 'Información personal' },
+const sidebarGroups = [
+  {
+    label: 'Citas',
+    items: [
+      { title: 'Mis Citas', icon: Calendar, path: '/cliente/citas' },
+      { title: 'Agendar Cita', icon: CalendarPlus, path: '/cliente/agendar' },
+    ],
+  },
+  {
+    label: 'Historia clínica',
+    items: [
+      { title: 'Mi Historial', icon: FileText, path: '/cliente/historial' },
+      { title: 'Resultados', icon: ClipboardList, path: '/cliente/resultados' },
+      { title: 'Documentos', icon: FileDown, path: '/cliente/documentos' },
+    ],
+  },
+  {
+    label: 'Mi cuenta',
+    items: [
+      { title: 'Mis Facturas', icon: Receipt, path: '/cliente/facturas' },
+      { title: 'Mi Perfil', icon: User, path: '/cliente/perfil' },
+    ],
+  },
 ];
 
 export default function ClientSidebar() {
-  const location = useLocation();
-  const { usuarioLogueado } = useAuth();
-
-  const nombre = usuarioLogueado?.nombre_completo
-    ?? usuarioLogueado?.nombres
-    ?? usuarioLogueado?.username
-    ?? 'Paciente';
-
-  return (
-    <aside className="w-64 bg-gradient-to-b from-sky-50 to-white h-full">
-      <div className="p-4 border-b border-gray-200">
-        <div className="flex items-center gap-3 p-3 bg-gradient-to-r from-sky-50 to-cyan-50 rounded-xl border border-sky-100">
-          <div className="bg-gradient-to-br from-sky-600 to-cyan-600 text-white w-11 h-11 flex items-center justify-center rounded-lg font-bold shadow-lg text-sm">
-            <Icons.User size={20} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold text-gray-900 truncate">{nombre}</p>
-            <p className="text-xs text-gray-600">Paciente</p>
-            <p className="text-xs text-sky-600 font-medium mt-0.5">Portal personal</p>
-          </div>
-        </div>
-      </div>
-
-      <nav className="p-4 space-y-1.5">
-        <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3 px-3">
-          Portal del Paciente
-        </div>
-        {clientSidebarItems.map(({ id, title, icon, path, description }) => {
-          const Icon = Icons[icon];
-          const isActive = location.pathname === path;
-          return (
-            <Link
-              key={id}
-              to={path}
-              className={`flex items-center gap-3 p-3 rounded-xl transition-all duration-200 group ${
-                isActive
-                  ? 'bg-gradient-to-r from-sky-600 to-cyan-600 text-white shadow-lg shadow-sky-200'
-                  : 'text-gray-700 hover:bg-gradient-to-r hover:from-sky-50 hover:to-cyan-50 hover:text-sky-700'
-              }`}
-            >
-              {Icon && <Icon size={20} className={isActive ? '' : 'group-hover:scale-110 transition-transform'} />}
-              <div className="min-w-0">
-                <span className="font-medium text-sm block">{title}</span>
-                {!isActive && (
-                  <span className="text-xs text-gray-500 group-hover:text-sky-500">{description}</span>
-                )}
-              </div>
-            </Link>
-          );
-        })}
-      </nav>
-    </aside>
-  );
+  return <SidebarNavigation label="Portal del paciente" home={home} groups={sidebarGroups} />;
 }

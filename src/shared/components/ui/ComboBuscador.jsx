@@ -57,7 +57,7 @@ export function ComboBuscador({
 
   return (
     <div className="relative">
-      <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[14px] h-[14px] text-ink-300 pointer-events-none" strokeWidth={1.75} />
+      <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[14px] h-[14px] text-ink-500 pointer-events-none" strokeWidth={1.75} />
       <input
         ref={inputRef}
         type="text"
@@ -76,7 +76,7 @@ export function ComboBuscador({
           title="Quitar selección"
           onMouseDown={e => e.preventDefault()}
           onClick={() => { onChange(''); setTexto(''); }}
-          className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-ink-300 hover:text-ink-700 hover:bg-surface"
+          className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-ink-500 hover:text-ink-700 hover:bg-surface"
         >
           <X size={13} strokeWidth={2} />
         </button>

@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Stethoscope, Users, Clock, XCircle } from 'lucide-react';
 import { useReporteMedicos } from '../../../../hooks';
 import {
-  KpiCardPro, FiltroFechas, rangoUltimos30, ErrorBanner, LoadingState,
+  TableShell,
+  KpiCardPro, Toolbar, FiltroFechas, rangoUltimos30, ErrorBanner, LoadingState,
   ExportButton,
 } from '../../../../shared/components/ui';
 import { BarChartPro, PieChartPro, PALETTE } from '../../../../shared/components/charts';
@@ -43,11 +44,11 @@ export default function ReporteMedicos() {
     <div className="space-y-6">
       <ErrorBanner msg={error} onRetry={() => reload()} />
 
-      <div className="bg-white rounded-xl shadow-md p-4 border border-gray-100 flex items-end justify-between flex-wrap gap-3">
+      <Toolbar>
         <FiltroFechas desde={desde} hasta={hasta}
           onChange={(d, h) => { setDesde(d); setHasta(h); }} />
         <ExportButton onPdf={onPdf} onExcel={onExcel} disabled={!data || loading} />
-      </div>
+      </Toolbar>
 
       {loading && !data ? <LoadingState mensaje="Cargando reporte..." /> : (
         <>
@@ -63,28 +64,28 @@ export default function ReporteMedicos() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-2 bg-white rounded-xl shadow-md border border-gray-100 p-5">
-              <h3 className="font-bold text-gray-900 mb-1">Top 10 médicos del período</h3>
-              <p className="text-xs text-gray-500 mb-4">Por número de consultas</p>
+            <div className="lg:col-span-2 bg-white rounded-xl shadow-md border border-line p-5">
+              <h3 className="font-bold text-ink-900 mb-1">Top 10 médicos del período</h3>
+              <p className="text-xs text-ink-500 mb-4">Por número de consultas</p>
               {top10.length === 0
-                ? <p className="text-sm text-gray-400 py-12 text-center">Sin datos</p>
+                ? <p className="text-sm text-ink-500 py-12 text-center">Sin datos</p>
                 : <BarChartPro data={top10} xKey="medico"
                     bars={[{ key: 'consultas', color: PALETTE.purple, label: 'Consultas' }]}
                     layout="vertical" height={320} showLegend={false} formatY={fmtNumber} />}
             </div>
 
-            <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5">
-              <h3 className="font-bold text-gray-900 mb-1">Por especialidad</h3>
-              <p className="text-xs text-gray-500 mb-4">Distribución de consultas</p>
+            <div className="bg-white rounded-xl shadow-md border border-line p-5">
+              <h3 className="font-bold text-ink-900 mb-1">Por especialidad</h3>
+              <p className="text-xs text-ink-500 mb-4">Distribución de consultas</p>
               {porEspecialidad.length === 0
-                ? <p className="text-sm text-gray-400 py-12 text-center">Sin datos</p>
+                ? <p className="text-sm text-ink-500 py-12 text-center">Sin datos</p>
                 : <PieChartPro data={porEspecialidad} height={300} />}
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5">
-            <h3 className="font-bold text-gray-900 mb-3">Productividad por médico</h3>
-            <TablaProductividad items={data?.por_medico ?? []} />
+          <div className="bg-white rounded-xl shadow-md border border-line p-5">
+            <h3 className="font-bold text-ink-900 mb-3">Productividad por médico</h3>
+            <TablaProductividad items={data?.por_medico ?? []} resetKey={JSON.stringify([desde, hasta])} />
           </div>
         </>
       )}
@@ -92,36 +93,38 @@ export default function ReporteMedicos() {
   );
 }
 
-function TablaProductividad({ items }) {
-  if (items.length === 0) return <p className="text-sm text-gray-400 text-center py-6">Sin datos</p>;
+function TablaProductividad({ items, resetKey }) {
+  if (items.length === 0) return <p className="text-sm text-ink-500 text-center py-6">Sin datos</p>;
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead className="bg-gray-50 border-b border-gray-200">
-          <tr>
-            <th className="px-3 py-2 text-left font-semibold text-gray-600">Médico</th>
-            <th className="px-3 py-2 text-left font-semibold text-gray-600">Especialidad</th>
-            <th className="px-3 py-2 text-right font-semibold text-gray-600">Consultas</th>
-            <th className="px-3 py-2 text-right font-semibold text-gray-600">Pacientes únicos</th>
-            <th className="px-3 py-2 text-right font-semibold text-gray-600">Canceladas</th>
-            <th className="px-3 py-2 text-right font-semibold text-gray-600">Min/cons</th>
-            <th className="px-3 py-2 text-right font-semibold text-gray-600">Cons/día</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-gray-100">
-          {items.map(m => (
-            <tr key={m.id_medico} className="hover:bg-blue-50 transition">
-              <td className="px-3 py-2 font-semibold text-gray-900">Dr(a). {m.medico}</td>
-              <td className="px-3 py-2 text-xs text-purple-600">{m.especialidad ?? '—'}</td>
-              <td className="px-3 py-2 text-right font-mono font-semibold">{fmtNumber(m.consultas)}</td>
-              <td className="px-3 py-2 text-right font-mono">{fmtNumber(m.pacientes_unicos)}</td>
-              <td className="px-3 py-2 text-right text-red-600 font-mono">{fmtNumber(m.canceladas)}</td>
-              <td className="px-3 py-2 text-right font-mono text-xs">{m.min_promedio ?? '—'}</td>
-              <td className="px-3 py-2 text-right font-mono text-xs">{Number(m.consultas_por_dia ?? 0).toFixed(2)}</td>
+    <TableShell rows={items} label="productividad médica" resetKey={resetKey} framed={false} tableClassName="text-sm">
+      {(pageRows) => (
+        <>
+          <thead className="bg-surface border-b border-line">
+            <tr>
+              <th className="px-3 py-2 text-left font-semibold text-ink-500">Médico</th>
+              <th className="px-3 py-2 text-left font-semibold text-ink-500">Especialidad</th>
+              <th className="px-3 py-2 text-right font-semibold text-ink-500">Consultas</th>
+              <th className="px-3 py-2 text-right font-semibold text-ink-500">Pacientes únicos</th>
+              <th className="px-3 py-2 text-right font-semibold text-ink-500">Canceladas</th>
+              <th className="px-3 py-2 text-right font-semibold text-ink-500">Min/cons</th>
+              <th className="px-3 py-2 text-right font-semibold text-ink-500">Cons/día</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {pageRows.map(m => (
+              <tr key={m.id_medico} className="hover:bg-brand-50 transition">
+                <td className="px-3 py-2 font-semibold text-ink-900">Dr(a). {m.medico}</td>
+                <td className="px-3 py-2 text-xs text-brand-800">{m.especialidad ?? '—'}</td>
+                <td className="px-3 py-2 text-right font-mono font-semibold">{fmtNumber(m.consultas)}</td>
+                <td className="px-3 py-2 text-right font-mono">{fmtNumber(m.pacientes_unicos)}</td>
+                <td className="px-3 py-2 text-right text-red-600 font-mono">{fmtNumber(m.canceladas)}</td>
+                <td className="px-3 py-2 text-right font-mono text-xs">{m.min_promedio ?? '—'}</td>
+                <td className="px-3 py-2 text-right font-mono text-xs">{Number(m.consultas_por_dia ?? 0).toFixed(2)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </>
+      )}
+    </TableShell>
   );
 }

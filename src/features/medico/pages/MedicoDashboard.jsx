@@ -29,7 +29,6 @@ export default function MedicoDashboard() {
   return (
     <div className="space-y-6">
       <PageHero
-        eyebrow="Mi consulta"
         title={
           <>
             {greeting}, Dr(a). <span className="text-ink-700 font-normal">{doctorName}.</span>
@@ -47,7 +46,6 @@ export default function MedicoDashboard() {
           </>
         }
         side={<LiveTimeBadge />}
-        accent="accent"
       />
 
       <ErrorBlock message={error} />
@@ -84,7 +82,7 @@ export default function MedicoDashboard() {
                 <li key={c.id_cita}>
                   <ListRow
                     leading={
-                      <div className="flex flex-col items-center justify-center w-12 h-12 rounded-lg bg-accent-500/8 border border-accent-500/15 text-accent-500">
+                      <div className="flex flex-col items-center justify-center w-12 h-12 rounded-lg bg-accent-500/8 border border-accent-500/15 text-accent-700">
                         <span className="text-[12px] font-semibold tabular-nums leading-none">
                           {c.hora?.slice(0, 5) ?? '—'}
                         </span>
@@ -123,7 +121,7 @@ export default function MedicoDashboard() {
                     title={c.paciente_nombre ?? '—'}
                     subtitle={
                       <span className="inline-flex items-center gap-1.5">
-                        <Clock size={11} strokeWidth={1.75} className="text-ink-300" />
+                        <Clock size={11} strokeWidth={1.75} className="text-ink-500" />
                         {c.fecha} · {c.hora?.slice(0, 5)} · {c.tipo_consulta ?? 'Consulta'}
                       </span>
                     }

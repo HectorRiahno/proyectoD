@@ -9,7 +9,7 @@ import { useMedicos } from '../../../hooks';
 import {
   Modal, PageHeader, KPI, Input, Campo, ErrorBox, ErrorBanner, SuccessBanner,
   BotonesForm, SearchBar, LoadingRow, EmptyRow,
-  Toolbar, AccentButton, TableShell, Thead, Tbody, Tr,
+  Toolbar, AccentButton, TabPills, FilterSelect, TableShell, Thead, Tbody, Tr,
   IconButton, ActionGroup, Avatar,
 } from '../../../shared/components/ui';
 
@@ -66,121 +66,111 @@ export default function Medicos() {
       <PageHeader
         titulo="Gestión de Médicos"
         descripcion="Administra el personal médico del centro"
-        eyebrow="Médicos"
-        icon={<Stethoscope size={11} strokeWidth={2.25} />}
-        variant="violet"
       >
         <KPI label="Total"          value={loading ? '···' : medicos.length} />
         <KPI label="Activos"        value={loading ? '···' : medicos.filter(m => m.activo).length} color="text-emerald-700" />
-        <KPI label="Especialidades" value={loading ? '···' : especialidades.length} color="text-violet-700" />
+        <KPI label="Especialidades" value={loading ? '···' : especialidades.length} color="text-brand-800" />
       </PageHeader>
 
       <ErrorBanner msg={error} onDismiss={() => setError('')} />
 
-      <Toolbar>
+      <Toolbar filters={(
+        <TabPills
+          label="Estado del médico"
+          value={filtroEstado}
+          onChange={setFiltroEstado}
+          options={[{ value: 'todos', label: 'Todos' }, { value: 'activo', label: 'Activos' }, { value: 'inactivo', label: 'Inactivos' }]}
+        />
+      )}>
         <SearchBar
-          className="min-w-[220px]"
           value={search}
           onChange={setSearch}
           placeholder="Buscar por nombre, especialidad, email…"
         />
 
-        <select
-          value={filtroEsp}
+        <FilterSelect
+          label="Especialidad" value={filtroEsp}
           onChange={e => setFiltroEsp(e.target.value)}
-          className="px-3.5 py-2.5 text-[13.5px] bg-white border border-line rounded-xl text-ink-900 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all"
         >
           <option value="">Todas las especialidades</option>
           {especialidades.map(e => <option key={e} value={e}>{e}</option>)}
-        </select>
+        </FilterSelect>
 
-        <div className="inline-flex p-1 border border-line rounded-xl bg-white">
-          {[['todos', 'Todos'], ['activo', 'Activos'], ['inactivo', 'Inactivos']].map(([v, l]) => (
-            <button
-              key={v}
-              onClick={() => setFiltroEstado(v)}
-              className={`px-3 py-1.5 rounded-lg text-[12.5px] font-medium transition-all ${
-                filtroEstado === v
-                  ? 'bg-violet-600 text-white shadow-[0_4px_14px_-6px_rgba(11,18,32,0.35)]'
-                  : 'text-ink-700 hover:bg-surface'
-              }`}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
 
-        <div className="flex-1" />
 
         <AccentButton variant="violet" icon={Send} onClick={() => setCreando(true)}>
           Invitar médico
         </AccentButton>
       </Toolbar>
 
-      <TableShell>
-        <Thead columnas={[
-          'Médico', 'Especialidad', 'Contacto', 'Consultorio',
-          { label: 'Citas hoy', align: 'center' },
-          { label: 'Estado',    align: 'center' },
-          { label: 'Acciones',  align: 'center' },
-        ]} />
-        <Tbody>
-          {loading ? (
-            <LoadingRow colSpan={7} mensaje="Cargando médicos…" />
-          ) : filtered.length === 0 ? (
-            <EmptyRow colSpan={7} icon={Stethoscope} mensaje="No se encontraron médicos" />
-          ) : filtered.map((m) => (
-            <Tr key={m.id_medico}>
-              <td className="px-5 py-3.5">
-                <div className="flex items-center gap-3">
-                  <Avatar name={m.nombre_completo} tone={m.activo ? 'violet' : 'muted'} />
-                  <div className="min-w-0">
-                    <p className="text-[13.5px] font-medium text-ink-900">Dr(a). {m.nombre_completo}</p>
-                    <p className="text-[11.5px] text-ink-500 font-mono">{m.documento}</p>
-                  </div>
-                </div>
-              </td>
-              <td className="px-5 py-3.5">
-                <span className="inline-flex text-[11.5px] px-2 py-0.5 bg-violet-50 text-violet-700 border border-violet-100 rounded-md font-medium">
-                  {m.especialidad ?? '—'}
-                </span>
-                {m.anios_experiencia > 0 && (
-                  <p className="text-[11.5px] text-ink-500 mt-1">{m.anios_experiencia} años</p>
-                )}
-              </td>
-              <td className="px-5 py-3.5">
-                <div className="text-[12.5px] space-y-0.5">
-                  {m.email    && <p className="flex items-center gap-1.5 text-ink-700"><Mail size={11} className="text-brand-600 flex-shrink-0" strokeWidth={1.75} />{m.email}</p>}
-                  {m.telefono && <p className="flex items-center gap-1.5 text-ink-700"><Phone size={11} className="text-emerald-600 flex-shrink-0" strokeWidth={1.75} />{m.telefono}</p>}
-                </div>
-              </td>
-              <td className="px-5 py-3.5 text-[13px] text-ink-700">{m.consultorio ?? '—'}</td>
-              <td className="px-5 py-3.5 text-center">
-                <p className="text-[14px] font-semibold text-ink-900 tabular-nums">{m.citas_hoy ?? 0}</p>
-                <p className="text-[11.5px] text-ink-500">{m.citas_proximas ?? 0} próx.</p>
-              </td>
-              <td className="px-5 py-3.5 text-center">
-                <button
-                  onClick={() => toggleActivo(m)}
-                  title={m.activo ? 'Desactivar' : 'Activar'}
-                  className="mx-auto block"
-                >
-                  {m.activo
-                    ? <ToggleRight size={24} className="text-emerald-500" strokeWidth={1.75} />
-                    : <ToggleLeft  size={24} className="text-ink-300" strokeWidth={1.75} />}
-                </button>
-                <p className="text-[11px] text-ink-500 mt-0.5">{m.activo ? 'Activo' : 'Inactivo'}</p>
-              </td>
-              <td className="px-5 py-3.5">
-                <ActionGroup>
-                  <IconButton icon={Eye}    tone="brand"  title="Ver"      onClick={() => setDetalle(m)}  />
-                  <IconButton icon={Edit}   tone="indigo" title="Editar"   onClick={() => setEditando(m)} />
-                  <IconButton icon={Trash2} tone="red"    title="Eliminar" onClick={() => eliminar(m)}    />
-                </ActionGroup>
-              </td>
-            </Tr>
-          ))}
-        </Tbody>
+      <TableShell rows={filtered} label="médicos" resetKey={JSON.stringify([search, filtroEsp, filtroEstado])}>
+        {(pageRows) => (
+          <>
+            <Thead columnas={[
+              'Médico', 'Especialidad', 'Contacto', 'Consultorio',
+              { label: 'Citas hoy', align: 'center' },
+              { label: 'Estado',    align: 'center' },
+              { label: 'Acciones',  align: 'center' },
+            ]} />
+            <Tbody>
+              {loading ? (
+                <LoadingRow colSpan={7} mensaje="Cargando médicos…" />
+              ) : filtered.length === 0 ? (
+                <EmptyRow colSpan={7} icon={Stethoscope} mensaje="No se encontraron médicos" />
+              ) : pageRows.map((m) => (
+                <Tr key={m.id_medico}>
+                  <td className="px-5 py-3.5">
+                    <div className="flex items-center gap-3">
+                      <Avatar name={m.nombre_completo} tone={m.activo ? 'violet' : 'muted'} />
+                      <div className="min-w-0">
+                        <p className="text-[13.5px] font-medium text-ink-900">Dr(a). {m.nombre_completo}</p>
+                        <p className="text-[11.5px] text-ink-500 font-mono">{m.documento}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <span className="inline-flex text-[11.5px] px-2 py-0.5 bg-brand-50 text-brand-800 border border-brand-100 rounded-md font-medium">
+                      {m.especialidad ?? '—'}
+                    </span>
+                    {m.anios_experiencia > 0 && (
+                      <p className="text-[11.5px] text-ink-500 mt-1">{m.anios_experiencia} años</p>
+                    )}
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <div className="text-[12.5px] space-y-0.5">
+                      {m.email    && <p className="flex items-center gap-1.5 text-ink-700"><Mail size={11} className="text-brand-600 flex-shrink-0" strokeWidth={1.75} />{m.email}</p>}
+                      {m.telefono && <p className="flex items-center gap-1.5 text-ink-700"><Phone size={11} className="text-emerald-600 flex-shrink-0" strokeWidth={1.75} />{m.telefono}</p>}
+                    </div>
+                  </td>
+                  <td className="px-5 py-3.5 text-[13px] text-ink-700">{m.consultorio ?? '—'}</td>
+                  <td className="px-5 py-3.5 text-center">
+                    <p className="text-[14px] font-semibold text-ink-900 tabular-nums">{m.citas_hoy ?? 0}</p>
+                    <p className="text-[11.5px] text-ink-500">{m.citas_proximas ?? 0} próx.</p>
+                  </td>
+                  <td className="px-5 py-3.5 text-center">
+                    <button
+                      onClick={() => toggleActivo(m)}
+                      title={m.activo ? 'Desactivar' : 'Activar'}
+                      className="mx-auto block"
+                    >
+                      {m.activo
+                        ? <ToggleRight size={24} className="text-emerald-500" strokeWidth={1.75} />
+                        : <ToggleLeft  size={24} className="text-ink-500" strokeWidth={1.75} />}
+                    </button>
+                    <p className="text-[11px] text-ink-500 mt-0.5">{m.activo ? 'Activo' : 'Inactivo'}</p>
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <ActionGroup>
+                      <IconButton icon={Eye}    tone="brand"  title="Ver"      onClick={() => setDetalle(m)}  />
+                      <IconButton icon={Edit}   tone="indigo" title="Editar"   onClick={() => setEditando(m)} />
+                      <IconButton icon={Trash2} tone="red"    title="Eliminar" onClick={() => eliminar(m)}    />
+                    </ActionGroup>
+                  </td>
+                </Tr>
+              ))}
+            </Tbody>
+          </>
+        )}
       </TableShell>
 
       {detalle  && <ModalDetalle  medico={detalle}  onClose={() => setDetalle(null)} />}
@@ -198,7 +188,7 @@ function ModalDetalle({ medico: m, onClose }) {
         <Avatar name={m.nombre_completo} tone="violet" size="xl" />
         <div>
           <h3 className="text-[18px] font-semibold tracking-tight text-ink-900">Dr(a). {m.nombre_completo}</h3>
-          <p className="text-[13px] font-medium text-violet-700 mt-0.5">{m.especialidad ?? 'Sin especialidad'}</p>
+          <p className="text-[13px] font-medium text-brand-800 mt-0.5">{m.especialidad ?? 'Sin especialidad'}</p>
           <span className={`text-[11px] px-2 py-0.5 rounded-md font-medium mt-1.5 inline-flex items-center gap-1.5 border ${m.activo ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-surface text-ink-700 border-line'}`}>
             <span className={`w-1.5 h-1.5 rounded-full ${m.activo ? 'bg-emerald-500' : 'bg-ink-300'}`} />
             {m.activo ? 'Activo' : 'Inactivo'}
@@ -268,12 +258,12 @@ function ModalEditar({ medico, onClose }) {
         </div>
 
         <div className="border-t pt-4">
-          <p className="text-xs font-bold text-gray-500 uppercase mb-3">Información médica</p>
+          <p className="text-xs font-bold text-ink-500 uppercase mb-3">Información médica</p>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-2 block">Especialidad</label>
+              <label className="text-sm font-medium text-ink-700 mb-2 block">Especialidad</label>
               <select name="especialidad" value={form.especialidad} onChange={handleChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+                className="w-full px-4 py-3 border border-ink-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white">
                 <option value="">Sin especialidad</option>
                 {ESPECIALIDADES.map(e => <option key={e} value={e}>{e}</option>)}
               </select>
@@ -284,9 +274,9 @@ function ModalEditar({ medico, onClose }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
-          <input type="checkbox" name="activo" id="chk-activo" checked={form.activo} onChange={handleChange} className="w-5 h-5 rounded text-blue-600" />
-          <label htmlFor="chk-activo" className="text-sm font-medium text-gray-700">Médico activo</label>
+        <div className="flex items-center gap-3 p-3 bg-surface rounded-xl">
+          <input type="checkbox" name="activo" id="chk-activo" checked={form.activo} onChange={handleChange} className="w-5 h-5 rounded text-brand-600" />
+          <label htmlFor="chk-activo" className="text-sm font-medium text-ink-700">Médico activo</label>
         </div>
 
         {error && <ErrorBox msg={error} />}
@@ -345,7 +335,7 @@ function ModalCrear({ onClose }) {
     <Modal titulo="Invitar médico" subtitulo="Se crea su perfil y su cuenta de acceso" variant="violet" onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Aviso */}
-        <div className="flex items-start gap-2.5 text-[13px] text-violet-800 bg-violet-50/70 border-l-2 border-violet-500 pl-3 pr-3 py-2.5 rounded-r-md">
+        <div className="flex items-start gap-2.5 text-[13px] text-brand-900 bg-brand-50/70 border-l-2 border-brand-600 pl-3 pr-3 py-2.5 rounded-r-md">
           <Info size={15} className="flex-shrink-0 mt-0.5" strokeWidth={2} />
           <p>
             Se registra el perfil del médico y se le envía un correo con un enlace para que
@@ -355,7 +345,7 @@ function ModalCrear({ onClose }) {
 
         {/* Datos personales */}
         <div>
-          <p className="text-xs font-bold text-gray-500 uppercase mb-3 flex items-center gap-1">
+          <p className="text-xs font-bold text-ink-500 uppercase mb-3 flex items-center gap-1">
             <User size={12} /> Datos personales
           </p>
           <div className="grid grid-cols-2 gap-4">
@@ -369,14 +359,14 @@ function ModalCrear({ onClose }) {
 
         {/* Datos médicos */}
         <div className="border-t pt-4">
-          <p className="text-xs font-bold text-gray-500 uppercase mb-3 flex items-center gap-1">
+          <p className="text-xs font-bold text-ink-500 uppercase mb-3 flex items-center gap-1">
             <Stethoscope size={12} /> Información médica
           </p>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-2 block">Especialidad *</label>
+              <label className="text-sm font-medium text-ink-700 mb-2 block">Especialidad *</label>
               <select name="especialidad" value={form.especialidad} onChange={handleChange} required
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+                className="w-full px-4 py-3 border border-ink-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white">
                 <option value="">Seleccionar</option>
                 {ESPECIALIDADES.map(e => <option key={e} value={e}>{e}</option>)}
               </select>

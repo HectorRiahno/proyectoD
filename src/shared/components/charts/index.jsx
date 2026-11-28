@@ -10,16 +10,16 @@ import {
 
 // Paleta consistente con Tailwind (azul, esmeralda, índigo, etc.)
 export const PALETTE = {
-  blue:    '#2563eb',
+  blue:    'var(--color-brand-700)',
   emerald: '#059669',
-  indigo:  '#4f46e5',
+  indigo:  'var(--color-brand-900)',
   amber:   '#d97706',
   red:     '#dc2626',
   rose:    '#e11d48',
   purple:  '#9333ea',
-  cyan:    '#0891b2',
+  cyan:    'var(--color-accent-700)',
   pink:    '#db2777',
-  slate:   '#475569',
+  slate:   'var(--color-ink-700)',
 };
 
 export const PIE_COLORS = [
@@ -46,7 +46,7 @@ export function LineChartPro({
   return (
     <ResponsiveContainer width="100%" height={height}>
       <RLine data={data} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--color-line)" />
         <XAxis dataKey={xKey} fontSize={11} tickMargin={6} />
         <YAxis fontSize={11} tickFormatter={formatY} />
         <Tooltip formatter={formatTooltip || formatY} />
@@ -70,7 +70,7 @@ export function BarChartPro({
     <ResponsiveContainer width="100%" height={height}>
       <RBar data={data} layout={layout}
         margin={{ top: 8, right: 16, left: layout === 'vertical' ? 60 : 0, bottom: 4 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--color-line)" />
         {layout === 'horizontal' ? (
           <>
             <XAxis dataKey={xKey} fontSize={11} tickMargin={6} />
@@ -130,7 +130,7 @@ export function AreaChartPro({
   return (
     <ResponsiveContainer width="100%" height={height}>
       <RArea data={data} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--color-line)" />
         <XAxis dataKey={xKey} fontSize={11} tickMargin={6} />
         <YAxis fontSize={11} tickFormatter={formatY} />
         <Tooltip formatter={formatTooltip || formatY} />
@@ -181,7 +181,7 @@ export function HeatmapHora({ data, max, color = PALETTE.blue }) {
         const opacidad = 0.12 + (d.citas / maxV) * 0.88;
         return (
           <div key={d.hora}
-            className="rounded-md p-2 text-center text-xs font-semibold border border-gray-100"
+            className="rounded-md p-2 text-center text-xs font-semibold border border-line"
             style={{ backgroundColor: color, opacity: d.citas === 0 ? 0.08 : opacidad, color: opacidad > 0.5 ? 'white' : '#374151' }}
             title={`${d.hora}:00 — ${d.citas} citas`}
           >

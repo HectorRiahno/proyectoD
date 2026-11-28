@@ -10,15 +10,15 @@ import React from 'react';
 const COLORS = {
   blue:    { border: 'border-brand-100',   bg: 'bg-brand-50/60',   title: 'text-brand-700',   iconTint: 'text-brand-600' },
   emerald: { border: 'border-emerald-100', bg: 'bg-emerald-50/60', title: 'text-emerald-700', iconTint: 'text-emerald-600' },
-  purple:  { border: 'border-violet-100',  bg: 'bg-violet-50/60',  title: 'text-violet-700',  iconTint: 'text-violet-600' },
-  violet:  { border: 'border-violet-100',  bg: 'bg-violet-50/60',  title: 'text-violet-700',  iconTint: 'text-violet-600' },
+  purple:  { border: 'border-brand-100',  bg: 'bg-brand-50/60',  title: 'text-brand-800',  iconTint: 'text-brand-800' },
+  violet:  { border: 'border-brand-100',  bg: 'bg-brand-50/60',  title: 'text-brand-800',  iconTint: 'text-brand-800' },
   red:     { border: 'border-red-100',     bg: 'bg-red-50/60',     title: 'text-red-700',     iconTint: 'text-red-600' },
   rose:    { border: 'border-rose-100',    bg: 'bg-rose-50/60',    title: 'text-rose-700',    iconTint: 'text-rose-600' },
   orange:  { border: 'border-orange-100',  bg: 'bg-orange-50/60',  title: 'text-orange-700',  iconTint: 'text-orange-600' },
   amber:   { border: 'border-amber-100',   bg: 'bg-amber-50/60',   title: 'text-amber-700',   iconTint: 'text-amber-600' },
-  sky:     { border: 'border-sky-100',     bg: 'bg-sky-50/60',     title: 'text-sky-700',     iconTint: 'text-sky-600' },
-  indigo:  { border: 'border-indigo-100',  bg: 'bg-indigo-50/60',  title: 'text-indigo-700',  iconTint: 'text-indigo-600' },
-  teal:    { border: 'border-teal-100',    bg: 'bg-teal-50/60',    title: 'text-teal-700',    iconTint: 'text-teal-600' },
+  sky:     { border: 'border-brand-100',     bg: 'bg-brand-50/60',     title: 'text-brand-700',     iconTint: 'text-brand-600' },
+  indigo:  { border: 'border-brand-100',  bg: 'bg-brand-50/60',  title: 'text-brand-800',  iconTint: 'text-brand-800' },
+  teal:    { border: 'border-accent-100',    bg: 'bg-accent-50/60',    title: 'text-accent-700',    iconTint: 'text-accent-700' },
   gray:    { border: 'border-line',        bg: 'bg-surface',       title: 'text-ink-700',     iconTint: 'text-ink-500' },
 };
 

@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { useDashboardReportes } from '../../../../hooks';
 import {
-  KpiCardPro, FiltroPeriodo, ErrorBanner, LoadingState,
+  KpiCardPro, Toolbar, FilterButton, FiltroPeriodo, ErrorBanner, LoadingState,
 } from '../../../../shared/components/ui';
 import {
   LineChartPro, BarChartPro, PieChartPro, AreaChartPro,
@@ -86,22 +86,13 @@ export default function DashboardKPIs() {
       <ErrorBanner msg={error} onRetry={() => reload()} />
 
       {/* Filtros */}
-      <div className="flex items-center justify-between flex-wrap gap-3 bg-white rounded-xl shadow-md p-4 border border-gray-100">
+      <Toolbar>
         <FiltroPeriodo value={periodo} onChange={handlePeriodoChange} />
-        <div className="flex items-center gap-2">
-          <button
-            onClick={handleRefrescar}
-            disabled={refrescando}
-            className="flex items-center gap-2 px-3 py-2 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 transition disabled:opacity-60"
-            title="Recalcular KPIs del día actual"
-          >
-            {refrescando
-              ? <Loader2 size={14} className="animate-spin" />
-              : <RefreshCw size={14} />}
-            Recalcular hoy
-          </button>
-        </div>
-      </div>
+        <FilterButton onClick={handleRefrescar} disabled={refrescando} title="Recalcular KPIs del día actual">
+          {refrescando ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
+          Recalcular hoy
+        </FilterButton>
+      </Toolbar>
 
       {/* ─── KPI Cards (10 indicadores) ────────────────────────────────────── */}
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
@@ -141,13 +132,13 @@ export default function DashboardKPIs() {
       {/* ─── Gráficos principales ──────────────────────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Serie diaria de citas e ingresos */}
-        <div className="lg:col-span-2 bg-white rounded-xl shadow-md border border-gray-100 p-5">
+        <div className="lg:col-span-2 bg-white rounded-xl shadow-md border border-line p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="font-bold text-gray-900">Actividad diaria</h3>
-              <p className="text-xs text-gray-500">Citas, cancelaciones e ingresos por día</p>
+              <h3 className="font-bold text-ink-900">Actividad diaria</h3>
+              <p className="text-xs text-ink-500">Citas, cancelaciones e ingresos por día</p>
             </div>
-            <TrendingUp size={18} className="text-blue-600" />
+            <TrendingUp size={18} className="text-brand-600" />
           </div>
           <LineChartPro
             data={serieFmt}
@@ -163,20 +154,20 @@ export default function DashboardKPIs() {
         </div>
 
         {/* Distribución por género */}
-        <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5">
-          <h3 className="font-bold text-gray-900 mb-1">Pacientes por género</h3>
-          <p className="text-xs text-gray-500 mb-4">Total registrados</p>
+        <div className="bg-white rounded-xl shadow-md border border-line p-5">
+          <h3 className="font-bold text-ink-900 mb-1">Pacientes por género</h3>
+          <p className="text-xs text-ink-500 mb-4">Total registrados</p>
           {demoGenero.length === 0
-            ? <p className="text-sm text-gray-400 py-12 text-center">Sin datos</p>
+            ? <p className="text-sm text-ink-500 py-12 text-center">Sin datos</p>
             : <PieChartPro data={demoGenero} height={260} />}
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Ingresos diarios área */}
-        <div className="lg:col-span-2 bg-white rounded-xl shadow-md border border-gray-100 p-5">
-          <h3 className="font-bold text-gray-900 mb-1">Ingresos por día</h3>
-          <p className="text-xs text-gray-500 mb-4">Facturado en el período seleccionado</p>
+        <div className="lg:col-span-2 bg-white rounded-xl shadow-md border border-line p-5">
+          <h3 className="font-bold text-ink-900 mb-1">Ingresos por día</h3>
+          <p className="text-xs text-ink-500 mb-4">Facturado en el período seleccionado</p>
           <AreaChartPro
             data={serieFmt}
             xKey="label"
@@ -191,11 +182,11 @@ export default function DashboardKPIs() {
         </div>
 
         {/* Pacientes por rango de edad */}
-        <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5">
-          <h3 className="font-bold text-gray-900 mb-1">Pacientes por edad</h3>
-          <p className="text-xs text-gray-500 mb-4">Distribución demográfica</p>
+        <div className="bg-white rounded-xl shadow-md border border-line p-5">
+          <h3 className="font-bold text-ink-900 mb-1">Pacientes por edad</h3>
+          <p className="text-xs text-ink-500 mb-4">Distribución demográfica</p>
           {demoEdad.length === 0
-            ? <p className="text-sm text-gray-400 py-12 text-center">Sin datos</p>
+            ? <p className="text-sm text-ink-500 py-12 text-center">Sin datos</p>
             : (
               <BarChartPro
                 data={demoEdad}
@@ -210,31 +201,31 @@ export default function DashboardKPIs() {
       </div>
 
       {/* ─── Horas pico ─────────────────────────────────────────────────────── */}
-      <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5">
+      <div className="bg-white rounded-xl shadow-md border border-line p-5">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="font-bold text-gray-900">Horas pico</h3>
-            <p className="text-xs text-gray-500">Distribución de citas por franja horaria — últimos 30 días</p>
+            <h3 className="font-bold text-ink-900">Horas pico</h3>
+            <p className="text-xs text-ink-500">Distribución de citas por franja horaria — últimos 30 días</p>
           </div>
           <Clock size={18} className="text-orange-600" />
         </div>
         {horasPico.length === 0
-          ? <p className="text-sm text-gray-400 py-8 text-center">Sin citas registradas en el período</p>
+          ? <p className="text-sm text-ink-500 py-8 text-center">Sin citas registradas en el período</p>
           : <HeatmapHora data={horasPico} color={PALETTE.amber} />}
       </div>
 
       {/* ─── Top médicos + inventario crítico ──────────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5">
+        <div className="bg-white rounded-xl shadow-md border border-line p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="font-bold text-gray-900">Top médicos del mes</h3>
-              <p className="text-xs text-gray-500">Por número de consultas</p>
+              <h3 className="font-bold text-ink-900">Top médicos del mes</h3>
+              <p className="text-xs text-ink-500">Por número de consultas</p>
             </div>
-            <Stethoscope size={18} className="text-purple-600" />
+            <Stethoscope size={18} className="text-brand-800" />
           </div>
           {topMedicosFmt.length === 0
-            ? <p className="text-sm text-gray-400 py-8 text-center">Sin consultas registradas</p>
+            ? <p className="text-sm text-ink-500 py-8 text-center">Sin consultas registradas</p>
             : (
               <BarChartPro
                 data={topMedicosFmt}
@@ -248,11 +239,11 @@ export default function DashboardKPIs() {
             )}
         </div>
 
-        <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5">
+        <div className="bg-white rounded-xl shadow-md border border-line p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="font-bold text-gray-900">Inventario crítico</h3>
-              <p className="text-xs text-gray-500">Medicamentos con stock bajo, crítico o agotado</p>
+              <h3 className="font-bold text-ink-900">Inventario crítico</h3>
+              <p className="text-xs text-ink-500">Medicamentos con stock bajo, crítico o agotado</p>
             </div>
             <Package size={18} className="text-red-600" />
           </div>
@@ -277,7 +268,7 @@ function ItemInventario({ item }) {
     critico: 'bg-orange-100 text-orange-800 border-orange-300',
     bajo:    'bg-amber-100 text-amber-800 border-amber-300',
     ok:      'bg-emerald-100 text-emerald-800 border-emerald-300',
-  }[item.estado_stock] ?? 'bg-gray-100 text-gray-700 border-gray-200';
+  }[item.estado_stock] ?? 'bg-line text-ink-700 border-line';
 
   const label = {
     agotado: 'AGOTADO',
@@ -287,15 +278,15 @@ function ItemInventario({ item }) {
   }[item.estado_stock];
 
   return (
-    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-100">
+    <div className="flex items-center justify-between p-3 bg-surface rounded-lg border border-line">
       <div className="min-w-0">
-        <p className="font-semibold text-gray-900 truncate">{item.nombre}</p>
-        <p className="text-xs text-gray-500 truncate">
+        <p className="font-semibold text-ink-900 truncate">{item.nombre}</p>
+        <p className="text-xs text-ink-500 truncate">
           {item.categoria ?? '—'}{item.presentacion && ` · ${item.presentacion}`}
         </p>
       </div>
       <div className="flex items-center gap-3 flex-shrink-0">
-        <p className="text-2xl font-bold font-mono text-gray-900">{item.stock}</p>
+        <p className="text-2xl font-bold font-mono text-ink-900">{item.stock}</p>
         <span className={`text-xs px-2 py-0.5 rounded-full border font-bold ${color}`}>{label}</span>
       </div>
     </div>

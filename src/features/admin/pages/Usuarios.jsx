@@ -10,7 +10,7 @@ import { normalizeRoleName } from '../../../config/roles';
 import {
   Modal, PageHeader, KPI, Input, ErrorBox, ErrorBanner, SuccessBanner,
   BotonesForm, SearchBar, LoadingRow, EmptyRow,
-  Toolbar, AccentButton, TableShell, Thead, Tbody, Tr,
+  Toolbar, AccentButton, TabPills, TableShell, Thead, Tbody, Tr,
   IconButton, ActionGroup, Avatar,
 } from '../../../shared/components/ui';
 
@@ -30,8 +30,8 @@ const ROLES = [
 
 const rolBadge = (rol) => ({
   admin:     { cls: 'bg-red-50 text-red-700 border-red-100',         dot: 'bg-red-500' },
-  medico:    { cls: 'bg-violet-50 text-violet-700 border-violet-100', dot: 'bg-violet-500' },
-  asistente: { cls: 'bg-indigo-50 text-indigo-700 border-indigo-100', dot: 'bg-indigo-500' },
+  medico:    { cls: 'bg-brand-50 text-brand-800 border-brand-100', dot: 'bg-brand-600' },
+  asistente: { cls: 'bg-brand-50 text-brand-800 border-brand-100', dot: 'bg-brand-600' },
   cliente:   { cls: 'bg-emerald-50 text-emerald-700 border-emerald-100', dot: 'bg-emerald-500' },
 }[rol] ?? { cls: 'bg-surface text-ink-700 border-line', dot: 'bg-ink-300' });
 
@@ -96,9 +96,6 @@ export default function Usuarios() {
       <PageHeader
         titulo="Gestión de Usuarios"
         descripcion="Cuentas de administradores, asistentes y pacientes. Los médicos se gestionan en Médicos."
-        eyebrow="Usuarios"
-        icon={<ShieldCheck size={11} strokeWidth={2.25} />}
-        variant="fuchsia"
       >
         <KPI label="Total"      value={loading ? '···' : usuarios.length} />
         <KPI label="Activos"    value={loading ? '···' : usuarios.filter(u => u.activo).length} color="text-emerald-700" />
@@ -107,39 +104,17 @@ export default function Usuarios() {
 
       <ErrorBanner msg={error} onDismiss={() => setError('')} />
 
-      {/* Resumen por rol — segmented colorido */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {[{ value: 'todos', label: 'Todos', tone: 'ink' }, ...ROLES.map(r => ({ ...r, tone: rolAvatarTone(r.value) }))].map(r => {
-          const active = filterRol === r.value;
-          // NOTA: el fondo lo controla toneAccent (no hardcodeamos bg-white)
-          // para evitar que pelee con bg-{tone}-600 en el estado activo y
-          // deje el card blanco con texto blanco (invisible).
-          const toneAccent = {
-            ink:     active ? 'bg-ink-900 text-white border-ink-900'         : 'bg-white border-line hover:border-ink-300',
-            rose:    active ? 'bg-rose-600 text-white border-rose-600'       : 'bg-white border-line hover:border-rose-300',
-            violet:  active ? 'bg-violet-600 text-white border-violet-600'   : 'bg-white border-line hover:border-violet-300',
-            indigo:  active ? 'bg-indigo-600 text-white border-indigo-600'   : 'bg-white border-line hover:border-indigo-300',
-            emerald: active ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-line hover:border-emerald-300',
-          }[r.tone] ?? 'bg-white border-line';
-
-          return (
-            <button
-              key={r.value}
-              onClick={() => setFilterRol(r.value)}
-              className={`group relative overflow-hidden p-4 rounded-2xl border text-left transition-all duration-150 shadow-[0_1px_2px_rgba(11,18,32,0.04)] ${toneAccent} ${active ? 'shadow-[0_8px_24px_-12px_rgba(11,18,32,0.30)]' : ''}`}
-            >
-              <p className={`text-[10.5px] uppercase tracking-[0.10em] font-medium ${active ? 'text-white/75' : 'text-ink-500'}`}>
-                {r.label}
-              </p>
-              <p className={`mt-1 text-[24px] font-semibold tracking-tight tabular-nums leading-none ${active ? 'text-white' : 'text-ink-900'}`}>
-                {totalPorRol[r.value] ?? 0}
-              </p>
-            </button>
-          );
-        })}
-      </div>
-
-      <Toolbar>
+      <Toolbar filters={(
+        <TabPills
+          label="Rol del usuario"
+          value={filterRol}
+          onChange={setFilterRol}
+          options={[{ value: 'todos', label: 'Todos' }, ...ROLES].map(role => ({
+            ...role,
+            count: totalPorRol[role.value] ?? 0,
+          }))}
+        />
+      )}>
         <SearchBar
           value={search}
           onChange={setSearch}
@@ -150,64 +125,68 @@ export default function Usuarios() {
         </AccentButton>
       </Toolbar>
 
-      <TableShell>
-        <Thead columnas={[
-          'Usuario', 'Email', 'Documento',
-          { label: 'Rol',           align: 'center' },
-          { label: 'Estado',        align: 'center' },
-          'Último acceso',
-          { label: 'Acciones',      align: 'center' },
-        ]} />
-        <Tbody>
-          {loading ? (
-            <LoadingRow colSpan={7} mensaje="Cargando usuarios…" />
-          ) : filtered.length === 0 ? (
-            <EmptyRow colSpan={7} icon={Users} mensaje="No se encontraron usuarios" />
-          ) : filtered.map((u) => {
-            const rol = normalizeRoleName(u.rol_nombre);
-            const badge = rolBadge(rol);
-            return (
-              <Tr key={u.id_usuario}>
-                <td className="px-5 py-3.5">
-                  <div className="flex items-center gap-3">
-                    <Avatar name={u.nombre_completo} tone={u.activo ? rolAvatarTone(rol) : 'muted'} />
-                    <div className="min-w-0">
-                      <p className="text-[13.5px] font-medium text-ink-900">{u.nombre_completo || '—'}</p>
-                      <p className="text-[11.5px] text-ink-500">@{u.username}</p>
-                    </div>
-                  </div>
-                </td>
-                <td className="px-5 py-3.5 text-[13px] text-ink-700">{u.email || '—'}</td>
-                <td className="px-5 py-3.5 text-[13px] font-mono text-ink-700">{u.documento || '—'}</td>
-                <td className="px-5 py-3.5 text-center">
-                  <span className={`inline-flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded-md font-medium border ${badge.cls}`}>
-                    <span className={`w-1.5 h-1.5 rounded-full ${badge.dot}`} />
-                    {rol || 'sin rol'}
-                  </span>
-                </td>
-                <td className="px-5 py-3.5 text-center">
-                  <button onClick={() => toggleActivo(u)} title={u.activo ? 'Desactivar' : 'Activar'} className="mx-auto block">
-                    {u.activo
-                      ? <ToggleRight size={24} className="text-emerald-500" strokeWidth={1.75} />
-                      : <ToggleLeft  size={24} className="text-ink-300" strokeWidth={1.75} />}
-                  </button>
-                  <p className="text-[11px] text-ink-500 mt-0.5">{u.activo ? 'Activo' : 'Inactivo'}</p>
-                </td>
-                <td className="px-5 py-3.5 text-[12px] text-ink-500">
-                  {u.ultimo_acceso
-                    ? new Date(u.ultimo_acceso).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })
-                    : 'Nunca'}
-                </td>
-                <td className="px-5 py-3.5">
-                  <ActionGroup>
-                    <IconButton icon={Edit}   tone="indigo" title="Editar"   onClick={() => setEditando(u)} />
-                    <IconButton icon={Trash2} tone="red"    title="Eliminar" onClick={() => eliminar(u)}    />
-                  </ActionGroup>
-                </td>
-              </Tr>
-            );
-          })}
-        </Tbody>
+      <TableShell rows={filtered} label="usuarios" resetKey={JSON.stringify([search, filterRol])}>
+        {(pageRows) => (
+          <>
+            <Thead columnas={[
+              'Usuario', 'Email', 'Documento',
+              { label: 'Rol',           align: 'center' },
+              { label: 'Estado',        align: 'center' },
+              'Último acceso',
+              { label: 'Acciones',      align: 'center' },
+            ]} />
+            <Tbody>
+              {loading ? (
+                <LoadingRow colSpan={7} mensaje="Cargando usuarios…" />
+              ) : filtered.length === 0 ? (
+                <EmptyRow colSpan={7} icon={Users} mensaje="No se encontraron usuarios" />
+              ) : pageRows.map((u) => {
+                const rol = normalizeRoleName(u.rol_nombre);
+                const badge = rolBadge(rol);
+                return (
+                  <Tr key={u.id_usuario}>
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center gap-3">
+                        <Avatar name={u.nombre_completo} tone={u.activo ? rolAvatarTone(rol) : 'muted'} />
+                        <div className="min-w-0">
+                          <p className="text-[13.5px] font-medium text-ink-900">{u.nombre_completo || '—'}</p>
+                          <p className="text-[11.5px] text-ink-500">@{u.username}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-5 py-3.5 text-[13px] text-ink-700">{u.email || '—'}</td>
+                    <td className="px-5 py-3.5 text-[13px] font-mono text-ink-700">{u.documento || '—'}</td>
+                    <td className="px-5 py-3.5 text-center">
+                      <span className={`inline-flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded-md font-medium border ${badge.cls}`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${badge.dot}`} />
+                        {rol || 'sin rol'}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3.5 text-center">
+                      <button onClick={() => toggleActivo(u)} title={u.activo ? 'Desactivar' : 'Activar'} className="mx-auto block">
+                        {u.activo
+                          ? <ToggleRight size={24} className="text-emerald-500" strokeWidth={1.75} />
+                          : <ToggleLeft  size={24} className="text-ink-500" strokeWidth={1.75} />}
+                      </button>
+                      <p className="text-[11px] text-ink-500 mt-0.5">{u.activo ? 'Activo' : 'Inactivo'}</p>
+                    </td>
+                    <td className="px-5 py-3.5 text-[12px] text-ink-500">
+                      {u.ultimo_acceso
+                        ? new Date(u.ultimo_acceso).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })
+                        : 'Nunca'}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <ActionGroup>
+                        <IconButton icon={Edit}   tone="indigo" title="Editar"   onClick={() => setEditando(u)} />
+                        <IconButton icon={Trash2} tone="red"    title="Eliminar" onClick={() => eliminar(u)}    />
+                      </ActionGroup>
+                    </td>
+                  </Tr>
+                );
+              })}
+            </Tbody>
+          </>
+        )}
       </TableShell>
 
       {creando  && <ModalCrear    onClose={() => { setCreando(false);  cargar(); }} />}
@@ -251,7 +230,7 @@ function ModalCrear({ onClose }) {
     <Modal titulo="Invitar nuevo usuario" variant="fuchsia" onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Aviso */}
-        <div className="flex items-start gap-2.5 text-[13px] text-fuchsia-800 bg-fuchsia-50/70 border-l-2 border-fuchsia-500 pl-3 pr-3 py-2.5 rounded-r-md">
+        <div className="flex items-start gap-2.5 text-[13px] text-brand-900 bg-brand-50/70 border-l-2 border-brand-600 pl-3 pr-3 py-2.5 rounded-r-md">
           <Info size={15} className="flex-shrink-0 mt-0.5" strokeWidth={2} />
           <p>
             Se enviará un correo al usuario con un enlace para que
@@ -282,7 +261,7 @@ function ModalCrear({ onClose }) {
             Cancelar
           </button>
           <button type="submit" disabled={submitting}
-            className="group flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-fuchsia-600 hover:bg-fuchsia-700 text-white rounded-xl text-[13.5px] font-medium shadow-[0_1px_2px_rgba(11,18,32,0.10),0_10px_24px_-14px_rgba(11,18,32,0.40)] active:scale-[0.99] transition-all duration-150 disabled:opacity-60 disabled:cursor-not-allowed">
+            className="group flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-brand-800 hover:bg-brand-800 text-white rounded-xl text-[13.5px] font-medium shadow-[0_1px_2px_rgba(11,18,32,0.10),0_10px_24px_-14px_rgba(11,18,32,0.40)] active:scale-[0.99] transition-all duration-150 disabled:opacity-60 disabled:cursor-not-allowed">
             {submitting
               ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Enviando…</>
               : <><Send size={14} strokeWidth={2} /> Enviar invitación</>}

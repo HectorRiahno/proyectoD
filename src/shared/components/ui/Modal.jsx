@@ -8,20 +8,20 @@ import { X } from 'lucide-react';
    ===================================================================== */
 
 const ACCENTS = {
-  blue:        { eyebrow: 'text-brand-700',   tint: 'bg-brand-50',   border: 'border-brand-100',   stripe: 'bg-brand-500' },
-  emerald:     { eyebrow: 'text-emerald-700', tint: 'bg-emerald-50', border: 'border-emerald-100', stripe: 'bg-emerald-500' },
-  emeraldDark: { eyebrow: 'text-emerald-800', tint: 'bg-emerald-50', border: 'border-emerald-100', stripe: 'bg-emerald-600' },
-  green:       { eyebrow: 'text-emerald-700', tint: 'bg-emerald-50', border: 'border-emerald-100', stripe: 'bg-emerald-500' },
+  blue:        { eyebrow: 'text-brand-700',   tint: 'bg-brand-50',   border: 'border-brand-100',   stripe: 'bg-brand-600' },
+  emerald:     { eyebrow: 'text-accent-700', tint: 'bg-accent-50', border: 'border-accent-100', stripe: 'bg-accent-500' },
+  emeraldDark: { eyebrow: 'text-accent-700', tint: 'bg-accent-50', border: 'border-accent-100', stripe: 'bg-accent-500' },
+  green:       { eyebrow: 'text-accent-700', tint: 'bg-accent-50', border: 'border-accent-100', stripe: 'bg-accent-500' },
   amber:       { eyebrow: 'text-amber-700',   tint: 'bg-amber-50',   border: 'border-amber-100',   stripe: 'bg-amber-500' },
   red:         { eyebrow: 'text-red-700',     tint: 'bg-red-50',     border: 'border-red-100',     stripe: 'bg-red-500' },
   rose:        { eyebrow: 'text-rose-700',    tint: 'bg-rose-50',    border: 'border-rose-100',    stripe: 'bg-rose-500' },
   orange:      { eyebrow: 'text-orange-700',  tint: 'bg-orange-50',  border: 'border-orange-100',  stripe: 'bg-orange-500' },
   slate:       { eyebrow: 'text-ink-700',     tint: 'bg-surface',    border: 'border-line',        stripe: 'bg-ink-700' },
-  sky:         { eyebrow: 'text-sky-700',     tint: 'bg-sky-50',     border: 'border-sky-100',     stripe: 'bg-sky-500' },
-  violet:      { eyebrow: 'text-violet-700',  tint: 'bg-violet-50',  border: 'border-violet-100',  stripe: 'bg-violet-500' },
-  indigo:      { eyebrow: 'text-indigo-700',  tint: 'bg-indigo-50',  border: 'border-indigo-100',  stripe: 'bg-indigo-500' },
-  teal:        { eyebrow: 'text-teal-700',    tint: 'bg-teal-50',    border: 'border-teal-100',    stripe: 'bg-teal-500' },
-  fuchsia:     { eyebrow: 'text-fuchsia-700', tint: 'bg-fuchsia-50', border: 'border-fuchsia-100', stripe: 'bg-fuchsia-500' },
+  sky:         { eyebrow: 'text-brand-700',     tint: 'bg-brand-50',     border: 'border-brand-100',     stripe: 'bg-brand-600' },
+  violet:      { eyebrow: 'text-brand-800',  tint: 'bg-brand-50',  border: 'border-brand-100',  stripe: 'bg-brand-800' },
+  indigo:      { eyebrow: 'text-brand-800',  tint: 'bg-brand-50',  border: 'border-brand-100',  stripe: 'bg-brand-800' },
+  teal:        { eyebrow: 'text-accent-700',    tint: 'bg-accent-50',    border: 'border-accent-100',    stripe: 'bg-accent-500' },
+  fuchsia:     { eyebrow: 'text-brand-800', tint: 'bg-brand-50', border: 'border-brand-100', stripe: 'bg-brand-800' },
 };
 
 const SIZES = {
@@ -69,7 +69,7 @@ export function Modal({
           </div>
           <button
             onClick={onClose}
-            className="flex-shrink-0 -mt-0.5 -mr-1 text-ink-300 hover:text-ink-900 hover:bg-surface p-1.5 rounded-lg transition-colors"
+            className="flex-shrink-0 -mt-0.5 -mr-1 text-ink-500 hover:text-ink-900 hover:bg-surface p-1.5 rounded-lg transition-colors"
             aria-label="Cerrar"
           >
             <X size={18} strokeWidth={1.75} />

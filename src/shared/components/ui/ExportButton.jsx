@@ -45,7 +45,7 @@ export function ExportButton({ onPdf, onExcel, disabled = false, label = 'Export
         type="button"
         onClick={() => !disabled && !busy && setOpen(o => !o)}
         disabled={disabled || busy}
-        className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition font-semibold shadow disabled:opacity-60 disabled:cursor-not-allowed"
+        className="flex items-center gap-2 px-4 py-2 bg-brand-700 text-white rounded-lg hover:bg-brand-800 transition font-semibold shadow disabled:opacity-60 disabled:cursor-not-allowed"
       >
         {busy
           ? <Loader2 size={16} className="animate-spin" />
@@ -55,11 +55,11 @@ export function ExportButton({ onPdf, onExcel, disabled = false, label = 'Export
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden z-10">
+        <div className="absolute right-0 mt-2 w-48 bg-white border border-line rounded-lg shadow-lg overflow-hidden z-10">
           {onPdf && (
             <button
               onClick={() => handle(onPdf)}
-              className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition"
+              className="w-full flex items-center gap-2 px-4 py-2 text-sm text-ink-700 hover:bg-surface transition"
             >
               <FileText size={16} className="text-red-600" /> Exportar como PDF
             </button>
@@ -67,7 +67,7 @@ export function ExportButton({ onPdf, onExcel, disabled = false, label = 'Export
           {onExcel && (
             <button
               onClick={() => handle(onExcel)}
-              className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition border-t border-gray-100"
+              className="w-full flex items-center gap-2 px-4 py-2 text-sm text-ink-700 hover:bg-surface transition border-t border-line"
             >
               <FileSpreadsheet size={16} className="text-emerald-600" /> Exportar como Excel
             </button>
