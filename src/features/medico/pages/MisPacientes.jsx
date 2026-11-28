@@ -33,9 +33,6 @@ export default function MisPacientes() {
       <PageHeader
         titulo="Mis pacientes"
         descripcion="Pacientes que has atendido"
-        eyebrow="Pacientes"
-        icon={<Users size={11} strokeWidth={2.25} />}
-        variant="emerald"
       >
         <KPI label="Total" value={loading ? '···' : pacientes.length} />
       </PageHeader>
@@ -64,7 +61,7 @@ export default function MisPacientes() {
                 <div className="flex-1 min-w-0">
                   <p className="text-[14px] font-semibold tracking-tight text-ink-900 truncate">{p.nombre_completo}</p>
                   <p className="text-[11.5px] text-ink-500 font-mono">{p.documento}</p>
-                  <p className="text-[11.5px] text-emerald-700 font-medium mt-1">HC {p.numero_historia}</p>
+                  <p className="text-[11.5px] text-brand-700 font-medium mt-1">HC {p.numero_historia}</p>
                 </div>
               </div>
               <div className="space-y-1.5 text-[12.5px] mb-4">
@@ -85,7 +82,7 @@ export default function MisPacientes() {
               <div className="flex gap-2 pt-3 border-t border-line">
                 <button
                   onClick={() => setSelected(p)}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[12.5px] font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-100 rounded-lg transition-colors"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[12.5px] font-medium text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-100 rounded-lg transition-colors"
                 >
                   <Eye size={13} strokeWidth={1.75} /> Perfil
                 </button>
@@ -112,15 +109,15 @@ function DetallePaciente({ paciente, onClose }) {
     <div className="fixed inset-0 bg-ink-900/40 backdrop-blur-[2px] flex items-center justify-center z-50 p-4 motion-safe:[animation:hp-fade-up_0.2s_ease-out]">
       <div className="relative bg-white rounded-2xl shadow-[0_30px_60px_-20px_rgba(11,18,32,0.35)] border border-line w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="sticky top-0 bg-white border-b border-line px-6 py-4 flex justify-between items-start gap-4 z-10">
-          <span aria-hidden className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r bg-emerald-500" />
+          <span aria-hidden className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r bg-brand-600" />
           <div className="flex items-start gap-3 ml-2">
             <Avatar name={paciente.nombre_completo} tone="emerald" size="md" />
             <div>
               <h2 className="text-[17px] font-semibold tracking-tight text-ink-900">{paciente.nombre_completo}</h2>
-              <p className="text-[12px] text-emerald-700 font-mono mt-0.5">HC {paciente.numero_historia}</p>
+              <p className="text-[12px] text-brand-700 font-mono mt-0.5">HC {paciente.numero_historia}</p>
             </div>
           </div>
-          <button onClick={onClose} className="flex-shrink-0 -mt-0.5 -mr-1 text-ink-300 hover:text-ink-900 hover:bg-surface p-1.5 rounded-lg transition-colors">
+          <button onClick={onClose} className="flex-shrink-0 -mt-0.5 -mr-1 text-ink-500 hover:text-ink-900 hover:bg-surface p-1.5 rounded-lg transition-colors">
             <X size={18} strokeWidth={1.75} />
           </button>
         </div>
@@ -149,11 +146,11 @@ function DetallePaciente({ paciente, onClose }) {
           )}
 
           {paciente.ultima_cita_conmigo && (
-            <div className="rounded-lg border border-emerald-100 bg-emerald-50/60 p-3 flex items-center gap-3">
-              <FileText size={16} className="text-emerald-600" strokeWidth={1.75} />
+            <div className="rounded-lg border border-accent-100 bg-accent-50/60 p-3 flex items-center gap-3">
+              <FileText size={16} className="text-accent-700" strokeWidth={1.75} />
               <div>
-                <p className="text-[10.5px] font-semibold uppercase tracking-[0.10em] text-emerald-700">Última visita conmigo</p>
-                <p className="text-[13px] text-emerald-900">
+                <p className="text-[10.5px] font-semibold uppercase tracking-[0.10em] text-accent-700">Última visita conmigo</p>
+                <p className="text-[13px] text-accent-900">
                   {new Date(paciente.ultima_cita_conmigo).toLocaleDateString('es-ES', { dateStyle: 'long' })}
                 </p>
               </div>
@@ -243,7 +240,7 @@ function ModalHistorial({ paciente, onClose }) {
               {paciente.nombre_completo} · <span className="font-mono text-brand-700">HC {paciente.numero_historia}</span>
             </p>
           </div>
-          <button onClick={onClose} className="flex-shrink-0 -mt-0.5 -mr-1 text-ink-300 hover:text-ink-900 hover:bg-surface p-1.5 rounded-lg transition-colors">
+          <button onClick={onClose} className="flex-shrink-0 -mt-0.5 -mr-1 text-ink-500 hover:text-ink-900 hover:bg-surface p-1.5 rounded-lg transition-colors">
             <X size={18} strokeWidth={1.75} />
           </button>
         </div>
@@ -307,7 +304,7 @@ function ModalHistorial({ paciente, onClose }) {
                                   </p>
                                 )}
                                 {c.impresion_diagnostica && (
-                                  <p className="text-[13px] text-emerald-800 mb-1 line-clamp-1">
+                                  <p className="text-[13px] text-accent-900 mb-1 line-clamp-1">
                                     <strong className="font-medium">Diagnóstico:</strong> {c.impresion_diagnostica}
                                   </p>
                                 )}
@@ -320,7 +317,7 @@ function ModalHistorial({ paciente, onClose }) {
                               <ChevronRight
                                 size={14}
                                 strokeWidth={1.75}
-                                className="flex-shrink-0 text-ink-300 group-hover:text-brand-600 group-hover:translate-x-0.5 transition-all duration-150 mt-0.5"
+                                className="flex-shrink-0 text-ink-500 group-hover:text-brand-600 group-hover:translate-x-0.5 transition-all duration-150 mt-0.5"
                               />
                             </div>
                           </button>
@@ -344,7 +341,7 @@ function ModalHistorial({ paciente, onClose }) {
                       {key === 'recetas' && (
                         ordenes.length === 0 ? <p className="text-[12.5px] text-ink-500">Sin recetas.</p> :
                         ordenes.map(o => (
-                          <div key={o.id_orden} className="rounded-lg border border-emerald-100 bg-emerald-50/40 px-3.5 py-3">
+                          <div key={o.id_orden} className="rounded-lg border border-accent-100 bg-accent-50/40 px-3.5 py-3">
                             <p className="text-[13.5px] font-medium text-ink-900">{o.medicamento?.nombre ?? '—'}</p>
                             <p className="text-[11.5px] text-ink-500">{o.medicamento?.presentacion}</p>
                             <p className="text-[12.5px] text-ink-700 mt-1">
@@ -451,7 +448,7 @@ function DetalleConsultaCompletaModal({
     <div className="fixed inset-0 bg-ink-900/40 backdrop-blur-[2px] flex items-center justify-center z-[60] p-4 motion-safe:[animation:hp-fade-up_0.2s_ease-out]">
       <div className="relative bg-white rounded-2xl shadow-[0_30px_60px_-20px_rgba(11,18,32,0.35)] border border-line w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="sticky top-0 bg-white border-b border-line px-6 py-4 flex justify-between items-start gap-4 z-10">
-          <span aria-hidden className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r bg-emerald-500" />
+          <span aria-hidden className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r bg-brand-600" />
           <div className="ml-2 min-w-0">
             <h2 className="text-[17px] font-semibold tracking-tight text-ink-900">Detalle de la consulta</h2>
             <p className="text-[12px] text-ink-500 mt-0.5 truncate">
@@ -459,7 +456,7 @@ function DetalleConsultaCompletaModal({
               {horaFmt && ` · ${horaFmt}`} · {medicoFmt}
             </p>
           </div>
-          <button onClick={onClose} className="flex-shrink-0 -mt-0.5 -mr-1 text-ink-300 hover:text-ink-900 hover:bg-surface p-1.5 rounded-lg transition-colors">
+          <button onClick={onClose} className="flex-shrink-0 -mt-0.5 -mr-1 text-ink-500 hover:text-ink-900 hover:bg-surface p-1.5 rounded-lg transition-colors">
             <X size={18} strokeWidth={1.75} />
           </button>
         </div>
@@ -555,7 +552,7 @@ function DetalleConsultaCompletaModal({
             <SeccionDC titulo={`Recetas (${ordenesConsulta.length})`} icon={<Pill size={11} strokeWidth={2} />}>
               <div className="space-y-2">
                 {ordenesConsulta.map(o => (
-                  <div key={o.id_orden} className="rounded-md border border-emerald-100 bg-emerald-50/40 px-3 py-2.5">
+                  <div key={o.id_orden} className="rounded-md border border-accent-100 bg-accent-50/40 px-3 py-2.5">
                     <p className="text-[13px] font-medium text-ink-900">
                       {o.medicamento?.nombre ?? '—'}
                       {o.medicamento?.concentracion && (
@@ -583,9 +580,9 @@ function DetalleConsultaCompletaModal({
                 {examenesConsulta.map(orden => {
                   const items = Array.isArray(orden.items) ? orden.items : [];
                   return (
-                    <div key={orden.id_orden_examen} className="rounded-md border border-violet-100 bg-violet-50/40 px-3 py-2.5">
+                    <div key={orden.id_orden_examen} className="rounded-md border border-brand-100 bg-brand-50/40 px-3 py-2.5">
                       <div className="flex items-center justify-between gap-2 mb-2">
-                        <p className="text-[12px] font-medium text-violet-800">
+                        <p className="text-[12px] font-medium text-brand-900">
                           <span className="font-mono">{orden.numero_orden ?? '—'}</span>
                           <span className="text-ink-500 font-normal">
                             {' · '}
@@ -594,14 +591,14 @@ function DetalleConsultaCompletaModal({
                               : '—'}
                           </span>
                         </p>
-                        <span className="text-[10.5px] text-violet-700 font-medium tabular-nums">
+                        <span className="text-[10.5px] text-brand-800 font-medium tabular-nums">
                           {items.length} examen{items.length === 1 ? '' : 'es'}
                         </span>
                       </div>
                       <ul className="space-y-1 text-[12.5px] text-ink-800">
                         {items.map(it => (
                           <li key={it.id_item} className="flex items-start gap-2">
-                            <span className="inline-flex w-4 h-4 items-center justify-center rounded-sm bg-violet-100 text-violet-700 text-[9px] font-semibold tabular-nums flex-shrink-0 mt-0.5">
+                            <span className="inline-flex w-4 h-4 items-center justify-center rounded-sm bg-brand-100 text-brand-800 text-[9px] font-semibold tabular-nums flex-shrink-0 mt-0.5">
                               {it.orden}
                             </span>
                             <div className="min-w-0">
@@ -614,7 +611,7 @@ function DetalleConsultaCompletaModal({
                         ))}
                       </ul>
                       {orden.indicaciones && (
-                        <p className="mt-2 pt-2 border-t border-violet-100/70 text-[11.5px] text-ink-700">
+                        <p className="mt-2 pt-2 border-t border-brand-100/70 text-[11.5px] text-ink-700">
                           <span className="font-medium">Indicaciones:</span> {orden.indicaciones}
                         </p>
                       )}
@@ -646,7 +643,7 @@ function DetalleConsultaCompletaModal({
 function SeccionDC({ titulo, icon, children }) {
   return (
     <section>
-      <p className="text-[10.5px] uppercase tracking-[0.12em] font-medium text-emerald-700 mb-2 flex items-center gap-1.5">
+      <p className="text-[10.5px] uppercase tracking-[0.12em] font-medium text-accent-700 mb-2 flex items-center gap-1.5">
         {icon} {titulo}
       </p>
       <div className="space-y-2">{children}</div>
@@ -659,12 +656,12 @@ function CampoDC({ label, value, highlight = false }) {
   return (
     <div className={[
       'rounded-md border px-3 py-2',
-      highlight ? 'bg-emerald-50/60 border-emerald-100' : 'bg-surface/60 border-line',
+      highlight ? 'bg-accent-50/60 border-accent-100' : 'bg-surface/60 border-line',
     ].join(' ')}>
       <p className="text-[10.5px] uppercase tracking-[0.10em] font-medium text-ink-500">{label}</p>
       <p className={[
         'mt-0.5 text-[13px] whitespace-pre-wrap break-words',
-        highlight ? 'text-emerald-900 font-medium' : 'text-ink-800',
+        highlight ? 'text-accent-900 font-medium' : 'text-ink-800',
       ].join(' ')}>
         {value}
       </p>

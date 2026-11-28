@@ -16,6 +16,7 @@ export { LoadingRow, EmptyRow, EmptyState, LoadingState } from './States';
 
 // Layout/listado
 export { Toolbar, AccentButton, TabPills }          from './Toolbar';
+export { FilterDate, FilterSelect, FilterButton }  from './FilterControls';
 export { TableShell, Thead, Tbody, Tr }             from './TableShell';
 export { IconButton, ActionGroup }                  from './IconButton';
 export { Avatar }                                   from './Avatar';

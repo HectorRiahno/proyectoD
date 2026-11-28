@@ -95,9 +95,6 @@ export default function Pacientes() {
       <PageHeader
         titulo="Gestión de Pacientes"
         descripcion="Información completa de los pacientes registrados"
-        eyebrow="Pacientes"
-        icon={<Users size={11} strokeWidth={2.25} />}
-        variant="emerald"
       >
         <KPI label="Total"    value={loading ? '···' : pacientes.length} />
         <KPI label="Con citas" value={loading ? '···' : pacientes.filter(p => (p.total_citas ?? 0) > 0).length} color="text-emerald-700" />
@@ -117,79 +114,83 @@ export default function Pacientes() {
         </AccentButton>
       </Toolbar>
 
-      <TableShell>
-        <Thead columnas={[
-          'Paciente', 'Documento', 'Edad', 'Contacto', 'Historia',
-          { label: 'Citas', align: 'center' },
-          { label: 'Portal', align: 'center' },
-          { label: 'Acciones', align: 'center' },
-        ]} />
-        <Tbody>
-          {loading ? (
-            <LoadingRow colSpan={8} mensaje="Cargando pacientes…" color="emerald" />
-          ) : filtered.length === 0 ? (
-            <EmptyRow colSpan={8} icon={Search} mensaje="No se encontraron pacientes" />
-          ) : filtered.map((p) => (
-            <Tr key={p.id_paciente}>
-              <td className="px-5 py-3.5">
-                <div className="flex items-center gap-3">
-                  <Avatar name={p.nombre_completo} tone="emerald" />
-                  <div className="min-w-0">
-                    <p className="text-[13.5px] font-medium text-ink-900">{p.nombre_completo}</p>
-                    <p className="text-[11.5px] text-ink-500">{p.email ?? '—'}</p>
-                  </div>
-                </div>
-              </td>
-              <td className="px-5 py-3.5">
-                {esDocumentoSintetico(p.documento) ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-100 font-medium">
-                    <AlertCircle size={10} /> Pendiente
-                  </span>
-                ) : (
-                  <>
-                    <span className="font-mono text-[13px] text-ink-900">{p.documento || '—'}</span>
-                    <p className="text-[11.5px] text-ink-500 mt-0.5">{p.tipo_documento}</p>
-                  </>
-                )}
-              </td>
-              <td className="px-5 py-3.5 text-[13px] text-ink-900 tabular-nums">
-                {p.edad != null ? `${p.edad} años` : '—'}
-              </td>
-              <td className="px-5 py-3.5 text-[13px] text-ink-700">{p.telefono ?? '—'}</td>
-              <td className="px-5 py-3.5">
-                <span className="inline-flex font-mono text-[11.5px] bg-surface border border-line text-ink-700 px-2 py-0.5 rounded-md">
-                  {p.numero_historia}
-                </span>
-              </td>
-              <td className="px-5 py-3.5 text-center text-[14px] font-semibold text-ink-900 tabular-nums">
-                {p.total_citas ?? 0}
-              </td>
-              <td className="px-5 py-3.5 text-center">
-                <EstadoPortalBadge estado={portal[p.id_paciente]} />
-              </td>
-              <td className="px-5 py-3.5">
-                <ActionGroup>
-                  <IconButton icon={Eye}    tone="brand"  title="Ver detalles" onClick={() => setDetalle(p)}  />
-                  <IconButton icon={Edit}   tone="indigo" title="Editar"       onClick={() => setEditando(p)} />
-                  {portal[p.id_paciente] && portal[p.id_paciente].estado !== 'activa' && (
-                    <IconButton
-                      icon={Send}
-                      tone="emerald"
-                      disabled={!p.email || esDocumentoSintetico(p.documento)}
-                      title={!p.email
-                        ? 'Agrega un email (Editar) para poder invitarlo'
-                        : esDocumentoSintetico(p.documento)
-                          ? 'Completa su documento (Editar) para poder invitarlo'
-                          : portal[p.id_paciente].estado === 'pendiente' ? 'Reenviar invitación al portal' : 'Invitar al portal'}
-                      onClick={() => invitar(p)}
-                    />
-                  )}
-                  <IconButton icon={Trash2} tone="red"    title="Eliminar"     onClick={() => eliminar(p)}    />
-                </ActionGroup>
-              </td>
-            </Tr>
-          ))}
-        </Tbody>
+      <TableShell rows={filtered} label="pacientes" resetKey={JSON.stringify([search])}>
+        {(pageRows) => (
+          <>
+            <Thead columnas={[
+              'Paciente', 'Documento', 'Edad', 'Contacto', 'Historia',
+              { label: 'Citas', align: 'center' },
+              { label: 'Portal', align: 'center' },
+              { label: 'Acciones', align: 'center' },
+            ]} />
+            <Tbody>
+              {loading ? (
+                <LoadingRow colSpan={8} mensaje="Cargando pacientes…" color="emerald" />
+              ) : filtered.length === 0 ? (
+                <EmptyRow colSpan={8} icon={Search} mensaje="No se encontraron pacientes" />
+              ) : pageRows.map((p) => (
+                <Tr key={p.id_paciente}>
+                  <td className="px-5 py-3.5">
+                    <div className="flex items-center gap-3">
+                      <Avatar name={p.nombre_completo} tone="emerald" />
+                      <div className="min-w-0">
+                        <p className="text-[13.5px] font-medium text-ink-900">{p.nombre_completo}</p>
+                        <p className="text-[11.5px] text-ink-500">{p.email ?? '—'}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-5 py-3.5">
+                    {esDocumentoSintetico(p.documento) ? (
+                      <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-100 font-medium">
+                        <AlertCircle size={10} /> Pendiente
+                      </span>
+                    ) : (
+                      <>
+                        <span className="font-mono text-[13px] text-ink-900">{p.documento || '—'}</span>
+                        <p className="text-[11.5px] text-ink-500 mt-0.5">{p.tipo_documento}</p>
+                      </>
+                    )}
+                  </td>
+                  <td className="px-5 py-3.5 text-[13px] text-ink-900 tabular-nums">
+                    {p.edad != null ? `${p.edad} años` : '—'}
+                  </td>
+                  <td className="px-5 py-3.5 text-[13px] text-ink-700">{p.telefono ?? '—'}</td>
+                  <td className="px-5 py-3.5">
+                    <span className="inline-flex font-mono text-[11.5px] bg-surface border border-line text-ink-700 px-2 py-0.5 rounded-md">
+                      {p.numero_historia}
+                    </span>
+                  </td>
+                  <td className="px-5 py-3.5 text-center text-[14px] font-semibold text-ink-900 tabular-nums">
+                    {p.total_citas ?? 0}
+                  </td>
+                  <td className="px-5 py-3.5 text-center">
+                    <EstadoPortalBadge estado={portal[p.id_paciente]} />
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <ActionGroup>
+                      <IconButton icon={Eye}    tone="brand"  title="Ver detalles" onClick={() => setDetalle(p)}  />
+                      <IconButton icon={Edit}   tone="indigo" title="Editar"       onClick={() => setEditando(p)} />
+                      {portal[p.id_paciente] && portal[p.id_paciente].estado !== 'activa' && (
+                        <IconButton
+                          icon={Send}
+                          tone="emerald"
+                          disabled={!p.email || esDocumentoSintetico(p.documento)}
+                          title={!p.email
+                            ? 'Agrega un email (Editar) para poder invitarlo'
+                            : esDocumentoSintetico(p.documento)
+                              ? 'Completa su documento (Editar) para poder invitarlo'
+                              : portal[p.id_paciente].estado === 'pendiente' ? 'Reenviar invitación al portal' : 'Invitar al portal'}
+                          onClick={() => invitar(p)}
+                        />
+                      )}
+                      <IconButton icon={Trash2} tone="red"    title="Eliminar"     onClick={() => eliminar(p)}    />
+                    </ActionGroup>
+                  </td>
+                </Tr>
+              ))}
+            </Tbody>
+          </>
+        )}
       </TableShell>
 
       {detalle  && <ModalDetalle  paciente={detalle}  onClose={() => setDetalle(null)} />}
@@ -329,9 +330,9 @@ function ModalCrear({ onClose, onResultado }) {
             <Input label="Nombres *"       name="nombres"    value={form.nombres}    onChange={handleChange} required />
             <Input label="Apellidos *"     name="apellidos"  value={form.apellidos}  onChange={handleChange} required />
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-2 block">Tipo documento</label>
+              <label className="text-sm font-medium text-ink-700 mb-2 block">Tipo documento</label>
               <select name="tipo_documento" value={form.tipo_documento} onChange={handleChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                className="w-full px-4 py-3 border border-ink-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white">
                 {['CC','TI','CE','PA','RC'].map(t => <option key={t} value={t}>{t}</option>)}
               </select>
             </div>
@@ -339,9 +340,9 @@ function ModalCrear({ onClose, onResultado }) {
             <Input label="Fecha de nacimiento *" name="fecha_nacimiento" type="date" value={form.fecha_nacimiento} onChange={handleChange} required
               max={new Date().toISOString().slice(0, 10)} />
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-2 block">Género</label>
+              <label className="text-sm font-medium text-ink-700 mb-2 block">Género</label>
               <select name="genero" value={form.genero} onChange={handleChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                className="w-full px-4 py-3 border border-ink-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white">
                 <option value="">Sin especificar</option>
                 {GENEROS.map(g => <option key={g} value={g}>{g}</option>)}
               </select>
@@ -436,9 +437,9 @@ function ModalEditar({ paciente, onClose }) {
             <Input label="Apellidos *" name="apellidos" value={form.apellidos} onChange={handleChange} required />
             <Input label="Fecha de nacimiento" name="fecha_nacimiento" type="date" value={form.fecha_nacimiento} onChange={handleChange} />
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-2 block">Género</label>
+              <label className="text-sm font-medium text-ink-700 mb-2 block">Género</label>
               <select name="genero" value={form.genero} onChange={handleChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                className="w-full px-4 py-3 border border-ink-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white">
                 <option value="">Sin especificar</option>
                 {GENEROS.map(g => <option key={g} value={g}>{g}</option>)}
               </select>
@@ -451,7 +452,7 @@ function ModalEditar({ paciente, onClose }) {
             <CampoReadOnly label="Documento"    value={`${paciente.tipo_documento} ${paciente.documento}`} />
             <CampoReadOnly label="N° Historia"  value={paciente.numero_historia} />
           </div>
-          <p className="text-xs text-gray-400 mt-1">* Email, documento e historia son solo lectura.</p>
+          <p className="text-xs text-ink-500 mt-1">* Email, documento e historia son solo lectura.</p>
         </Section>
 
         <SeccionComplementaria form={form} onChange={handleChange} />
@@ -474,9 +475,9 @@ function SeccionComplementaria({ form, onChange }) {
         <Input label="Contacto de emergencia / acompañante" name="contacto_emergencia" value={form.contacto_emergencia} onChange={onChange} />
         <Input label="Teléfono del contacto" name="telefono_emergencia" value={form.telefono_emergencia} onChange={onChange} />
         <div>
-          <label className="text-sm font-medium text-gray-700 mb-2 block">Estado civil</label>
+          <label className="text-sm font-medium text-ink-700 mb-2 block">Estado civil</label>
           <select name="estado_civil" value={form.estado_civil} onChange={onChange}
-            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+            className="w-full px-4 py-3 border border-ink-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white">
             <option value="">Sin especificar</option>
             {ESTADOS_CIVILES.map(e => <option key={e} value={e}>{e}</option>)}
           </select>

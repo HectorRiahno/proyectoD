@@ -7,7 +7,7 @@ import { telefonoWhatsappValido, enlaceWhatsapp } from '../utils/whatsapp';
 // ─── Opción "Avisos por WhatsApp" del formulario de agendar ───────────────────
 const ACENTO = {
   brand: { ring: 'focus:border-brand-500 focus:ring-brand-500/10', box: 'accent-brand-700', bg: 'bg-brand-50/50 border-brand-100' },
-  sky:   { ring: 'focus:border-sky-500 focus:ring-sky-500/10',     box: 'accent-sky-600',   bg: 'bg-sky-50/60 border-sky-100' },
+  sky:   { ring: 'focus:border-brand-500 focus:ring-brand-500/10',     box: 'accent-brand-600',   bg: 'bg-brand-50/60 border-brand-100' },
 };
 
 export function OpcionWhatsapp({
@@ -66,7 +66,7 @@ export function BotonTeleconsulta({ enlace, children = 'Entrar a la teleconsulta
   if (!enlace) return null;
   return (
     <a href={enlace} target="_blank" rel="noopener noreferrer"
-      className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-[12.5px] font-medium bg-violet-600 hover:bg-violet-700 text-white transition-colors ${className}`}>
+      className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-[12.5px] font-medium bg-brand-800 hover:bg-brand-800 text-white transition-colors ${className}`}>
       <Video size={14} /> {children}
     </a>
   );
@@ -85,7 +85,7 @@ export function BotonEnviarWhatsapp({ telefono, mensaje, children = 'Enviar por 
 
 export function EtiquetaTeleconsulta() {
   return (
-    <span className="inline-flex items-center gap-1 text-[10.5px] font-medium px-1.5 py-0.5 rounded-md bg-violet-50 text-violet-700 border border-violet-100">
+    <span className="inline-flex items-center gap-1 text-[10.5px] font-medium px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-800 border border-brand-100">
       <Video size={11} /> Teleconsulta
     </span>
   );

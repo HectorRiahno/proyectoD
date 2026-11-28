@@ -86,15 +86,15 @@ export function FileUpload({
         onDrop={handleDrop}
         className={`relative border-2 border-dashed rounded-xl p-6 text-center transition cursor-pointer ${
           disabled
-            ? 'border-gray-200 bg-gray-50 opacity-60 cursor-not-allowed'
+            ? 'border-line bg-surface opacity-60 cursor-not-allowed'
             : drag
-              ? 'border-blue-500 bg-blue-50'
-              : 'border-gray-300 hover:border-blue-400 hover:bg-blue-50/30'
+              ? 'border-brand-500 bg-brand-50'
+              : 'border-ink-100 hover:border-brand-400 hover:bg-brand-50/30'
         }`}
       >
-        <Upload size={28} className={`mx-auto mb-2 ${drag ? 'text-blue-600' : 'text-gray-400'}`} />
-        <p className="text-sm text-gray-600">{placeholder}</p>
-        <p className="text-xs text-gray-400 mt-1">Máx 10 MB por archivo</p>
+        <Upload size={28} className={`mx-auto mb-2 ${drag ? 'text-brand-600' : 'text-ink-500'}`} />
+        <p className="text-sm text-ink-500">{placeholder}</p>
+        <p className="text-xs text-ink-500 mt-1">Máx 10 MB por archivo</p>
         <input
           ref={inputRef}
           type="file"
@@ -125,7 +125,7 @@ export function FileUpload({
             <button
               type="button"
               onClick={handleSubirTodo}
-              className="w-full px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg hover:from-blue-700 hover:to-indigo-700 transition font-semibold flex items-center justify-center gap-2 text-sm"
+              className="w-full px-4 py-2 bg-brand-700 text-white rounded-lg hover:bg-brand-800 transition font-semibold flex items-center justify-center gap-2 text-sm"
             >
               <Upload size={16} /> Subir {pendientes.filter(p => p.status === 'pendiente').length} archivo(s)
             </button>
@@ -143,8 +143,8 @@ function PendienteRow({ pendiente, onRemove, onDescripcionChange }) {
   const sizeKb = (file.size / 1024).toFixed(0);
 
   const statusColor = {
-    pendiente: 'border-gray-200 bg-white',
-    subiendo:  'border-blue-300 bg-blue-50',
+    pendiente: 'border-line bg-white',
+    subiendo:  'border-brand-300 bg-brand-50',
     ok:        'border-green-300 bg-green-50',
     error:     'border-red-300 bg-red-50',
     invalid:   'border-red-300 bg-red-50',
@@ -153,10 +153,10 @@ function PendienteRow({ pendiente, onRemove, onDescripcionChange }) {
   return (
     <div className={`border rounded-lg p-3 ${statusColor}`}>
       <div className="flex items-start gap-3">
-        <Icon size={20} className="text-gray-500 flex-shrink-0 mt-0.5" />
+        <Icon size={20} className="text-ink-500 flex-shrink-0 mt-0.5" />
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-gray-900 truncate">{file.name}</p>
-          <p className="text-xs text-gray-500">
+          <p className="text-sm font-medium text-ink-900 truncate">{file.name}</p>
+          <p className="text-xs text-ink-500">
             {sizeKb} KB · {file.type}
             {status === 'subiendo' && ' · Subiendo...'}
             {status === 'ok'       && ' · ✓ Subido'}
@@ -169,7 +169,7 @@ function PendienteRow({ pendiente, onRemove, onDescripcionChange }) {
               value={descripcion}
               onChange={(e) => onDescripcionChange(e.target.value)}
               placeholder="Descripción (opcional, ej: Radiografía tórax PA)"
-              className="w-full mt-2 px-2 py-1 text-xs border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+              className="w-full mt-2 px-2 py-1 text-xs border border-line rounded focus:outline-none focus:ring-1 focus:ring-brand-400"
             />
           )}
         </div>
@@ -178,7 +178,7 @@ function PendienteRow({ pendiente, onRemove, onDescripcionChange }) {
           <button
             type="button"
             onClick={onRemove}
-            className="text-gray-400 hover:text-red-600 transition flex-shrink-0"
+            className="text-ink-500 hover:text-red-600 transition flex-shrink-0"
             aria-label="Quitar"
           >
             <X size={16} />
@@ -220,7 +220,7 @@ export function FileUploadCompact({ onUpload, disabled = false, label = 'Adjunta
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={busy || disabled}
-        className="flex items-center gap-2 px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-60"
+        className="flex items-center gap-2 px-3 py-1.5 text-sm bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition disabled:opacity-60"
       >
         <Paperclip size={14} /> {busy ? 'Subiendo...' : label}
       </button>

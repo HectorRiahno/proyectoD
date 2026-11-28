@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { ShieldCheck, Plus, Edit, Trash2 } from 'lucide-react';
 import { useReporteAuditoria } from '../../../../hooks';
 import {
-  KpiCardPro, FiltroFechas, rangoUltimos30, ErrorBanner, LoadingState,
+  TableShell,
+  KpiCardPro, Toolbar, FilterSelect, FiltroFechas, rangoUltimos30, ErrorBanner, LoadingState,
   ExportButton, Select,
 } from '../../../../shared/components/ui';
 import { LineChartPro, BarChartPro, PALETTE } from '../../../../shared/components/charts';
@@ -60,23 +61,22 @@ export default function ReporteAuditoria() {
     <div className="space-y-6">
       <ErrorBanner msg={error} onRetry={() => reload()} />
 
-      <div className="bg-white rounded-xl shadow-md p-4 border border-gray-100 space-y-3">
-        <div className="flex items-end justify-between flex-wrap gap-3">
-          <FiltroFechas desde={desde} hasta={hasta}
-            onChange={(d, h) => { setDesde(d); setHasta(h); }} />
-          <ExportButton onPdf={onPdf} onExcel={onExcel} disabled={!data || loading} />
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t border-gray-100">
-          <Select label="Tabla" value={tabla} onChange={(e) => setTabla(e.target.value)}>
+      <Toolbar filters={(
+        <div className="flex flex-wrap gap-3">
+          <FilterSelect showLabel label="Tabla" value={tabla} onChange={(e) => setTabla(e.target.value)}>
             <option value="">Todas las tablas</option>
             {TABLAS.filter(Boolean).map(t => <option key={t} value={t}>{t}</option>)}
-          </Select>
-          <Select label="Operación" value={op} onChange={(e) => setOp(e.target.value)}>
+          </FilterSelect>
+          <FilterSelect showLabel label="Operación" value={op} onChange={(e) => setOp(e.target.value)}>
             <option value="">Todas las operaciones</option>
             {OPS.filter(Boolean).map(o => <option key={o} value={o}>{o}</option>)}
-          </Select>
+          </FilterSelect>
         </div>
-      </div>
+      )}>
+        <FiltroFechas desde={desde} hasta={hasta}
+          onChange={(d, h) => { setDesde(d); setHasta(h); }} />
+        <ExportButton onPdf={onPdf} onExcel={onExcel} disabled={!data || loading} />
+      </Toolbar>
 
       {loading && !data ? <LoadingState mensaje="Cargando reporte..." /> : (
         <>
@@ -92,11 +92,11 @@ export default function ReporteAuditoria() {
           </div>
 
           {/* Eventos por día */}
-          <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5">
-            <h3 className="font-bold text-gray-900 mb-1">Eventos por día</h3>
-            <p className="text-xs text-gray-500 mb-4">Operaciones registradas en el período</p>
+          <div className="bg-white rounded-xl shadow-md border border-line p-5">
+            <h3 className="font-bold text-ink-900 mb-1">Eventos por día</h3>
+            <p className="text-xs text-ink-500 mb-4">Operaciones registradas en el período</p>
             {porDia.length === 0
-              ? <p className="text-sm text-gray-400 py-12 text-center">Sin eventos</p>
+              ? <p className="text-sm text-ink-500 py-12 text-center">Sin eventos</p>
               : <LineChartPro data={porDia} xKey="label" height={280}
                   lines={[
                     { key: 'insertados',  color: PALETTE.emerald, label: 'Insertados' },
@@ -107,11 +107,11 @@ export default function ReporteAuditoria() {
           </div>
 
           {/* Top tablas */}
-          <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5">
-            <h3 className="font-bold text-gray-900 mb-1">Eventos por tabla (top 10)</h3>
-            <p className="text-xs text-gray-500 mb-4">Las tablas más activas</p>
+          <div className="bg-white rounded-xl shadow-md border border-line p-5">
+            <h3 className="font-bold text-ink-900 mb-1">Eventos por tabla (top 10)</h3>
+            <p className="text-xs text-ink-500 mb-4">Las tablas más activas</p>
             {porTabla.length === 0
-              ? <p className="text-sm text-gray-400 py-12 text-center">Sin datos</p>
+              ? <p className="text-sm text-ink-500 py-12 text-center">Sin datos</p>
               : <BarChartPro data={porTabla} xKey="tabla"
                   bars={[
                     { key: 'insertados',  color: PALETTE.emerald, label: 'Insertados' },
@@ -122,9 +122,9 @@ export default function ReporteAuditoria() {
           </div>
 
           {/* Top actores */}
-          <div className="bg-white rounded-xl shadow-md border border-gray-100 p-5">
-            <h3 className="font-bold text-gray-900 mb-3">Top actores</h3>
-            <TablaActores items={data?.por_actor ?? []} />
+          <div className="bg-white rounded-xl shadow-md border border-line p-5">
+            <h3 className="font-bold text-ink-900 mb-3">Top actores</h3>
+            <TablaActores items={data?.por_actor ?? []} resetKey={JSON.stringify([desde, hasta, tabla, op])} />
           </div>
         </>
       )}
@@ -132,28 +132,30 @@ export default function ReporteAuditoria() {
   );
 }
 
-function TablaActores({ items }) {
-  if (items.length === 0) return <p className="text-sm text-gray-400 text-center py-6">Sin datos</p>;
+function TablaActores({ items, resetKey }) {
+  if (items.length === 0) return <p className="text-sm text-ink-500 text-center py-6">Sin datos</p>;
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead className="bg-gray-50 border-b border-gray-200">
-          <tr>
-            <th className="px-3 py-2 text-left font-semibold text-gray-600">Actor</th>
-            <th className="px-3 py-2 text-left font-semibold text-gray-600">Rol</th>
-            <th className="px-3 py-2 text-right font-semibold text-gray-600">Eventos</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-gray-100">
-          {items.map((a, i) => (
-            <tr key={i} className="hover:bg-slate-50 transition">
-              <td className="px-3 py-2 font-semibold text-gray-900">{a.actor}</td>
-              <td className="px-3 py-2 text-xs text-purple-600">{a.actor_rol ?? '—'}</td>
-              <td className="px-3 py-2 text-right font-mono font-bold">{fmtNumber(a.total)}</td>
+    <TableShell rows={items} label="actores" resetKey={resetKey} framed={false} tableClassName="text-sm">
+      {(pageRows) => (
+        <>
+          <thead className="bg-surface border-b border-line">
+            <tr>
+              <th className="px-3 py-2 text-left font-semibold text-ink-500">Actor</th>
+              <th className="px-3 py-2 text-left font-semibold text-ink-500">Rol</th>
+              <th className="px-3 py-2 text-right font-semibold text-ink-500">Eventos</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {pageRows.map((a, i) => (
+              <tr key={i} className="hover:bg-surface transition">
+                <td className="px-3 py-2 font-semibold text-ink-900">{a.actor}</td>
+                <td className="px-3 py-2 text-xs text-brand-800">{a.actor_rol ?? '—'}</td>
+                <td className="px-3 py-2 text-right font-mono font-bold">{fmtNumber(a.total)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </>
+      )}
+    </TableShell>
   );
 }

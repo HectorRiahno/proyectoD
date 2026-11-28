@@ -46,10 +46,10 @@ function Home() {
   return (
     <div className="space-y-6">
       <PageHero
-        eyebrow="Panel de administración"
-        title={<>{greeting}, <span className="text-ink-700 font-normal">{userName}.</span></>}
+        tone="dark"
+        title={<>{greeting}, <span className="text-white/90 font-normal">{userName}.</span></>}
         subtitle={today}
-        side={<LiveTimeBadge />}
+        side={<LiveTimeBadge tone="dark" />}
       />
 
       <ErrorBlock message={error} />
@@ -88,8 +88,8 @@ function Home() {
                   <ListRow
                     onClick={() => navigate('/dashboard/citas')}
                     leading={
-                      <div className="flex flex-col items-center justify-center w-12 h-12 rounded-lg bg-surface border border-line text-ink-700">
-                        <span className="text-[10px] uppercase tracking-wide text-ink-500 leading-none">
+                      <div className="flex flex-col items-center justify-center w-12 h-12 rounded-lg bg-brand-50 border border-brand-100 text-brand-700">
+                        <span className="text-[10px] uppercase tracking-wide leading-none">
                           {c.fecha?.slice(5, 10) ?? '—'}
                         </span>
                         <span className="text-[12.5px] font-semibold tabular-nums leading-none mt-1">
@@ -100,7 +100,7 @@ function Home() {
                     title={c.paciente_nombre ?? '—'}
                     subtitle={
                       <span className="inline-flex items-center gap-1.5">
-                        <Clock size={11} strokeWidth={1.75} className="text-ink-300" />
+                        <Clock size={11} strokeWidth={1.75} className="text-ink-500" />
                         {c.medico_nombre ?? 'Sin médico'}
                       </span>
                     }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock, CalendarDays, Info } from 'lucide-react';
+import { CalendarDays, Info } from 'lucide-react';
 import { useMiHorarioMedico } from '../../../hooks';
 import {
   PageHeader, KPI, ErrorBanner, EmptyState, LoadingState,
@@ -42,11 +42,8 @@ export default function MiHorario() {
       <PageHeader
         titulo="Mi horario"
         descripcion="Franjas de atención que te asignó la administración"
-        eyebrow="Horario"
-        icon={<Clock size={11} strokeWidth={2.25} />}
-        variant="teal"
       >
-        <KPI label="Días de atención" value={loading ? '···' : diasAtencion} color="text-teal-700" />
+        <KPI label="Días de atención" value={loading ? '···' : diasAtencion} color="text-accent-700" />
         <KPI label="Horas / semana"   value={loading ? '···' : fmtDuracion(minutosSemana)} />
       </PageHeader>
 
@@ -71,20 +68,20 @@ export default function MiHorario() {
                   key={dia}
                   className={[
                     'rounded-2xl border bg-white p-4 shadow-[0_1px_2px_rgba(11,18,32,0.04)]',
-                    esHoy ? 'border-teal-300 ring-4 ring-teal-500/10' : 'border-line',
+                    esHoy ? 'border-accent-300 ring-4 ring-accent-500/10' : 'border-line',
                   ].join(' ')}
                 >
                   <header className="flex items-center justify-between gap-2 mb-3">
                     <h2 className="text-[14px] font-semibold tracking-tight text-ink-900">{dia}</h2>
                     {esHoy && (
-                      <span className="text-[10.5px] uppercase tracking-[0.10em] font-medium text-teal-700 bg-teal-50 border border-teal-100 rounded-md px-1.5 py-0.5">
+                      <span className="text-[10.5px] uppercase tracking-[0.10em] font-medium text-accent-700 bg-accent-50 border border-accent-100 rounded-md px-1.5 py-0.5">
                         Hoy
                       </span>
                     )}
                   </header>
 
                   {franjas.length === 0 ? (
-                    <p className="text-[12.5px] text-ink-300">Sin atención</p>
+                    <p className="text-[12.5px] text-ink-500">Sin atención</p>
                   ) : (
                     <ul className="space-y-2">
                       {franjas.map(h => {
@@ -94,10 +91,10 @@ export default function MiHorario() {
                             key={h.id_horario}
                             className={[
                               'rounded-lg border px-3 py-2',
-                              pausada ? 'bg-surface border-line' : 'bg-teal-50/60 border-teal-100',
+                              pausada ? 'bg-surface border-line' : 'bg-accent-50/60 border-accent-100',
                             ].join(' ')}
                           >
-                            <p className={`text-[13px] font-mono font-medium tabular-nums ${pausada ? 'text-ink-500 line-through' : 'text-teal-900'}`}>
+                            <p className={`text-[13px] font-mono font-medium tabular-nums ${pausada ? 'text-ink-500 line-through' : 'text-accent-900'}`}>
                               {fmtTime(h.hora_inicio)} – {fmtTime(h.hora_fin)}
                             </p>
                             <p className="text-[11px] text-ink-500 mt-0.5">

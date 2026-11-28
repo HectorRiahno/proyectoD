@@ -22,9 +22,9 @@ export default function Documentos() {
   ];
 
   const TONES = {
-    sky:     { tint: 'bg-sky-50',     border: 'border-sky-100',     text: 'text-sky-700',     link: 'text-sky-700' },
+    sky:     { tint: 'bg-brand-50',     border: 'border-brand-100',     text: 'text-brand-700',     link: 'text-brand-700' },
     emerald: { tint: 'bg-emerald-50', border: 'border-emerald-100', text: 'text-emerald-700', link: 'text-emerald-700' },
-    indigo:  { tint: 'bg-indigo-50',  border: 'border-indigo-100',  text: 'text-indigo-700',  link: 'text-indigo-700' },
+    indigo:  { tint: 'bg-brand-50',  border: 'border-brand-100',  text: 'text-brand-800',  link: 'text-brand-800' },
   };
 
   return (
@@ -32,9 +32,6 @@ export default function Documentos() {
       <PageHeader
         titulo="Mis documentos"
         descripcion="Accede a toda tu información médica"
-        eyebrow="Documentos"
-        icon={<FileText size={11} strokeWidth={2.25} />}
-        variant="sky"
       />
 
       <ErrorBanner msg={error} />
@@ -76,11 +73,11 @@ export default function Documentos() {
         </div>
       )}
 
-      <div className="flex items-start gap-3 rounded-2xl border border-sky-100 bg-sky-50/60 p-5">
-        <span className="inline-flex w-9 h-9 items-center justify-center rounded-lg bg-sky-100 text-sky-700 flex-shrink-0">
+      <div className="flex items-start gap-3 rounded-2xl border border-brand-100 bg-brand-50/60 p-5">
+        <span className="inline-flex w-9 h-9 items-center justify-center rounded-lg bg-brand-100 text-brand-700 flex-shrink-0">
           <AlertCircle size={16} strokeWidth={1.75} />
         </span>
-        <div className="text-[13px] text-sky-900">
+        <div className="text-[13px] text-brand-900">
           <p className="font-medium mb-1">Sobre tus documentos médicos</p>
           <p>
             Toda tu información médica está protegida y solo es accesible para ti y el personal médico autorizado.

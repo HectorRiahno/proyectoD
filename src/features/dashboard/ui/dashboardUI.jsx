@@ -9,29 +9,18 @@ import { ArrowRight, AlertCircle } from 'lucide-react';
 
 /* ─────────────────────────── PageHero ─────────────────────────── */
 /** Header de página con saludo + fecha + reloj/status, sin gradientes. */
-export function PageHero({ eyebrow, title, subtitle, side, accent = 'brand' }) {
+export function PageHero({ title, subtitle, side, tone = 'light' }) {
+  const dark = tone === 'dark';
+
   return (
-    <header className="relative overflow-hidden rounded-2xl border border-line bg-white px-5 sm:px-7 py-5 sm:py-7 shadow-[0_1px_2px_rgba(11,18,32,0.04)]">
-      {/* Mancha de color sutil, no banner */}
-      <div
-        aria-hidden
-        className="absolute -top-24 -right-20 w-[320px] h-[320px] rounded-full blur-3xl opacity-60"
-        style={{ background: accent === 'accent'
-          ? 'radial-gradient(circle, rgba(110,231,215,0.30), transparent 65%)'
-          : 'radial-gradient(circle, rgba(46,95,230,0.18), transparent 65%)' }}
-      />
+    <header className={`relative overflow-hidden rounded-2xl border px-5 sm:px-7 py-5 sm:py-7 shadow-[0_1px_2px_rgba(11,18,32,0.04)] ${dark ? 'border-brand-900 bg-brand-900 text-white' : 'border-line bg-white text-ink-900'}`}>
       <div className="relative flex flex-wrap items-start justify-between gap-4 sm:gap-6">
         <div className="min-w-0">
-          {eyebrow && (
-            <p className="text-[10.5px] uppercase tracking-[0.16em] font-medium text-ink-500">
-              {eyebrow}
-            </p>
-          )}
-          <h1 className="mt-1.5 text-[22px] sm:text-[28px] leading-[1.15] font-semibold tracking-[-0.022em] text-ink-900">
+          <h1 className="text-[22px] sm:text-[28px] leading-[1.15] font-semibold tracking-[-0.022em]">
             {title}
           </h1>
           {subtitle && (
-            <p className="mt-1.5 text-[12.5px] sm:text-[13.5px] text-ink-500 capitalize">{subtitle}</p>
+            <p className={`mt-1.5 text-[12.5px] sm:text-[13.5px] capitalize ${dark ? 'text-white/80' : 'text-ink-500'}`}>{subtitle}</p>
           )}
         </div>
         {side}
@@ -41,7 +30,8 @@ export function PageHero({ eyebrow, title, subtitle, side, accent = 'brand' }) {
 }
 
 /* ──────────────────────── Live time + status ──────────────────────── */
-export function LiveTimeBadge({ status = 'Sistema activo' }) {
+export function LiveTimeBadge({ status = 'Sistema activo', tone = 'light' }) {
+  const dark = tone === 'dark';
   const [time, setTime] = React.useState(() =>
     new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
   );
@@ -53,16 +43,16 @@ export function LiveTimeBadge({ status = 'Sistema activo' }) {
   }, []);
 
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-line bg-surface/60 px-3 py-2">
-      <span className="inline-flex items-center gap-1.5 text-[11px] text-ink-500">
+    <div className={`flex items-center gap-3 rounded-xl border px-3 py-2 ${dark ? 'border-white/20 bg-white/10 text-white' : 'border-line bg-surface/60 text-ink-900'}`}>
+      <span className={`inline-flex items-center gap-1.5 text-[11px] ${dark ? 'text-white/85' : 'text-ink-500'}`}>
         <span className="relative flex w-1.5 h-1.5">
-          <span className="absolute inset-0 rounded-full bg-emerald-500/60 motion-safe:animate-ping" />
-          <span className="relative w-1.5 h-1.5 rounded-full bg-emerald-500" />
+          <span className={`absolute inset-0 rounded-full motion-safe:animate-ping ${dark ? 'bg-accent-300/60' : 'bg-emerald-500/60'}`} />
+          <span className={`relative w-1.5 h-1.5 rounded-full ${dark ? 'bg-accent-300' : 'bg-emerald-500'}`} />
         </span>
         {status}
       </span>
-      <span className="h-3.5 w-px bg-line" />
-      <span className="text-[13.5px] font-medium text-ink-900 tabular-nums">{time}</span>
+      <span className={`h-3.5 w-px ${dark ? 'bg-white/25' : 'bg-line'}`} />
+      <span className="text-[13.5px] font-medium tabular-nums">{time}</span>
     </div>
   );
 }
@@ -93,7 +83,7 @@ export function StatCard({ label, value, sub, icon: Icon, onClick, loading, acce
         <span className={[
           'inline-flex w-9 h-9 items-center justify-center rounded-lg border',
           accent === 'accent'
-            ? 'bg-accent-500/8 border-accent-500/20 text-accent-500'
+            ? 'bg-accent-500/8 border-accent-500/20 text-accent-700'
             : 'bg-brand-50 border-brand-100 text-brand-700',
         ].join(' ')}>
           {Icon && <Icon size={17} strokeWidth={1.75} />}
@@ -102,7 +92,7 @@ export function StatCard({ label, value, sub, icon: Icon, onClick, loading, acce
           <ArrowRight
             size={15}
             strokeWidth={1.75}
-            className="text-ink-300 group-hover:text-ink-700 group-hover:translate-x-0.5 transition-all"
+            className="text-ink-500 group-hover:text-ink-700 group-hover:translate-x-0.5 transition-all"
           />
         )}
       </div>
@@ -173,7 +163,7 @@ export function EmptyState({ icon: Icon, title, hint }) {
     <div className="text-center py-10 px-4">
       {Icon && (
         <span className="inline-flex w-10 h-10 items-center justify-center rounded-xl bg-surface border border-line">
-          <Icon size={18} strokeWidth={1.75} className="text-ink-300" />
+          <Icon size={18} strokeWidth={1.75} className="text-ink-500" />
         </span>
       )}
       <p className="mt-3 text-[13.5px] font-medium text-ink-700">{title}</p>
@@ -214,21 +204,21 @@ export function ActionList({ items }) {
         <li key={i}>
           <button
             onClick={onClick}
-            className="group w-full flex items-center gap-4 py-3 text-left first:pt-0 last:pb-0"
+            className={`group w-full flex items-center gap-4 rounded-lg px-3 py-3 text-left transition-colors ${primary ? 'bg-brand-700 text-white hover:bg-brand-800' : 'hover:bg-brand-50'}`}
           >
             <span className={[
               'inline-flex w-9 h-9 items-center justify-center rounded-lg border transition-colors',
               primary
-                ? 'bg-ink-900 border-ink-900 text-white shadow-[0_4px_14px_-6px_rgba(11,18,32,0.45)]'
-                : 'bg-white border-line text-ink-700 group-hover:border-ink-100 group-hover:bg-surface',
+                ? 'bg-white/10 border-white/20 text-white'
+                : 'bg-brand-50 border-brand-100 text-brand-700',
             ].join(' ')}>
               {Icon && <Icon size={16} strokeWidth={1.75} />}
             </span>
             <div className="flex-1 min-w-0">
-              <p className="text-[13.5px] font-medium text-ink-900">{label}</p>
-              {desc && <p className="text-[12px] text-ink-500 mt-0.5">{desc}</p>}
+              <p className={`text-[13.5px] font-medium ${primary ? 'text-white' : 'text-ink-900'}`}>{label}</p>
+              {desc && <p className={`text-[12px] mt-0.5 ${primary ? 'text-white/85' : 'text-ink-500'}`}>{desc}</p>}
             </div>
-            <ArrowRight size={14} strokeWidth={1.75} className="text-ink-300 group-hover:text-ink-700 group-hover:translate-x-0.5 transition-all" />
+            <ArrowRight size={14} strokeWidth={1.75} className={`shrink-0 group-hover:translate-x-0.5 transition-all ${primary ? 'text-white/80' : 'text-ink-500 group-hover:text-brand-700'}`} />
           </button>
         </li>
       ))}

@@ -7,7 +7,7 @@ import React from 'react';
 
 const BASE_INPUT =
   'w-full px-3.5 py-2.5 text-[13.5px] bg-white border border-line rounded-xl text-ink-900 ' +
-  'placeholder:text-ink-300 transition-all duration-150 ' +
+  'placeholder:text-ink-500 transition-all duration-150 ' +
   'focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 ' +
   'disabled:bg-surface disabled:cursor-not-allowed disabled:text-ink-500';
 
@@ -46,10 +46,10 @@ export function Textarea({
         required={required} placeholder={placeholder}
         className={[
           'w-full px-3.5 py-2.5 text-[13.5px] rounded-xl resize-none transition-all duration-150',
-          'placeholder:text-ink-300 text-ink-900',
+          'placeholder:text-ink-500 text-ink-900',
           'focus:outline-none focus:ring-4',
           highlight
-            ? 'bg-emerald-50/50 border border-emerald-200 focus:border-emerald-500 focus:ring-emerald-500/10'
+            ? 'bg-emerald-50/50 border border-emerald-200 focus:border-brand-500 focus:ring-brand-500/10'
             : 'bg-white border border-line focus:border-brand-500 focus:ring-brand-500/10',
         ].join(' ')}
       />

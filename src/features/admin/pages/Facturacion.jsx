@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   Receipt, Search, Edit, Eye, Trash2, AlertCircle, Loader2,
-  Filter, RefreshCw, FileText, CheckCircle, XCircle, DollarSign,
+  RefreshCw, FileText, CheckCircle, XCircle, DollarSign,
   Send, Ban, Percent, Download,
   PlusCircle, MinusCircle,
 } from 'lucide-react';
@@ -10,13 +10,13 @@ import { useAuth, useFacturas } from '../../../hooks';
 import {
   Modal, PageHeader, KPI, Campo, CampoReadOnly, ErrorBox, ErrorBanner,
   SuccessBanner, SearchBar, LoadingRow, EmptyRow, EstadoBadge,
-  Toolbar, TableShell, Thead, Tbody, Tr, IconButton, ActionGroup,
+  Toolbar, TabPills, FilterButton, FilterDate, TableShell, Thead, Tbody, Tr, IconButton, ActionGroup,
 } from '../../../shared/components/ui';
 
 // ─── Constantes ────────────────────────────────────────────────────────────────
 const ESTADOS = [
-  { v: 'todas',     l: 'Todas',     bg: 'bg-gray-100 text-gray-700' },
-  { v: 'borrador',  l: 'Borradores', bg: 'bg-gray-200 text-gray-700 border-gray-300', icon: FileText },
+  { v: 'todas',     l: 'Todas',     bg: 'bg-line text-ink-700' },
+  { v: 'borrador',  l: 'Borradores', bg: 'bg-ink-100 text-ink-700 border-ink-100', icon: FileText },
   { v: 'pendiente', l: 'Pendientes', bg: 'bg-amber-100 text-amber-700 border-amber-200', icon: AlertCircle },
   { v: 'pagada',    l: 'Pagadas',    bg: 'bg-green-100 text-green-700 border-green-200', icon: CheckCircle },
   { v: 'anulada',   l: 'Anuladas',   bg: 'bg-red-100 text-red-700 border-red-200', icon: Ban },
@@ -119,9 +119,6 @@ export default function Facturacion() {
       <PageHeader
         titulo="Facturación"
         descripcion="Gestión de facturas y cobros"
-        eyebrow="Facturación"
-        icon={<Receipt size={11} strokeWidth={2.25} />}
-        variant="sky"
       >
         <KPI label="Total"       value={loading ? '···' : kpis.total} />
         <KPI label="Pendientes"  value={loading ? '···' : kpis.pendientes} color="text-amber-700" />
@@ -133,119 +130,103 @@ export default function Facturacion() {
       <ErrorBanner msg={error} onDismiss={() => setError('')} />
       <SuccessBanner msg={okMsg} />
 
-      <Toolbar>
-        <div className="flex items-center gap-1.5 text-[12px] uppercase tracking-[0.10em] font-medium text-ink-500 mr-1">
-          <Filter size={12} strokeWidth={2} /> Filtros
-        </div>
+      <Toolbar filters={(
+        <TabPills
+          label="Estado de la factura"
+          value={filtroEstado}
+          onChange={setFiltroEstado}
+          options={ESTADOS.map(({ v, l }) => ({
+            value: v,
+            label: l,
+            count: v === 'todas' ? facturas.length : facturas.filter(f => f.estado === v).length,
+          }))}
+        />
+      )}>
         <SearchBar
-          className="min-w-[240px]"
           value={search}
           onChange={setSearch}
           placeholder="Buscar por número, paciente, documento o médico…"
         />
-        <input type="date" value={fechaDesde} onChange={e => setFechaDesde(e.target.value)}
-          className="px-3.5 py-2.5 text-[13.5px] bg-white border border-line rounded-xl text-ink-900 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all"
-          title="Desde" />
-        <input type="date" value={fechaHasta} onChange={e => setFechaHasta(e.target.value)}
-          className="px-3.5 py-2.5 text-[13.5px] bg-white border border-line rounded-xl text-ink-900 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all"
-          title="Hasta" />
-        <div className="flex-1" />
-        <button onClick={() => cargar()}
-          className="inline-flex items-center gap-1.5 px-3 py-2 text-[12.5px] font-medium text-ink-700 border border-line rounded-lg hover:bg-surface hover:border-ink-100 transition-colors">
+        <div className="flex flex-wrap gap-2">
+          <FilterDate label="Desde" value={fechaDesde} onChange={e => setFechaDesde(e.target.value)} />
+          <FilterDate label="Hasta" value={fechaHasta} onChange={e => setFechaHasta(e.target.value)} />
+        </div>
+        <FilterButton onClick={() => cargar()}>
           <RefreshCw size={13} strokeWidth={1.75} /> Recargar
-        </button>
+        </FilterButton>
       </Toolbar>
 
-      {/* Tabs estado */}
-      <div className="flex flex-wrap gap-1.5">
-        {ESTADOS.map(e => {
-          const active = filtroEstado === e.v;
-          const n = e.v === 'todas' ? facturas.length : facturas.filter(f => f.estado === e.v).length;
-          return (
-            <button
-              key={e.v}
-              onClick={() => setFiltroEstado(e.v)}
-              className={[
-                'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12.5px] font-medium transition-all duration-150',
-                active
-                  ? 'bg-sky-600 text-white shadow-[0_4px_14px_-6px_rgba(11,18,32,0.35)]'
-                  : 'bg-surface text-ink-700 hover:bg-ink-100/40 border border-line',
-              ].join(' ')}
-            >
-              {e.l}
-              <span className={active ? 'text-white/70' : 'text-ink-500'}>({n})</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <TableShell>
-        <Thead columnas={[
-          'Número', 'Estado', 'Fecha', 'Paciente', 'Médico',
-          { label: 'Total',    align: 'right' },
-          { label: 'Acciones', align: 'center' },
-        ]} />
-        <Tbody>
-          {loading ? (
-            <LoadingRow colSpan={7} mensaje="Cargando facturas…" />
-          ) : filtered.length === 0 ? (
-            <EmptyRow colSpan={7} icon={Receipt} mensaje="No hay facturas que coincidan" />
-          ) : filtered.map(f => (
-            <Tr key={f.id_factura}>
-              <td className="px-5 py-3.5">
-                {f.numero_factura ? (
-                  <span className="font-mono font-medium text-[13px] text-ink-900">{f.numero_factura}</span>
-                ) : (
-                  <span className="text-[11.5px] text-ink-300 italic">Sin emitir</span>
-                )}
-              </td>
-              <td className="px-5 py-3.5">
-                <EstadoBadge type="factura" estado={f.estado} withIcon />
-              </td>
-              <td className="px-5 py-3.5 text-[12px] text-ink-700 whitespace-nowrap tabular-nums">
-                {f.fecha_emision?.slice(0, 10) ?? <span className="text-ink-300">—</span>}
-              </td>
-              <td className="px-5 py-3.5">
-                <p className="text-[13px] font-medium text-ink-900 truncate max-w-[180px]">{f.paciente_nombre ?? '—'}</p>
-                <p className="text-[11.5px] text-ink-500 font-mono">{f.paciente_documento}</p>
-              </td>
-              <td className="px-5 py-3.5 text-[13px] text-ink-700 truncate max-w-[160px]">
-                Dr(a). {f.medico_nombre ?? '—'}
-              </td>
-              <td className="px-5 py-3.5 text-right">
-                <span className="font-mono text-[13.5px] font-semibold text-ink-900">{fmtMoney(f.total)}</span>
-                {f.items_count > 0 && (
-                  <p className="text-[11px] text-ink-500">{f.items_count} {f.items_count === 1 ? 'línea' : 'líneas'}</p>
-                )}
-              </td>
-              <td className="px-5 py-3.5">
-                <ActionGroup>
-                  <IconButton icon={Eye} tone="brand" title="Ver" onClick={() => setDetalle(f)} />
-                  {f.estado !== 'borrador' && (
-                    <IconButton
-                      icon={descargandoId === f.id_factura ? Loader2 : Download}
-                      tone="sky"
-                      title="Descargar PDF"
-                      onClick={() => descargarPdf(f)}
-                      disabled={descargandoId === f.id_factura}
-                      className={descargandoId === f.id_factura ? '[&_svg]:animate-spin' : ''}
-                    />
-                  )}
-                  {f.estado === 'borrador' && (
-                    <IconButton icon={Edit} tone="indigo" title="Editar borrador" onClick={() => setEditando(f)} />
-                  )}
-                  {f.estado === 'pendiente' && (
-                    <IconButton icon={DollarSign} tone="emerald" title="Marcar como pagada" onClick={() => setPagando(f)} />
-                  )}
-                  {['pendiente', 'pagada'].includes(f.estado) && (
-                    <IconButton icon={Ban} tone="amber" title="Anular" onClick={() => setAnulando(f)} />
-                  )}
-                  <IconButton icon={Trash2} tone="red" title="Enviar a papelera" onClick={() => setEliminando(f)} />
-                </ActionGroup>
-              </td>
-            </Tr>
-          ))}
-        </Tbody>
+      <TableShell rows={filtered} label="facturas" resetKey={JSON.stringify([search, filtroEstado, fechaDesde, fechaHasta])}>
+        {(pageRows) => (
+          <>
+            <Thead columnas={[
+              'Número', 'Estado', 'Fecha', 'Paciente', 'Médico',
+              { label: 'Total',    align: 'right' },
+              { label: 'Acciones', align: 'center' },
+            ]} />
+            <Tbody>
+              {loading ? (
+                <LoadingRow colSpan={7} mensaje="Cargando facturas…" />
+              ) : filtered.length === 0 ? (
+                <EmptyRow colSpan={7} icon={Receipt} mensaje="No hay facturas que coincidan" />
+              ) : pageRows.map(f => (
+                <Tr key={f.id_factura}>
+                  <td className="px-5 py-3.5">
+                    {f.numero_factura ? (
+                      <span className="font-mono font-medium text-[13px] text-ink-900">{f.numero_factura}</span>
+                    ) : (
+                      <span className="text-[11.5px] text-ink-500 italic">Sin emitir</span>
+                    )}
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <EstadoBadge type="factura" estado={f.estado} withIcon />
+                  </td>
+                  <td className="px-5 py-3.5 text-[12px] text-ink-700 whitespace-nowrap tabular-nums">
+                    {f.fecha_emision?.slice(0, 10) ?? <span className="text-ink-300">—</span>}
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <p className="text-[13px] font-medium text-ink-900 truncate max-w-[180px]">{f.paciente_nombre ?? '—'}</p>
+                    <p className="text-[11.5px] text-ink-500 font-mono">{f.paciente_documento}</p>
+                  </td>
+                  <td className="px-5 py-3.5 text-[13px] text-ink-700 truncate max-w-[160px]">
+                    Dr(a). {f.medico_nombre ?? '—'}
+                  </td>
+                  <td className="px-5 py-3.5 text-right">
+                    <span className="font-mono text-[13.5px] font-semibold text-ink-900">{fmtMoney(f.total)}</span>
+                    {f.items_count > 0 && (
+                      <p className="text-[11px] text-ink-500">{f.items_count} {f.items_count === 1 ? 'línea' : 'líneas'}</p>
+                    )}
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <ActionGroup>
+                      <IconButton icon={Eye} tone="brand" title="Ver" onClick={() => setDetalle(f)} />
+                      {f.estado !== 'borrador' && (
+                        <IconButton
+                          icon={descargandoId === f.id_factura ? Loader2 : Download}
+                          tone="sky"
+                          title="Descargar PDF"
+                          onClick={() => descargarPdf(f)}
+                          disabled={descargandoId === f.id_factura}
+                          className={descargandoId === f.id_factura ? '[&_svg]:animate-spin' : ''}
+                        />
+                      )}
+                      {f.estado === 'borrador' && (
+                        <IconButton icon={Edit} tone="indigo" title="Editar borrador" onClick={() => setEditando(f)} />
+                      )}
+                      {f.estado === 'pendiente' && (
+                        <IconButton icon={DollarSign} tone="emerald" title="Marcar como pagada" onClick={() => setPagando(f)} />
+                      )}
+                      {['pendiente', 'pagada'].includes(f.estado) && (
+                        <IconButton icon={Ban} tone="amber" title="Anular" onClick={() => setAnulando(f)} />
+                      )}
+                      <IconButton icon={Trash2} tone="red" title="Enviar a papelera" onClick={() => setEliminando(f)} />
+                    </ActionGroup>
+                  </td>
+                </Tr>
+              ))}
+            </Tbody>
+          </>
+        )}
       </TableShell>
 
       {detalle  && (
@@ -310,38 +291,42 @@ function ModalDetalle({ factura, onClose, onDescargar, descargando }) {
         </div>
 
         {/* Items */}
-        <div className="bg-gray-50 rounded-xl border border-gray-200 overflow-hidden">
-          <div className="px-4 py-2 bg-gray-100 text-xs font-bold text-gray-700 uppercase">
+        <div className="bg-surface rounded-xl border border-line overflow-hidden">
+          <div className="px-4 py-2 bg-line text-xs font-bold text-ink-700 uppercase">
             Detalle de líneas ({items.length})
           </div>
           {loading ? (
-            <div className="p-6 text-center text-gray-400"><Loader2 size={20} className="animate-spin mx-auto" /></div>
+            <div className="p-6 text-center text-ink-500"><Loader2 size={20} className="animate-spin mx-auto" /></div>
           ) : items.length === 0 ? (
-            <p className="p-4 text-sm text-gray-400 italic">Sin líneas</p>
+            <p className="p-4 text-sm text-ink-500 italic">Sin líneas</p>
           ) : (
-            <table className="w-full text-sm">
-              <thead className="bg-white border-b border-gray-200">
-                <tr>
-                  <th className="px-3 py-2 text-left text-xs font-bold text-gray-600">Descripción</th>
-                  <th className="px-3 py-2 text-right text-xs font-bold text-gray-600">Cantidad</th>
-                  <th className="px-3 py-2 text-right text-xs font-bold text-gray-600">Precio unit.</th>
-                  <th className="px-3 py-2 text-right text-xs font-bold text-gray-600">Subtotal</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {items.map(it => (
-                  <tr key={it.id_item}>
-                    <td className="px-3 py-2">
-                      {it.descripcion}
-                      {it.notas && <p className="text-xs text-gray-500 italic">{it.notas}</p>}
-                    </td>
-                    <td className="px-3 py-2 text-right">{Number(it.cantidad)}</td>
-                    <td className="px-3 py-2 text-right font-mono">{fmtMoney(it.precio_unitario)}</td>
-                    <td className="px-3 py-2 text-right font-mono font-semibold">{fmtMoney(it.subtotal)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <TableShell rows={items} label="líneas de factura" framed={false} tableClassName="text-sm">
+              {(pageRows) => (
+                <>
+                  <thead className="bg-white border-b border-line">
+                    <tr>
+                      <th className="px-3 py-2 text-left text-xs font-bold text-ink-500">Descripción</th>
+                      <th className="px-3 py-2 text-right text-xs font-bold text-ink-500">Cantidad</th>
+                      <th className="px-3 py-2 text-right text-xs font-bold text-ink-500">Precio unit.</th>
+                      <th className="px-3 py-2 text-right text-xs font-bold text-ink-500">Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {pageRows.map(it => (
+                      <tr key={it.id_item}>
+                        <td className="px-3 py-2">
+                          {it.descripcion}
+                          {it.notas && <p className="text-xs text-ink-500 italic">{it.notas}</p>}
+                        </td>
+                        <td className="px-3 py-2 text-right">{Number(it.cantidad)}</td>
+                        <td className="px-3 py-2 text-right font-mono">{fmtMoney(it.precio_unitario)}</td>
+                        <td className="px-3 py-2 text-right font-mono font-semibold">{fmtMoney(it.subtotal)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </>
+              )}
+            </TableShell>
           )}
         </div>
 
@@ -349,14 +334,14 @@ function ModalDetalle({ factura, onClose, onDescargar, descargando }) {
         <Totales factura={factura} />
 
         {/* Botones */}
-        <div className="flex gap-3 pt-3 border-t border-gray-200">
+        <div className="flex gap-3 pt-3 border-t border-line">
           <button onClick={onClose}
-            className="flex-1 px-5 py-2.5 border-2 border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 font-semibold">
+            className="flex-1 px-5 py-2.5 border-2 border-ink-100 text-ink-700 rounded-xl hover:bg-surface font-semibold">
             Cerrar
           </button>
           {factura.estado !== 'borrador' && onDescargar && (
             <button onClick={onDescargar} disabled={descargando}
-              className="flex-1 px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl hover:from-blue-700 hover:to-indigo-700 transition font-semibold shadow-lg disabled:opacity-60 flex items-center justify-center gap-2">
+              className="flex-1 px-5 py-2.5 bg-brand-700 text-white rounded-xl hover:bg-brand-800 transition font-semibold shadow-lg disabled:opacity-60 flex items-center justify-center gap-2">
               {descargando ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
               {descargando ? 'Generando...' : 'Descargar PDF'}
             </button>
@@ -482,7 +467,7 @@ function ModalEditarBorrador({ factura: facturaInit, onClose }) {
       onClose={onClose} variant="blue" size="xl">
       <div className="space-y-4">
         {/* Aviso */}
-        <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 flex items-start gap-2 text-sm text-blue-800">
+        <div className="bg-brand-50 border border-brand-200 rounded-xl p-3 flex items-start gap-2 text-sm text-brand-800">
           <FileText size={16} className="flex-shrink-0 mt-0.5" />
           <p>
             Estás editando un <strong>borrador</strong>. Los totales se recalculan
@@ -492,51 +477,55 @@ function ModalEditarBorrador({ factura: facturaInit, onClose }) {
         </div>
 
         {/* Info read-only del paciente/medico */}
-        <div className="grid grid-cols-3 gap-3 p-3 bg-gray-50 rounded-xl text-sm">
+        <div className="grid grid-cols-3 gap-3 p-3 bg-surface rounded-xl text-sm">
           <CampoReadOnly label="Paciente" value={factura.paciente_nombre} />
           <CampoReadOnly label="Médico" value={`Dr(a). ${factura.medico_nombre ?? '—'}`} />
           <CampoReadOnly label="Especialidad" value={factura.medico_especialidad} />
         </div>
 
         {/* Tabla de items editable */}
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-          <div className="bg-gray-50 px-4 py-2 flex items-center justify-between border-b border-gray-200">
-            <h3 className="text-sm font-bold text-gray-700">Líneas ({items.length})</h3>
+        <div className="bg-white rounded-xl border border-line overflow-hidden">
+          <div className="bg-surface px-4 py-2 flex items-center justify-between border-b border-line">
+            <h3 className="text-sm font-bold text-ink-700">Líneas ({items.length})</h3>
             <button onClick={agregarItem}
-              className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800 font-medium">
+              className="flex items-center gap-1 text-sm text-brand-600 hover:text-brand-800 font-medium">
               <PlusCircle size={16} /> Agregar línea
             </button>
           </div>
           {loading ? (
-            <div className="p-6 text-center"><Loader2 size={20} className="animate-spin mx-auto text-blue-600" /></div>
+            <div className="p-6 text-center"><Loader2 size={20} className="animate-spin mx-auto text-brand-600" /></div>
           ) : items.length === 0 ? (
-            <p className="p-4 text-sm text-gray-400 italic text-center">
+            <p className="p-4 text-sm text-ink-500 italic text-center">
               Sin líneas. Agrega una para empezar.
             </p>
           ) : (
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 border-b border-gray-200">
-                <tr>
-                  <th className="px-3 py-2 text-left text-xs font-bold text-gray-600 w-1/2">Descripción</th>
-                  <th className="px-3 py-2 text-right text-xs font-bold text-gray-600">Cantidad</th>
-                  <th className="px-3 py-2 text-right text-xs font-bold text-gray-600">Precio unit.</th>
-                  <th className="px-3 py-2 text-right text-xs font-bold text-gray-600">Subtotal</th>
-                  <th className="w-8"></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {items.map(it => (
-                  <ItemRow key={it.id_item} item={it}
-                    catalogo={catalogo}
-                    onUpdate={(campo, valor) => actualizarItem(it.id_item, campo, valor)}
-                    onUpdateMulti={(updates) => actualizarItemCampos(it.id_item, updates)}
-                    onDelete={() => eliminarItem(it.id_item)} />
-                ))}
-              </tbody>
-            </table>
+            <TableShell rows={items} label="líneas de factura" framed={false} tableClassName="text-sm">
+              {(pageRows) => (
+                <>
+                  <thead className="bg-surface border-b border-line">
+                    <tr>
+                      <th className="px-3 py-2 text-left text-xs font-bold text-ink-500 w-1/2">Descripción</th>
+                      <th className="px-3 py-2 text-right text-xs font-bold text-ink-500">Cantidad</th>
+                      <th className="px-3 py-2 text-right text-xs font-bold text-ink-500">Precio unit.</th>
+                      <th className="px-3 py-2 text-right text-xs font-bold text-ink-500">Subtotal</th>
+                      <th className="w-8"></th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {pageRows.map(it => (
+                      <ItemRow key={it.id_item} item={it}
+                        catalogo={catalogo}
+                        onUpdate={(campo, valor) => actualizarItem(it.id_item, campo, valor)}
+                        onUpdateMulti={(updates) => actualizarItemCampos(it.id_item, updates)}
+                        onDelete={() => eliminarItem(it.id_item)} />
+                    ))}
+                  </tbody>
+                </>
+              )}
+            </TableShell>
           )}
           {catalogo.length > 0 && (
-            <p className="px-4 py-2 text-xs text-gray-500 bg-gray-50 border-t border-gray-200">
+            <p className="px-4 py-2 text-xs text-ink-500 bg-surface border-t border-line">
               Tip: en la descripción escribe o elige una plantilla del catálogo — el precio se autocompleta.
             </p>
           )}
@@ -545,30 +534,30 @@ function ModalEditarBorrador({ factura: facturaInit, onClose }) {
         {/* Descuento + Tasa de impuesto */}
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="text-xs text-gray-500 mb-1 flex items-center gap-1">
+            <label className="text-xs text-ink-500 mb-1 flex items-center gap-1">
               <DollarSign size={12} /> Descuento (monto)
             </label>
             <input type="number" min="0" step="100" defaultValue={factura.descuento ?? 0}
               onBlur={e => guardarCampoFactura('descuento', Number(e.target.value) || 0)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-mono" />
+              className="w-full px-3 py-2 border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm font-mono" />
           </div>
           <div>
-            <label className="text-xs text-gray-500 mb-1 flex items-center gap-1">
+            <label className="text-xs text-ink-500 mb-1 flex items-center gap-1">
               <Percent size={12} /> Tasa de impuesto (0–1; ej. 0.19 = 19%)
             </label>
             <input type="number" min="0" max="1" step="0.01" defaultValue={factura.tasa_impuesto ?? 0}
               onBlur={e => guardarCampoFactura('tasa_impuesto', Number(e.target.value) || 0)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-mono" />
+              className="w-full px-3 py-2 border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm font-mono" />
           </div>
         </div>
 
         {/* Observaciones */}
         <div>
-          <label className="text-xs text-gray-500 mb-1 block">Observaciones</label>
+          <label className="text-xs text-ink-500 mb-1 block">Observaciones</label>
           <textarea rows={2} defaultValue={factura.observaciones ?? ''}
             onBlur={e => guardarCampoFactura('observaciones', e.target.value || null)}
             placeholder="Notas internas o para mostrar al paciente..."
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+            className="w-full px-3 py-2 border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm" />
         </div>
 
         {/* Totales */}
@@ -581,13 +570,13 @@ function ModalEditarBorrador({ factura: facturaInit, onClose }) {
         )}
 
         {/* Botones */}
-        <div className="flex gap-3 pt-3 border-t border-gray-200">
+        <div className="flex gap-3 pt-3 border-t border-line">
           <button onClick={onClose}
-            className="flex-1 px-5 py-2.5 border-2 border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition font-semibold">
+            className="flex-1 px-5 py-2.5 border-2 border-ink-100 text-ink-700 rounded-xl hover:bg-surface transition font-semibold">
             Cerrar (los cambios ya se guardaron)
           </button>
           <button onClick={emitir} disabled={saving || items.length === 0}
-            className="flex-1 px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl hover:from-blue-700 hover:to-indigo-700 transition font-semibold shadow-lg disabled:opacity-60 flex items-center justify-center gap-2">
+            className="flex-1 px-5 py-2.5 bg-brand-700 text-white rounded-xl hover:bg-brand-800 transition font-semibold shadow-lg disabled:opacity-60 flex items-center justify-center gap-2">
             <Send size={16} /> {saving ? 'Emitiendo...' : 'Emitir factura'}
           </button>
         </div>
@@ -680,7 +669,7 @@ function ItemRow({ item, catalogo = [], onUpdate, onUpdateMulti, onDelete }) {
           defaultValue={item.descripcion}
           placeholder="Elige una plantilla o escribe libre…"
           onBlur={handleDescripcionBlur}
-          className="w-full px-2 py-1 border border-transparent hover:border-gray-300 focus:border-blue-500 focus:bg-white rounded text-sm"
+          className="w-full px-2 py-1 border border-transparent hover:border-ink-100 focus:border-brand-500 focus:bg-white rounded text-sm"
         />
         {catalogo.length > 0 && (
           <datalist id={listId}>
@@ -692,23 +681,23 @@ function ItemRow({ item, catalogo = [], onUpdate, onUpdateMulti, onDelete }) {
           </datalist>
         )}
         {plantillaActiva && (
-          <p className="text-[10px] text-blue-700 ml-2 mt-0.5">
+          <p className="text-[10px] text-brand-700 ml-2 mt-0.5">
             Plantilla: {plantillaActiva.nombre}
           </p>
         )}
-        {item.notas && <p className="text-xs text-gray-500 italic ml-2">{item.notas}</p>}
+        {item.notas && <p className="text-xs text-ink-500 italic ml-2">{item.notas}</p>}
       </td>
       <td className="px-3 py-2">
         <input ref={cantRef} type="number" min="0.01" step="0.5" defaultValue={item.cantidad}
           onBlur={e => { const v = Number(e.target.value); if (v !== Number(item.cantidad) && v > 0) onUpdate('cantidad', v); }}
-          className="w-20 px-2 py-1 border border-gray-200 focus:border-blue-500 focus:bg-white rounded text-sm text-right font-mono" />
+          className="w-20 px-2 py-1 border border-line focus:border-brand-500 focus:bg-white rounded text-sm text-right font-mono" />
       </td>
       <td className="px-3 py-2">
         <input ref={precioRef} type="number" min="0" step="100" defaultValue={item.precio_unitario}
           onBlur={e => { const v = Number(e.target.value); if (v !== Number(item.precio_unitario) && v >= 0) onUpdate('precio_unitario', v); }}
-          className="w-28 px-2 py-1 border border-gray-200 focus:border-blue-500 focus:bg-white rounded text-sm text-right font-mono" />
+          className="w-28 px-2 py-1 border border-line focus:border-brand-500 focus:bg-white rounded text-sm text-right font-mono" />
       </td>
-      <td className="px-3 py-2 text-right font-mono font-semibold text-gray-900">
+      <td className="px-3 py-2 text-right font-mono font-semibold text-ink-900">
         {fmtMoney(item.subtotal)}
       </td>
       <td className="px-2 py-2">
@@ -744,7 +733,7 @@ function ModalPagar({ factura, onClose }) {
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-        <div className="bg-gradient-to-r from-green-600 to-green-700 text-white px-6 py-4 flex items-center gap-3">
+        <div className="bg-brand-900 text-white px-6 py-4 flex items-center gap-3">
           <DollarSign size={24} />
           <div>
             <h2 className="text-lg font-bold">Registrar pago</h2>
@@ -752,12 +741,12 @@ function ModalPagar({ factura, onClose }) {
           </div>
         </div>
         <div className="p-6 space-y-4">
-          <div className="p-3 bg-gray-50 border border-gray-200 rounded-xl">
-            <p className="text-xs text-gray-500">Paciente</p>
-            <p className="font-bold text-gray-900">{factura.paciente_nombre}</p>
+          <div className="p-3 bg-surface border border-line rounded-xl">
+            <p className="text-xs text-ink-500">Paciente</p>
+            <p className="font-bold text-ink-900">{factura.paciente_nombre}</p>
             {metodo === 'EPS' ? (
               <div className="mt-2 text-right">
-                <p className="text-xs text-gray-500 line-through font-mono">{fmtMoney(factura.total)}</p>
+                <p className="text-xs text-ink-500 line-through font-mono">{fmtMoney(factura.total)}</p>
                 <p className="text-2xl font-bold text-green-700 font-mono">{fmtMoney(0)}</p>
                 <p className="text-[10px] text-green-700">Cubierto 100% por EPS</p>
               </div>
@@ -766,9 +755,9 @@ function ModalPagar({ factura, onClose }) {
             )}
           </div>
           <div>
-            <label className="text-sm font-medium text-gray-700 mb-2 block">Método de pago *</label>
+            <label className="text-sm font-medium text-ink-700 mb-2 block">Método de pago *</label>
             <select value={metodo} onChange={e => setMetodo(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 bg-white">
+              className="w-full px-3 py-2 border border-ink-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white">
               {METODOS_PAGO.map(m => <option key={m} value={m}>{m}</option>)}
             </select>
             {metodo === 'EPS' && (
@@ -782,9 +771,9 @@ function ModalPagar({ factura, onClose }) {
           )}
           <div className="flex gap-3 pt-2">
             <button onClick={onClose} disabled={saving}
-              className="flex-1 px-5 py-2.5 border-2 border-gray-300 rounded-xl hover:bg-gray-50 font-semibold">Cancelar</button>
+              className="flex-1 px-5 py-2.5 border-2 border-ink-100 rounded-xl hover:bg-surface font-semibold">Cancelar</button>
             <button onClick={confirmar} disabled={saving}
-              className="flex-1 px-5 py-2.5 bg-green-600 text-white rounded-xl hover:bg-green-700 transition font-semibold shadow-lg disabled:opacity-60 flex items-center justify-center gap-2">
+              className="flex-1 px-5 py-2.5 bg-brand-700 text-white rounded-xl hover:bg-brand-800 transition font-semibold shadow-lg disabled:opacity-60 flex items-center justify-center gap-2">
               <CheckCircle size={16} /> {saving ? 'Registrando...' : 'Confirmar pago'}
             </button>
           </div>
@@ -825,26 +814,26 @@ function ModalAnular({ factura, onClose }) {
           </div>
         </div>
         <div className="p-6 space-y-4">
-          <p className="text-sm text-gray-700">
+          <p className="text-sm text-ink-700">
             La factura quedará marcada como <strong>anulada</strong>.
             Es equivalente a una nota crédito — no se puede revertir.
           </p>
-          <div className="p-3 bg-gray-50 border border-gray-200 rounded-xl">
-            <p className="text-xs text-gray-500">Total a anular</p>
+          <div className="p-3 bg-surface border border-line rounded-xl">
+            <p className="text-xs text-ink-500">Total a anular</p>
             <p className="text-xl font-bold text-orange-700 font-mono">{fmtMoney(factura.total)}</p>
           </div>
           <div>
-            <label className="text-sm font-medium text-gray-700 mb-2 block">Motivo de anulación *</label>
+            <label className="text-sm font-medium text-ink-700 mb-2 block">Motivo de anulación *</label>
             <textarea rows={3} value={motivo} onChange={e => setMotivo(e.target.value)}
               placeholder="Ej: error en monto cobrado, paciente solicitó cancelación, datos incorrectos..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none" />
+              className="w-full px-3 py-2 border border-ink-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none" />
           </div>
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-sm">{error}</div>
           )}
           <div className="flex gap-3 pt-2">
             <button onClick={onClose} disabled={saving}
-              className="flex-1 px-5 py-2.5 border-2 border-gray-300 rounded-xl hover:bg-gray-50 font-semibold">Cancelar</button>
+              className="flex-1 px-5 py-2.5 border-2 border-ink-100 rounded-xl hover:bg-surface font-semibold">Cancelar</button>
             <button onClick={confirmar} disabled={saving}
               className="flex-1 px-5 py-2.5 bg-gradient-to-r from-orange-600 to-red-600 text-white rounded-xl hover:from-orange-700 hover:to-red-700 transition font-semibold shadow-lg disabled:opacity-60 flex items-center justify-center gap-2">
               <Ban size={16} /> {saving ? 'Anulando...' : 'Sí, anular'}
@@ -874,18 +863,18 @@ function ModalEliminar({ factura, onConfirm, onClose }) {
           </div>
         </div>
         <div className="p-6 space-y-4">
-          <p className="text-sm text-gray-700">
+          <p className="text-sm text-ink-700">
             ¿Confirmas enviar a papelera la factura {factura.numero_factura
               ? <strong className="font-mono">{factura.numero_factura}</strong>
               : <strong>en borrador</strong>}?
           </p>
-          <div className="p-3 bg-gray-50 border border-gray-200 rounded-xl">
-            <p className="font-bold text-gray-900">{factura.paciente_nombre}</p>
-            <p className="text-xs text-gray-500">Total: <span className="font-mono">{fmtMoney(factura.total)}</span></p>
+          <div className="p-3 bg-surface border border-line rounded-xl">
+            <p className="font-bold text-ink-900">{factura.paciente_nombre}</p>
+            <p className="text-xs text-ink-500">Total: <span className="font-mono">{fmtMoney(factura.total)}</span></p>
           </div>
           <div className="flex gap-3 pt-2">
             <button onClick={onClose} disabled={trabajando}
-              className="flex-1 px-5 py-2.5 border-2 border-gray-300 rounded-xl hover:bg-gray-50 font-semibold">Cancelar</button>
+              className="flex-1 px-5 py-2.5 border-2 border-ink-100 rounded-xl hover:bg-surface font-semibold">Cancelar</button>
             <button onClick={handle} disabled={trabajando}
               className="flex-1 px-5 py-2.5 bg-gradient-to-r from-red-600 to-rose-600 text-white rounded-xl hover:from-red-700 hover:to-rose-700 transition font-semibold shadow-lg disabled:opacity-60 flex items-center justify-center gap-2">
               <Trash2 size={16} /> {trabajando ? 'Eliminando...' : 'Sí, enviar a papelera'}
@@ -899,8 +888,8 @@ function ModalEliminar({ factura, onConfirm, onClose }) {
 
 function Totales({ factura }) {
   return (
-    <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 space-y-1.5 text-sm">
-      <div className="flex justify-between text-gray-700">
+    <div className="bg-brand-50 border border-brand-200 rounded-xl p-4 space-y-1.5 text-sm">
+      <div className="flex justify-between text-ink-700">
         <span>Subtotal:</span>
         <span className="font-mono">{fmtMoney(factura.subtotal)}</span>
       </div>
@@ -911,12 +900,12 @@ function Totales({ factura }) {
         </div>
       )}
       {Number(factura.tasa_impuesto) > 0 && (
-        <div className="flex justify-between text-gray-700">
+        <div className="flex justify-between text-ink-700">
           <span>Impuesto ({(Number(factura.tasa_impuesto) * 100).toFixed(0)}%):</span>
           <span className="font-mono">{fmtMoney(factura.impuesto)}</span>
         </div>
       )}
-      <div className="flex justify-between pt-2 border-t border-blue-300 text-blue-900 text-lg font-bold">
+      <div className="flex justify-between pt-2 border-t border-brand-300 text-brand-900 text-lg font-bold">
         <span>Total:</span>
         <span className="font-mono">{fmtMoney(factura.total)}</span>
       </div>

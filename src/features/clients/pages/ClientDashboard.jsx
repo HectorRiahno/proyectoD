@@ -30,7 +30,6 @@ export default function ClientDashboard() {
   return (
     <div className="space-y-6">
       <PageHero
-        eyebrow="Mi salud"
         title={<>{greeting}, <span className="text-ink-700 font-normal">{userName}.</span></>}
         subtitle={today}
         side={<LiveTimeBadge />}
@@ -70,7 +69,7 @@ export default function ClientDashboard() {
                 <li key={c.id_cita}>
                   <ListRow
                     leading={
-                      <div className="flex flex-col items-center justify-center w-14 h-14 rounded-lg bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-[0_6px_18px_-8px_rgba(30,79,216,0.5)]">
+                      <div className="flex flex-col items-center justify-center w-14 h-14 rounded-lg bg-gradient-to-br from-brand-700 to-brand-900 text-white shadow-[0_6px_18px_-8px_rgba(30,79,216,0.5)]">
                         <span className="text-[10px] uppercase tracking-wide opacity-80 leading-none">
                           {c.fecha?.slice(5, 10) ?? '—'}
                         </span>
@@ -147,7 +146,7 @@ export default function ClientDashboard() {
               style={{ background: 'radial-gradient(circle, rgba(110,231,215,0.30), transparent 65%)' }}
             />
             <div className="relative">
-              <div className="inline-flex items-center gap-1.5 text-[10.5px] uppercase tracking-[0.14em] font-medium text-accent-500 mb-2">
+              <div className="inline-flex items-center gap-1.5 text-[10.5px] uppercase tracking-[0.14em] font-medium text-accent-700 mb-2">
                 <Activity size={11} strokeWidth={2.25} /> Tip de salud
               </div>
               <p className="text-[13px] text-ink-700 leading-relaxed">

@@ -37,8 +37,12 @@
   --color-line:    #E4E8EF;
 
   /* Acento sutil para detalles médicos (verde-teal apagado) */
+  --color-accent-50:  #ECFBF8;
+  --color-accent-100: #CFF6EF;
   --color-accent-300: #6EE7D7;
   --color-accent-500: #06B6A4;
+  --color-accent-700: #08756C;
+  --color-accent-900: #134E49;
 }
 
 @layer base {

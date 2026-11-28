@@ -17,26 +17,15 @@ const ReporteAuditoria    = lazy(() => import('./ReporteAuditoria'));
 const ReporteUsuarios     = lazy(() => import('./ReporteUsuarios'));
 
 const TABS = [
-  { id: 'dashboard',  label: 'Dashboard',  icon: BarChart3,   accent: 'indigo',  Component: DashboardKPIs,     desc: 'KPIs y comparativas' },
-  { id: 'pacientes',  label: 'Pacientes',  icon: Users,       accent: 'emerald', Component: ReportePacientes,  desc: 'Demografía, frecuentes, inactivos' },
-  { id: 'medicos',    label: 'Médicos',    icon: Stethoscope, accent: 'violet',  Component: ReporteMedicos,    desc: 'Productividad y rendimiento' },
-  { id: 'horarios',   label: 'Horarios',   icon: Clock,       accent: 'teal',    Component: ReporteHorarios,   desc: 'Ocupación y horas pico' },
-  { id: 'financiero', label: 'Financiero', icon: Receipt,     accent: 'sky',     Component: ReporteFinanciero, desc: 'Ingresos, cartera y métodos de pago' },
-  { id: 'inventario', label: 'Inventario', icon: Package,     accent: 'amber',   Component: ReporteInventario, desc: 'Stock crítico y más usados' },
-  { id: 'auditoria',  label: 'Auditoría',  icon: ShieldCheck, accent: 'slate',   Component: ReporteAuditoria,  desc: 'Eventos del sistema' },
-  { id: 'usuarios',   label: 'Usuarios',   icon: UserCheck,   accent: 'fuchsia', Component: ReporteUsuarios,   desc: 'Cuentas activas e inactivas' },
+  { id: 'dashboard',  label: 'Dashboard',  icon: BarChart3,   Component: DashboardKPIs,     desc: 'KPIs y comparativas' },
+  { id: 'pacientes',  label: 'Pacientes',  icon: Users,       Component: ReportePacientes,  desc: 'Demografía, frecuentes, inactivos' },
+  { id: 'medicos',    label: 'Médicos',    icon: Stethoscope, Component: ReporteMedicos,    desc: 'Productividad y rendimiento' },
+  { id: 'horarios',   label: 'Horarios',   icon: Clock,       Component: ReporteHorarios,   desc: 'Ocupación y horas pico' },
+  { id: 'financiero', label: 'Financiero', icon: Receipt,     Component: ReporteFinanciero, desc: 'Ingresos, cartera y métodos de pago' },
+  { id: 'inventario', label: 'Inventario', icon: Package,     Component: ReporteInventario, desc: 'Stock crítico y más usados' },
+  { id: 'auditoria',  label: 'Auditoría',  icon: ShieldCheck, Component: ReporteAuditoria,  desc: 'Eventos del sistema' },
+  { id: 'usuarios',   label: 'Usuarios',   icon: UserCheck,   Component: ReporteUsuarios,   desc: 'Cuentas activas e inactivas' },
 ];
-
-const ACCENT_TAB = {
-  indigo:  'bg-indigo-50 text-indigo-700 border-indigo-100',
-  emerald: 'bg-emerald-50 text-emerald-700 border-emerald-100',
-  violet:  'bg-violet-50 text-violet-700 border-violet-100',
-  teal:    'bg-teal-50 text-teal-700 border-teal-100',
-  sky:     'bg-sky-50 text-sky-700 border-sky-100',
-  amber:   'bg-amber-50 text-amber-700 border-amber-100',
-  slate:   'bg-surface text-ink-700 border-line',
-  fuchsia: 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-100',
-};
 
 export default function ReportesLayout() {
   const { esAdmin } = useAuth();
@@ -60,9 +49,6 @@ export default function ReportesLayout() {
       <PageHeader
         titulo="Reportes y seguimiento"
         descripcion={tab.desc}
-        eyebrow="Reportes"
-        icon={<BarChart3 size={11} strokeWidth={2.25} />}
-        variant="indigo"
       />
 
       {/* Tabs horizontales con scroll en pantallas chicas */}
@@ -81,7 +67,7 @@ export default function ReportesLayout() {
                   className={[
                     'inline-flex flex-shrink-0 items-center gap-2 px-3.5 py-2 text-[13px] font-medium rounded-lg whitespace-nowrap transition-all duration-150 border',
                     activo
-                      ? `${ACCENT_TAB[t.accent] ?? ACCENT_TAB.slate}`
+                      ? 'bg-brand-50 text-brand-700 border-brand-100'
                       : 'text-ink-700 border-transparent hover:bg-surface',
                   ].join(' ')}
                 >

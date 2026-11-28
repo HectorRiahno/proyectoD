@@ -177,7 +177,7 @@ export default function AgendarCitaModal({ onClose, onSaved }) {
               ))}
             </select>
             {esTele && (
-              <p className="text-[11.5px] text-violet-700 mt-1.5">
+              <p className="text-[11.5px] text-brand-800 mt-1.5">
                 Videollamada: el sistema crea el enlace automáticamente al agendar.
               </p>
             )}
@@ -244,7 +244,7 @@ export default function AgendarCitaModal({ onClose, onSaved }) {
             <textarea
               name="motivo" value={form.motivo} onChange={handleChange} rows={3}
               placeholder="Describa brevemente el motivo de la cita…"
-              className={`${INPUT_CLS} placeholder:text-ink-300 resize-none`}
+              className={`${INPUT_CLS} placeholder:text-ink-500 resize-none`}
             />
           </div>
 
