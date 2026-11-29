@@ -180,9 +180,10 @@ function ModalHistorial({ paciente, onClose }) {
   const [diagnosticos, setDiag]           = useState([]);
   const [ordenes, setOrdenes]             = useState([]);
   const [ordenesExamen, setOrdenesExamen] = useState([]);
+  const [antecedentes, setAntecedentes]   = useState(null);
   const [loading, setLoading]             = useState(true);
   const [abierto, setAbierto]             = useState({
-    consultas: true, signos: false, diagnosticos: false, recetas: false, adjuntos: false,
+    antecedentes: true, consultas: true, signos: false, diagnosticos: false, recetas: false, examenes: false, adjuntos: false,
   });
   const [visorAdjunto, setVisorAdjunto] = useState(null);
 
@@ -198,20 +199,22 @@ function ModalHistorial({ paciente, onClose }) {
       setLoading(true);
       auditoriaService.registrarAccesoHC(paciente.id_paciente, 'ver_historial');
       try {
-        const [c, s, d, o, oe] = await Promise.all([
-          consultaService.getConsultasPacienteFichaMedico(paciente.id_paciente),
-          consultaService.getSignosPacienteRecientes(paciente.id_paciente, 10),
-          consultaService.getDiagnosticosPaciente(paciente.id_paciente),
-          consultaService.getOrdenesPaciente(paciente.id_paciente),
+        const [c, s, d, o, oe, ant] = await Promise.all([
+          consultaService.getConsultasPaciente(paciente.id_paciente),
+          consultaService.getSignosPaciente(paciente.id_paciente),
+          consultaService.getDiagnosticosPacienteHistoria(paciente.id_paciente),
+          consultaService.getOrdenesPacienteHistoria(paciente.id_paciente),
           // Órdenes de exámenes del paciente — si la migración no se aplicó
           // todavía, caemos en []. silencioso.
           ordenExamenService.getPorPaciente(paciente.id_paciente).catch(() => []),
+          consultaService.getAntecedentesPaciente(paciente.id_paciente).catch(() => null),
         ]);
         setConsultas(c ?? []);
         setSignos(s ?? []);
         setDiag(d ?? []);
         setOrdenes(o ?? []);
         setOrdenesExamen(oe ?? []);
+        setAntecedentes(ant);
       } finally {
         setLoading(false);
       }
@@ -221,10 +224,13 @@ function ModalHistorial({ paciente, onClose }) {
 
   const toggle = (key) => setAbierto(p => ({ ...p, [key]: !p[key] }));
 
+  const alergias = antecedentes?.alergias ?? paciente.alergias;
   const secciones = [
+    { key: 'antecedentes', label: 'Antecedentes',                          icon: BookOpen },
     { key: 'consultas',    label: `Consultas (${consultas.length})`,       icon: Stethoscope },
     { key: 'diagnosticos', label: `Diagnósticos (${diagnosticos.length})`, icon: ClipboardList },
     { key: 'recetas',      label: `Recetas (${ordenes.length})`,           icon: Pill },
+    { key: 'examenes',     label: `Órdenes de exámenes (${ordenesExamen.length})`, icon: FlaskConical },
     { key: 'signos',       label: `Signos vitales (${signos.length})`,     icon: Activity },
     { key: 'adjuntos',     label: `Adjuntos (${adjuntosPaciente.length})`, icon: Paperclip },
   ];
@@ -249,15 +255,15 @@ function ModalHistorial({ paciente, onClose }) {
           {/* Resumen del paciente */}
           <div className="grid grid-cols-4 gap-2.5">
             <ResumenCard label="Edad"         value={`${paciente.edad ?? '—'} ${paciente.edad ? 'años' : ''}`} />
-            <ResumenCard label="Sangre"       value={paciente.tipo_sangre ?? '—'} tono="rose" />
+            <ResumenCard label="Sangre"       value={antecedentes?.tipo_sangre ?? paciente.tipo_sangre ?? '—'} tono="rose" />
             <ResumenCard label="Consultas"    value={consultas.length} />
             <ResumenCard label="Diagnósticos" value={diagnosticos.length} />
           </div>
 
-          {paciente.alergias && (
+          {alergias && (
             <div className="flex items-start gap-2.5 text-[13px] text-rose-800 bg-rose-50/70 border-l-2 border-rose-500 pl-3 pr-3 py-2.5 rounded-r-md">
               <AlertCircle size={15} className="flex-shrink-0 mt-0.5 text-rose-600" strokeWidth={2} />
-              <p><strong className="font-medium">Alergias:</strong> {paciente.alergias}</p>
+              <p><strong className="font-medium">Alergias:</strong> {alergias}</p>
             </div>
           )}
 
@@ -282,6 +288,39 @@ function ModalHistorial({ paciente, onClose }) {
 
                   {abierto[key] && (
                     <div className="p-4 space-y-2.5 bg-white">
+                      {/* Antecedentes */}
+                      {key === 'antecedentes' && (
+                        !antecedentes ? <p className="text-[12.5px] text-ink-500">Sin antecedentes registrados. Se registran en la primera atención.</p> : (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <CampoDC label="Tipo de sangre"           value={antecedentes.tipo_sangre} />
+                            <CampoDC label="Alergias"                 value={antecedentes.alergias} />
+                            <CampoDC label="Enfermedades crónicas"    value={antecedentes.enfermedades_cronicas} />
+                            <CampoDC label="Medicamentos permanentes" value={antecedentes.medicamentos_permanentes} />
+                            <CampoDC label="Antecedentes familiares"  value={antecedentes.antecedentes_familiares} />
+                            <CampoDC label="Antecedentes quirúrgicos" value={antecedentes.antecedentes_quirurgicos} />
+                            <CampoDC label="Hábitos"                  value={antecedentes.habitos} />
+                            <CampoDC label="Notas generales"          value={antecedentes.notas_generales} />
+                          </div>
+                        )
+                      )}
+
+                      {/* Órdenes de exámenes */}
+                      {key === 'examenes' && (
+                        ordenesExamen.length === 0 ? <p className="text-[12.5px] text-ink-500">Sin órdenes de exámenes.</p> :
+                        ordenesExamen.map(orden => (
+                          <div key={orden.id_orden_examen} className="rounded-lg border border-brand-100 bg-brand-50/40 px-3.5 py-3">
+                            <p className="text-[12px] font-medium text-brand-900">
+                              <span className="font-mono">{orden.numero_orden ?? '—'}</span>
+                              <span className="text-ink-500 font-normal"> · {orden.fecha_emision?.slice(0, 10)}</span>
+                            </p>
+                            <ul className="mt-1.5 space-y-0.5 text-[12.5px] text-ink-800 list-disc pl-5">
+                              {(Array.isArray(orden.items) ? orden.items : []).map(it => <li key={it.id_item}>{it.nombre}</li>)}
+                            </ul>
+                            {orden.indicaciones && <p className="text-[11.5px] text-ink-500 mt-1">{orden.indicaciones}</p>}
+                          </div>
+                        ))
+                      )}
+
                       {/* Consultas */}
                       {key === 'consultas' && (
                         consultas.length === 0 ? <p className="text-[12.5px] text-ink-500">Sin consultas registradas.</p> :
@@ -295,8 +334,17 @@ function ModalHistorial({ paciente, onClose }) {
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0 flex-1">
-                                <p className="text-[11px] text-brand-700 font-medium flex items-center gap-1 mb-1.5">
+                                <p className="text-[11px] text-brand-700 font-medium flex flex-wrap items-center gap-1 mb-1.5">
                                   <Calendar size={11} strokeWidth={1.75} /> {c.fecha_consulta?.slice(0, 10)}
+                                  {c.medico?.persona && (
+                                    <span className="font-normal text-ink-500">
+                                      · Dr(a). {c.medico.persona.nombres} {c.medico.persona.apellidos}
+                                      {c.medico.especialidad && ` (${c.medico.especialidad})`}
+                                    </span>
+                                  )}
+                                  {c.cita?.tipo_consulta?.nombre && (
+                                    <span className="font-normal text-ink-500">· {c.cita.tipo_consulta.nombre}</span>
+                                  )}
                                 </p>
                                 {c.motivo_consulta && (
                                   <p className="text-[13px] text-ink-800 mb-1 line-clamp-1">
@@ -363,6 +411,7 @@ function ModalHistorial({ paciente, onClose }) {
                             <div className="grid grid-cols-4 gap-2">
                               {s.presion_sistolica   && <Signo l="Presión" v={`${s.presion_sistolica}/${s.presion_diastolica}`} />}
                               {s.frecuencia_cardiaca && <Signo l="FC"      v={`${s.frecuencia_cardiaca} bpm`} />}
+                              {s.frecuencia_respiratoria && <Signo l="FR"  v={`${s.frecuencia_respiratoria} rpm`} />}
                               {s.temperatura         && <Signo l="Temp."   v={`${s.temperatura}°C`} />}
                               {s.peso                && <Signo l="Peso"    v={`${s.peso} kg`} />}
                               {s.saturacion_oxigeno  && <Signo l="SpO₂"    v={`${s.saturacion_oxigeno}%`} />}
@@ -431,6 +480,7 @@ function DetalleConsultaCompletaModal({
 
   const medicoFmt = consulta.medico?.persona
     ? `Dr(a). ${consulta.medico.persona.nombres} ${consulta.medico.persona.apellidos}`
+      + (consulta.medico.especialidad ? ` (${consulta.medico.especialidad})` : '')
     : consulta.medico_nombre
       ? `Dr(a). ${consulta.medico_nombre}`
       : '—';
@@ -454,6 +504,7 @@ function DetalleConsultaCompletaModal({
             <p className="text-[12px] text-ink-500 mt-0.5 truncate">
               <span className="capitalize">{fechaFmt}</span>
               {horaFmt && ` · ${horaFmt}`} · {medicoFmt}
+              {consulta.cita?.tipo_consulta?.nombre && ` · ${consulta.cita.tipo_consulta.nombre}`}
             </p>
           </div>
           <button onClick={onClose} className="flex-shrink-0 -mt-0.5 -mr-1 text-ink-500 hover:text-ink-900 hover:bg-surface p-1.5 rounded-lg transition-colors">

@@ -97,15 +97,22 @@ export const consultaService = {
   },
 
   // ─── Consultas del paciente (historia clínica) ───────────────────────────
+  // Trae TODO el registro de cada consulta (anamnesis, examen, análisis,
+  // plan), quién la hizo y el tipo de cita, para que el historial muestre
+  // la consulta completa y no un resumen.
   async getConsultasPaciente(idPaciente: number) {
     const { data, error } = await supabase
       .from('consulta_medica')
       .select(`
-        id_consulta, fecha_consulta, motivo_consulta, enfermedad_actual,
-        impresion_diagnostica, plan_tratamiento, observaciones, id_medico,
-        medico:medico(persona:persona(nombres, apellidos), especialidad)
+        id_consulta, id_cita, id_medico, fecha_consulta,
+        motivo_consulta, enfermedad_actual, revision_sistemas,
+        examen_fisico, examenes_complementarios,
+        analisis_clinico, impresion_diagnostica, plan_tratamiento, observaciones,
+        medico:medico(persona:persona(nombres, apellidos), especialidad),
+        cita:cita(motivo, tipo_consulta:tipo_consulta(nombre, es_teleconsulta))
       `)
       .eq('id_paciente', idPaciente)
+      .is('deleted_at', null)
       .order('fecha_consulta', { ascending: false });
     if (error) throw new ServiceError(error.message, error.code);
     return data ?? [];
@@ -122,14 +129,19 @@ export const consultaService = {
     return data ?? [];
   },
 
+  /** Igual que getConsultasPaciente (se conserva el nombre por compatibilidad). */
   async getConsultasPacienteFichaMedico(idPaciente: number) {
+    return this.getConsultasPaciente(idPaciente);
+  },
+
+  /** Antecedentes de la historia clínica (sangre, alergias, crónicas, etc.). */
+  async getAntecedentesPaciente(idPaciente: number) {
     const { data, error } = await supabase
-      .from('consulta_medica')
-      .select('id_consulta, fecha_consulta, motivo_consulta, impresion_diagnostica, plan_tratamiento, observaciones')
+      .from('historial_clinico').select('*')
       .eq('id_paciente', idPaciente)
-      .order('fecha_consulta', { ascending: false });
+      .maybeSingle();
     if (error) throw new ServiceError(error.message, error.code);
-    return data ?? [];
+    return data;
   },
 
   async getIdsConsultasPaciente(idPaciente: number): Promise<number[]> {
@@ -165,7 +177,7 @@ export const consultaService = {
     if (ids.length === 0) return [];
     const { data, error } = await supabase
       .from('diagnostico')
-      .select('id_diagnostico, codigo_cie10, descripcion, es_principal, fecha, id_consulta, tipo_diagnostico(nombre)')
+      .select('*, tipo_diagnostico(nombre)')
       .in('id_consulta', ids)
       .order('fecha', { ascending: false });
     if (error) throw new ServiceError(error.message, error.code);
@@ -206,7 +218,7 @@ export const consultaService = {
     if (ids.length === 0) return [];
     const { data, error } = await supabase
       .from('orden_medica')
-      .select('id_orden, dosis, frecuencia, duracion, indicaciones, fecha_emision, medicamento(nombre, presentacion)')
+      .select('*, medicamento(nombre, presentacion, concentracion, via_administracion)')
       .in('id_consulta', ids)
       .order('fecha_emision', { ascending: false });
     if (error) throw new ServiceError(error.message, error.code);
@@ -232,6 +244,16 @@ export const consultaService = {
       .eq('id_paciente', idPaciente)
       .order('fecha_registro', { ascending: false })
       .limit(limite);
+    if (error) throw new ServiceError(error.message, error.code);
+    return data ?? [];
+  },
+
+  /** Todos los signos del paciente: cada consulta del historial muestra los suyos. */
+  async getSignosPaciente(idPaciente: number) {
+    const { data, error } = await supabase
+      .from('signos_vitales').select('*')
+      .eq('id_paciente', idPaciente)
+      .order('fecha_registro', { ascending: false });
     if (error) throw new ServiceError(error.message, error.code);
     return data ?? [];
   },

@@ -17,6 +17,7 @@ Ejecutar **en este orden**, después de todas las migraciones anteriores:
 | 6 | `migration-tipos-cita-agendables.sql` | Al agendar sólo se puede elegir "Consulta general" o "Control" (los demás tipos quedan para citas antiguas y facturación). |
 | 7 | `migration-login-paciente-nacimiento.sql` | El paciente entra con documento + fecha de nacimiento, sin correo ni contraseña (pestaña "Soy paciente"). Bloqueo tras intentos fallidos. |
 | 8 | `migration-teleconsulta-whatsapp.sql` | Tipo de cita "Teleconsulta" con enlace de videollamada automático, WhatsApp y autorización por cita, y registro de mensajes enviados. Ver sección "Teleconsulta y avisos por WhatsApp". |
+| 9 | `migration-historial-completo.sql` | La vista de fórmulas del paciente incluye `id_consulta`, para mostrar cada consulta completa en «Mi historia clínica». |
 
 Después de la 2, volver a desplegar la Edge Function:
 
@@ -75,6 +76,9 @@ Configuración que no está en SQL (Dashboard):
 
 - `seed-cuentas-prueba.sql`: 15 médicos (uno por especialidad, `<especialidad>@his.test` /
   `Medico123`) y 6 clientes (`cliente1..6@his.test` / `Cliente123`), sin invitación.
+- `seed-cuentas-prueba-datos.sql`: llena a los clientes 1-5 con datos personales, historia
+  clínica, citas pasadas y futuras (incluye teleconsultas y WhatsApp), consultas, fórmulas,
+  exámenes y facturas. Al final trae un bloque comentado para borrar sólo esos datos.
 - `seed-cuentas-prueba-borrar.sql`: las elimina (o las bloquea si ya tienen datos clínicos).
 
 ## Pendiente: migraciones versionadas

@@ -53,7 +53,7 @@ export async function generarPdfHistorialCliente(centro: CentroMedico = {}): Pro
   auditoriaService.registrarAccesoHC(idPaciente, 'exportar_pdf', { documento: 'historial_completo' });
   const [consultas, signos, diagnosticos, ordenes, adjuntos] = await Promise.all([
     consultaService.getConsultasPaciente(idPaciente),
-    consultaService.getSignosPacienteRecientes(idPaciente, 50),
+    consultaService.getSignosPaciente(idPaciente),
     consultaService.getDiagnosticosPacienteHistoria(idPaciente),
     consultaService.getOrdenesPacienteHistoria(idPaciente),
     adjuntoService.listarMios(),
@@ -227,6 +227,10 @@ export async function generarPdfHistorialCliente(centro: CentroMedico = {}): Pro
     fecha_consulta?: string;
     motivo_consulta?: string | null;
     enfermedad_actual?: string | null;
+    revision_sistemas?: string | null;
+    examen_fisico?: string | null;
+    examenes_complementarios?: string | null;
+    analisis_clinico?: string | null;
     impresion_diagnostica?: string | null;
     plan_tratamiento?: string | null;
     observaciones?: string | null;
@@ -271,6 +275,10 @@ export async function generarPdfHistorialCliente(centro: CentroMedico = {}): Pro
 
     drawField('Motivo:', c.motivo_consulta);
     drawField('Enfermedad actual:', c.enfermedad_actual);
+    drawField('Revisión por sistemas:', c.revision_sistemas);
+    drawField('Examen físico:', c.examen_fisico);
+    drawField('Exámenes complementarios:', c.examenes_complementarios);
+    drawField('Análisis clínico:', c.analisis_clinico);
     drawField('Diagnóstico (impresión):', c.impresion_diagnostica);
     drawField('Plan de tratamiento:', c.plan_tratamiento);
     drawField('Observaciones:', c.observaciones);
