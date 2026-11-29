@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   FileText, Calendar, Stethoscope, ClipboardList,
-  FileDown, Paperclip, Loader2, X,
+  FileDown, Paperclip, Loader2, X, Activity, Pill, FlaskConical, Star, BookOpen, Brain,
 } from 'lucide-react';
 import historialService from '../../../services/historialService';
 import { useAsyncResource } from '../../../hooks/useAsyncResource';
 import { useMisAdjuntos } from '../../../hooks';
-import { generarPdfHistorialCliente } from '../../../services';
+import { generarPdfHistorialCliente, medicamentoService, ordenExamenService } from '../../../services';
 import {
   AdjuntoList, AdjuntoViewer,
   PageHeader, KPI, ErrorBanner, EmptyState, LoadingState,
@@ -23,6 +23,21 @@ export default function MiHistorial() {
   const [visor, setVisor]       = useState(null);
   const [downloading, setDownloading] = useState(false);
   const [pdfError, setPdfError]       = useState('');
+  // Lo demás que se registró en cada consulta (se agrupa por id_consulta)
+  const [extra, setExtra] = useState({ signos: [], diagnosticos: [], recetas: [], examenes: [] });
+
+  useEffect(() => {
+    let vivo = true;
+    Promise.all([
+      historialService.getMisSignos().catch(() => []),
+      historialService.getMisDiagnosticos().catch(() => []),
+      medicamentoService.getMisMedicamentos().catch(() => []),
+      ordenExamenService.getMisOrdenes().catch(() => []),
+    ]).then(([signos, diagnosticos, recetas, examenes]) => {
+      if (vivo) setExtra({ signos, diagnosticos, recetas, examenes });
+    });
+    return () => { vivo = false; };
+  }, []);
 
   const adjuntosPorConsulta = adjuntosTodos.reduce((acc, a) => {
     (acc[a.id_consulta] ??= []).push(a);
@@ -152,6 +167,7 @@ export default function MiHistorial() {
       {selected && (
         <DetalleConsulta
           consulta={selected}
+          extra={extra}
           adjuntos={adjuntosPorConsulta[selected.id_consulta] ?? []}
           onPreviewAdjunto={setVisor}
           onClose={() => setSelected(null)}
@@ -163,17 +179,32 @@ export default function MiHistorial() {
   );
 }
 
-function DetalleConsulta({ consulta, adjuntos, onPreviewAdjunto, onClose }) {
+function DetalleConsulta({ consulta, extra, adjuntos, onPreviewAdjunto, onClose }) {
+  const id = consulta.id_consulta;
+  const signos   = extra.signos.filter(x => x.id_consulta === id);
+  const dx       = extra.diagnosticos.filter(x => x.id_consulta === id);
+  const recetas  = extra.recetas.filter(x => x.id_consulta === id);
+  const examenes = extra.examenes.filter(x => x.id_consulta === id);
+
+  const hayTexto = [
+    'motivo_consulta', 'enfermedad_actual', 'revision_sistemas', 'examen_fisico',
+    'examenes_complementarios', 'analisis_clinico', 'impresion_diagnostica',
+    'plan_tratamiento', 'observaciones',
+  ].some(k => consulta[k]);
+  const vacia = !hayTexto && !signos.length && !dx.length && !recetas.length && !examenes.length;
+
   return (
     <div className="fixed inset-0 bg-ink-900/40 backdrop-blur-[2px] flex items-center justify-center z-50 p-4 motion-safe:[animation:hp-fade-up_0.2s_ease-out]">
       <div className="relative bg-white rounded-2xl shadow-[0_30px_60px_-20px_rgba(11,18,32,0.35)] border border-line w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="sticky top-0 bg-white border-b border-line px-6 py-4 flex justify-between items-start gap-4 z-10">
           <span aria-hidden className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r bg-brand-500" />
-          <div className="ml-2">
+          <div className="ml-2 min-w-0">
             <h2 className="text-[17px] font-semibold tracking-tight text-ink-900">Consulta médica</h2>
-            <p className="text-[12px] text-ink-500 mt-0.5 flex items-center gap-1.5">
+            <p className="text-[12px] text-ink-500 mt-0.5 flex flex-wrap items-center gap-1.5">
               <Stethoscope size={11} strokeWidth={1.75} className="text-brand-600" />
-              {consulta.medico_nombre} · {consulta.fecha_consulta?.slice(0, 10)}
+              {consulta.medico_nombre}
+              {consulta.medico_especialidad && ` (${consulta.medico_especialidad})`}
+              {' · '}{consulta.fecha_consulta?.slice(0, 10)}
             </p>
           </div>
           <button onClick={onClose} className="flex-shrink-0 -mt-0.5 -mr-1 text-ink-500 hover:text-ink-900 hover:bg-surface p-1.5 rounded-lg transition-colors">
@@ -181,13 +212,102 @@ function DetalleConsulta({ consulta, adjuntos, onPreviewAdjunto, onClose }) {
           </button>
         </div>
 
-        <div className="p-6 space-y-3 overflow-y-auto">
-          <Seccion titulo="Motivo de consulta"    contenido={consulta.motivo_consulta} />
-          <Seccion titulo="Impresión diagnóstica" contenido={consulta.impresion_diagnostica} highlight />
-          <Seccion titulo="Plan de tratamiento"   contenido={consulta.plan_tratamiento} />
-          <Seccion titulo="Observaciones"         contenido={consulta.observaciones} />
+        <div className="p-6 space-y-5 overflow-y-auto">
+          {(consulta.motivo_consulta || consulta.enfermedad_actual || consulta.revision_sistemas) && (
+            <Grupo titulo="Anamnesis" icon={BookOpen}>
+              <Seccion titulo="Motivo de consulta"    contenido={consulta.motivo_consulta} />
+              <Seccion titulo="Enfermedad actual"     contenido={consulta.enfermedad_actual} />
+              <Seccion titulo="Revisión por sistemas" contenido={consulta.revision_sistemas} />
+            </Grupo>
+          )}
 
-          {!consulta.motivo_consulta && !consulta.impresion_diagnostica && !consulta.plan_tratamiento && !consulta.observaciones && (
+          {signos.length > 0 && (
+            <Grupo titulo="Signos vitales" icon={Activity}>
+              {signos.map(sv => (
+                <div key={sv.id_signos} className="grid grid-cols-3 sm:grid-cols-7 gap-1.5">
+                  {sv.presion_sistolica       && <Mini l="Presión" v={`${sv.presion_sistolica}/${sv.presion_diastolica ?? '—'}`} />}
+                  {sv.frecuencia_cardiaca     && <Mini l="FC"      v={`${sv.frecuencia_cardiaca} lpm`} />}
+                  {sv.frecuencia_respiratoria && <Mini l="FR"      v={`${sv.frecuencia_respiratoria} rpm`} />}
+                  {sv.temperatura             && <Mini l="Temp."   v={`${sv.temperatura} °C`} />}
+                  {sv.saturacion_oxigeno      && <Mini l="SpO₂"    v={`${sv.saturacion_oxigeno} %`} />}
+                  {sv.peso                    && <Mini l="Peso"    v={`${sv.peso} kg`} />}
+                  {sv.talla                   && <Mini l="Talla"   v={`${sv.talla} m`} />}
+                  {sv.observaciones && <p className="col-span-full text-[12px] text-ink-600">{sv.observaciones}</p>}
+                </div>
+              ))}
+            </Grupo>
+          )}
+
+          {(consulta.examen_fisico || consulta.examenes_complementarios) && (
+            <Grupo titulo="Examen" icon={Stethoscope}>
+              <Seccion titulo="Examen físico"            contenido={consulta.examen_fisico} />
+              <Seccion titulo="Exámenes complementarios" contenido={consulta.examenes_complementarios} />
+            </Grupo>
+          )}
+
+          {dx.length > 0 && (
+            <Grupo titulo={`Diagnósticos (${dx.length})`} icon={ClipboardList}>
+              <ul className="space-y-1.5">
+                {dx.map(d => (
+                  <li key={d.id_diagnostico} className="flex flex-wrap items-start gap-2 px-3 py-2 bg-surface border border-line rounded-md">
+                    {d.es_principal && (
+                      <span className="inline-flex items-center gap-1 text-[10px] bg-amber-50 text-amber-700 border border-amber-100 px-1.5 py-0.5 rounded font-medium">
+                        <Star size={9} className="fill-amber-500 text-amber-500" /> Principal
+                      </span>
+                    )}
+                    {d.codigo_cie10 && (
+                      <span className="text-[10px] font-mono bg-brand-50 text-brand-700 border border-brand-100 px-1.5 py-0.5 rounded">{d.codigo_cie10}</span>
+                    )}
+                    <span className="flex-1 min-w-0 text-[12.5px] text-ink-800">{d.descripcion}</span>
+                    {d.tipo_diagnostico && <span className="text-[10.5px] text-ink-500">{d.tipo_diagnostico}</span>}
+                  </li>
+                ))}
+              </ul>
+            </Grupo>
+          )}
+
+          {(consulta.impresion_diagnostica || consulta.analisis_clinico || consulta.plan_tratamiento || consulta.observaciones) && (
+            <Grupo titulo="Impresión y plan" icon={Brain}>
+              <Seccion titulo="Impresión diagnóstica" contenido={consulta.impresion_diagnostica} highlight />
+              <Seccion titulo="Análisis clínico"      contenido={consulta.analisis_clinico} />
+              <Seccion titulo="Plan de tratamiento"   contenido={consulta.plan_tratamiento} />
+              <Seccion titulo="Observaciones"         contenido={consulta.observaciones} />
+            </Grupo>
+          )}
+
+          {recetas.length > 0 && (
+            <Grupo titulo={`Fórmula médica (${recetas.length})`} icon={Pill}>
+              {recetas.map(r => (
+                <div key={r.id_orden} className="rounded-lg border border-line bg-surface/60 px-3.5 py-2.5">
+                  <p className="text-[13px] font-medium text-ink-900">
+                    {r.medicamento_nombre ?? '—'}
+                    {r.concentracion && <span className="font-normal text-ink-500"> · {r.concentracion}</span>}
+                    {r.presentacion && <span className="font-normal text-ink-500"> · {r.presentacion}</span>}
+                  </p>
+                  {[r.dosis, r.frecuencia, r.duracion].some(Boolean) && (
+                    <p className="text-[12px] text-ink-700 mt-0.5">{[r.dosis, r.frecuencia, r.duracion].filter(Boolean).join(' · ')}</p>
+                  )}
+                  {r.indicaciones && <p className="text-[11.5px] text-ink-500 italic mt-0.5">{r.indicaciones}</p>}
+                </div>
+              ))}
+            </Grupo>
+          )}
+
+          {examenes.length > 0 && (
+            <Grupo titulo={`Órdenes de exámenes (${examenes.length})`} icon={FlaskConical}>
+              {examenes.map(o => (
+                <div key={o.id_orden_examen} className="rounded-lg border border-line bg-surface/60 px-3.5 py-2.5">
+                  <p className="text-[12px] font-mono text-brand-800">{o.numero_orden}</p>
+                  <ul className="mt-1 space-y-0.5 text-[12.5px] text-ink-800 list-disc pl-5">
+                    {(Array.isArray(o.items) ? o.items : []).map((it, i) => <li key={it.id_item ?? i}>{it.nombre}</li>)}
+                  </ul>
+                  {o.indicaciones && <p className="text-[11.5px] text-ink-500 mt-1">{o.indicaciones}</p>}
+                </div>
+              ))}
+            </Grupo>
+          )}
+
+          {vacia && (
             <p className="text-center text-[13px] text-ink-500 py-8">No hay detalles adicionales de esta consulta.</p>
           )}
 
@@ -203,6 +323,26 @@ function DetalleConsulta({ consulta, adjuntos, onPreviewAdjunto, onClose }) {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+function Grupo({ titulo, icon: Icon, children }) {
+  return (
+    <section>
+      <p className="text-[10.5px] uppercase tracking-[0.12em] font-medium text-brand-700 mb-2 flex items-center gap-1.5">
+        <Icon size={11} strokeWidth={2} /> {titulo}
+      </p>
+      <div className="space-y-2">{children}</div>
+    </section>
+  );
+}
+
+function Mini({ l, v }) {
+  return (
+    <div className="rounded-md border border-line bg-white px-2 py-1.5 text-center">
+      <p className="text-[10px] uppercase tracking-[0.08em] text-ink-500 leading-tight">{l}</p>
+      <p className="text-[12px] font-medium text-ink-900 tabular-nums leading-tight mt-0.5">{v}</p>
     </div>
   );
 }

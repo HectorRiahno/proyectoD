@@ -151,7 +151,7 @@ export default function AtenderCita() {
         auditoriaService.registrarAccesoHC(pacId, 'atender_cita', { id_cita: Number(citaId) });
         const [consultas, signos, tipos] = await Promise.all([
           consultaService.getConsultasPaciente(pacId),
-          consultaService.getSignosPacienteRecientes(pacId, 10),
+          consultaService.getSignosPaciente(pacId),
           consultaService.getTiposDiagnostico(),
         ]);
 
@@ -980,7 +980,7 @@ function PanelHistoria({ paciente, historia, citaActual, onPreviewAdjunto }) {
       </Acordeon>
 
       {/* Signos vitales */}
-      <Acordeon titulo={`Signos vitales recientes (${historia.signos.length})`}
+      <Acordeon titulo={`Signos vitales (${historia.signos.length})`}
         icon={<Activity size={15} className="text-red-600" />}
         abierto={open.signos} onToggle={() => toggle('signos')}>
         {historia.signos.length === 0 ? (
@@ -1080,7 +1080,9 @@ function DetalleConsultaPreviaModal({
 
   const medicoFmt = consulta.medico?.persona
     ? `Dr(a). ${consulta.medico.persona.nombres} ${consulta.medico.persona.apellidos}`
+      + (consulta.medico.especialidad ? ` (${consulta.medico.especialidad})` : '')
     : '—';
+  const tipoCita = consulta.cita?.tipo_consulta?.nombre;
 
   const hayAlgo = (
     consulta.motivo_consulta || consulta.enfermedad_actual || consulta.revision_sistemas ||
@@ -1094,7 +1096,7 @@ function DetalleConsultaPreviaModal({
   return (
     <Modal
       titulo="Detalle de la consulta"
-      subtitulo={`${fechaFmt}${horaFmt ? ` · ${horaFmt}` : ''} · ${medicoFmt}`}
+      subtitulo={`${fechaFmt}${horaFmt ? ` · ${horaFmt}` : ''} · ${medicoFmt}${tipoCita ? ` · ${tipoCita}` : ''}`}
       onClose={onClose}
       variant="emerald"
       size="lg"
